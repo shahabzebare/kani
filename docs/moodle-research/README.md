@@ -33,6 +33,8 @@ Research on Moodle 5.3.2 (latest stable, Dec 2026) to decide what Kani builds, w
 | [database/05-grades-competencies-badges.md](database/05-grades-competencies-badges.md) | Grade tables and history; Kani grade schema with audit trail |
 | [database/06-communication-events-integrations.md](database/06-communication-events-integrations.md) | Notifications, log store; Kani notifications and partitioned activity log |
 | [database/07-admin-reports-backup-platform.md](database/07-admin-reports-backup-platform.md) | Config, tasks, backup, reports; Kani settings, queues, cache |
+| **Specs** | |
+| [../specs/README.md](../specs/README.md) | 24 spec-driven v1 feature specs built on this research |
 
 ## How this was made
 
