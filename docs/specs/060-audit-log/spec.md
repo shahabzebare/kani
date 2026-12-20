@@ -207,9 +207,9 @@ Write path state for one event:
 
 ```mermaid
 stateDiagram-v2
-    [*] --> Buffered: RPUSH audit:buffer
+    [*] --> Buffered: RPUSH to the audit buffer list
     [*] --> Fallback: Redis down, append JSONL
-    Fallback --> Buffered: audit:ingest-fallback
+    Fallback --> Buffered: ingest-fallback job
     Buffered --> Stored: batch INSERT ok
     Buffered --> Retrying: INSERT failed
     Retrying --> Stored: retry ok
