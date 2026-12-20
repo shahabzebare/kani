@@ -1,10 +1,11 @@
-# Kani v1 feature specs
+# Kani feature specs
 
-Spec-driven specifications for every Kani version 1 feature, written after a detailed reading of how Moodle 5.3.2 implements the same feature.
+Spec-driven specifications for every Moodle feature, written after a detailed reading of how Moodle 5.3.2 implements it: 24 for Kani v1 (0xx), 21 for later (1xx) and 12 for features Kani does not plan to build (2xx).
 
 ## In short
 
-- **24 specs, 279 user stories, about 1,300 functional requirements.** Each requirement is one testable statement. Most have a "Moodle:" note giving the Moodle file and function it comes from, or a "Kani differs:" note saying why Kani does it differently.
+- **57 specs in total.** The 24 v1 specs have 279 user stories and about 1,300 functional requirements; the 33 later and not-planned specs add 361 stories and about 1,500 requirements.
+- **v1 specs:** Each requirement is one testable statement. Most have a "Moodle:" note giving the Moodle file and function it comes from, or a "Kani differs:" note saying why Kani does it differently.
 - **Format:** close to GitHub Spec Kit. Each spec has user stories with Given/When/Then acceptance scenarios (ready to turn into Pest tests), functional requirements, rules and calculations, permissions, a PostgreSQL data model, events and notifications, interface notes, performance notes, edge cases, out of scope, Moodle import mapping and open questions.
 - **Scope:** the brief's v1 plus the "must add" and "small" items from [kani-mapping](../moodle-research/kani-mapping.md). Those additions are not yet approved in the brief.
 - **Status:** every spec is a Draft. The open questions at the end of each spec need answers from Shahab or the pilot university.
@@ -38,6 +39,55 @@ Spec-driven specifications for every Kani version 1 feature, written after a det
 | 061 | [Site administration](061-site-administration/spec.md) | 12 | 55 |
 | 062 | [Fixed reports](062-reports/spec.md) | 8 | 43 |
 
+## Later (1xx)
+
+Build after v1. Each spec says why it is later and when it should come, and ends with the changes it needs in v1 specs.
+
+| ID | Spec | Stories | FRs |
+| --- | --- | --- | --- |
+| 100 | [Single sign-on: Microsoft 365, Google and OpenID Connect](100-sso-login/spec.md) | 13 | 54 |
+| 101 | [Rubrics and marking guides](101-rubrics-and-marking-guides/spec.md) | 9 | 45 |
+| 102 | [Quiz statistics and item analysis](102-quiz-statistics/spec.md) | 9 | 44 |
+| 103 | [Safe Exam Browser integration](103-safe-exam-browser/spec.md) | 10 | 40 |
+| 104 | [Moodle course backup (.mbz) import](104-moodle-course-backup-import/spec.md) | 10 | 71 |
+| 105 | [H5P interactive content and content bank](105-h5p-content/spec.md) | 12 | 60 |
+| 106 | [Choice: polls and sign-up with limits](106-choice/spec.md) | 12 | 40 |
+| 107 | [Feedback surveys and course evaluation](107-feedback-surveys/spec.md) | 14 | 49 |
+| 108 | [Group submissions in assignments](108-group-submissions/spec.md) | 12 | 46 |
+| 109 | [PDF annotation of submissions](109-pdf-annotation/spec.md) | 10 | 38 |
+| 110 | [Attendance](110-attendance/spec.md) | 13 | 59 |
+| 111 | [Badges](111-badges/spec.md) | 13 | 46 |
+| 112 | [Competencies and learning plans](112-competencies-and-learning-plans/spec.md) | 13 | 63 |
+| 113 | [Book and subsections](113-book-and-subsections/spec.md) | 10 | 51 |
+| 114 | [Course completion](114-course-completion/spec.md) | 10 | 43 |
+| 115 | [Custom fields and tags](115-custom-fields-and-tags/spec.md) | 12 | 43 |
+| 116 | [Advanced marking workflow](116-advanced-marking-workflow/spec.md) | 11 | 46 |
+| 117 | [Calendar events](117-calendar-events/spec.md) | 11 | 42 |
+| 118 | [Direct messaging](118-direct-messaging/spec.md) | 12 | 45 |
+| 120 | [More question types](120-more-question-types/spec.md) | 10 | 55 |
+| 121 | [Shared question banks](121-shared-question-banks/spec.md) | 10 | 40 |
+
+## Not planned (2xx)
+
+Full specs so the knowledge is kept and the decision can be revisited. Each has a "Why not planned, and what would change that" section.
+
+| ID | Spec | Stories | FRs |
+| --- | --- | --- | --- |
+| 200 | [Workshop (peer assessment)](200-workshop/spec.md) | 14 | 54 |
+| 201 | [Wiki (collaborative and individual)](201-wiki/spec.md) | 12 | 36 |
+| 202 | [Glossary](202-glossary/spec.md) | 11 | 36 |
+| 203 | [Lesson (branching lessons)](203-lesson/spec.md) | 12 | 42 |
+| 204 | [SCORM packages](204-scorm/spec.md) | 10 | 47 |
+| 205 | [LTI 1.3 and LTI Advantage](205-lti/spec.md) | 11 | 37 |
+| 206 | [Live sessions and video conferencing](206-video-conferencing/spec.md) | 9 | 29 |
+| 207 | [Collections (database activity)](207-database-activity/spec.md) | 10 | 26 |
+| 208 | [Public API and mobile access](208-public-api-and-mobile/spec.md) | 10 | 47 |
+| 209 | [AI integration (provider interface, drafts and teacher approval)](209-ai-integration/spec.md) | 10 | 41 |
+| 210 | [Learning analytics and early-warning insights](210-learning-analytics/spec.md) | 8 | 28 |
+| 211 | [Themes, blocks and legacy social features](211-themes-blocks-and-legacy-social/spec.md) | 8 | 41 |
+
+## Build order
+
 Suggested build order, matching the roadmap phases:
 1. **Foundation:** 001, 002, 061 (settings core), 060, 010, 011, 003, 004, 005, 012, 013, 020, 021.
 2. **Assessment:** 030, 032, 033, 034, 040, 041, 050, 051, 052.
@@ -69,6 +119,8 @@ Agents wrote the specs in parallel. These links between specs are agreed in prin
 - **040** reads assignment marks from an `assignment_current_grades` view (020) and quiz marks in batches on the `grades` queue (034).
 - **061** should add `general.weekend_days` (default Friday and Saturday) for 012's date warnings.
 - **012** relies on copy hooks in 020, 030, 032, 040 and 051 (`ContentTypeHandler::copyInto`, `DateShiftRegistry` and others).
+- **Fixed in this pass:** v1 specs now point activity foreign keys at 011's `content_items` table (several specs had used an undefined `activities` table), and 040 uses `kmr-Arab` for Badini.
+- **From later and not-planned specs:** each ends with "Changes needed in v1 specs" (new abilities in 002, notification types in 050, `source_type` values in 040, content types in 011, copy hooks in 012). Apply them when that feature is scheduled.
 - **Locale codes:** Badini `kmr-Arab`, Kurmanji `kmr`, Sorani `ckb`, Arabic `ar`, English `en` (an assumption to confirm).
 
 ## Decisions needed from Shahab

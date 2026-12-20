@@ -471,7 +471,7 @@ Unique (`announcement_id`, `kind`, `role`, `group_id`, `user_id`) NULLS NOT DIST
 
 | Column | Type | Notes |
 | --- | --- | --- |
-| `activity_id` | bigint PK FK `activities.id` ON DELETE CASCADE | 1:1 with the activity (010); course comes from the activity |
+| `activity_id` | bigint PK FK `content_items.id` ON DELETE CASCADE | 1:1 with the activity (010); course comes from the activity |
 | `mode` | text not null default `open` | check in (`open`, `single_topic`, `staff_threads`) |
 | `group_mode` | text not null default `inherit` | check in (`inherit`, `none`, `separate`, `visible`) |
 | `subscription` | text not null default `optional` | check in (`optional`, `auto`, `forced`, `disabled`) |

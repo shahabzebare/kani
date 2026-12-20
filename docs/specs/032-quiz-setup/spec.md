@@ -364,7 +364,7 @@ All tables in the university's own database. Times are `timestamptz`. Enums are 
 | Column | Type | Notes |
 | --- | --- | --- |
 | id | bigint identity PK | |
-| activity_id | bigint NOT NULL UNIQUE FK activities(id) ON DELETE CASCADE | course, section, title, visibility live on `activities` |
+| activity_id | bigint NOT NULL UNIQUE FK content_items(id) ON DELETE CASCADE | course, section, title, visibility live on `activities` |
 | description | text NULL | sanitised HTML |
 | preset | text NOT NULL DEFAULT 'custom' CHECK in ('practice','midterm','final','custom') | |
 | opens_at | timestamptz NULL | |

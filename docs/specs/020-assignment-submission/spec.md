@@ -369,7 +369,7 @@ All tables live in the university's own database. Laravel migrations, PostgreSQL
 ```sql
 -- 1:1 detail of activities (activities owned by the courses spec)
 create table assignments (
-  activity_id            bigint primary key references activities(id) on delete cascade,
+  activity_id            bigint primary key references content_items(id) on delete cascade,
   instructions           text,                         -- sanitised HTML
   always_show_instructions boolean not null default true,
   opens_at               timestamptz,

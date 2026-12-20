@@ -406,7 +406,7 @@ All tables in the university's own database. No university_id.
 ```sql
 create table letter_schemes (
   id                bigint generated always as identity primary key,
-  name              jsonb not null,                      -- {"en","ar","ckb","kmr","bdn"}
+  name              jsonb not null,                      -- {"en","ar","ckb","kmr","kmr-Arab"}
   rounding_mode     text not null default 'half_up' check (rounding_mode in ('half_up','half_even','floor','none')),
   rounding_decimals smallint not null default 0 check (rounding_decimals between 0 and 2),
   is_default        boolean not null default false,
@@ -470,7 +470,7 @@ create table grade_items (
   course_id           bigint not null references gradebooks(course_id) on delete cascade,
   category_id         bigint not null references grade_categories(id) on delete restrict,
   source_type         text not null check (source_type in ('assignment','quiz','manual')),
-  activity_id         bigint references activities(id) on delete restrict,   -- assignment or quiz activity row
+  activity_id         bigint references content_items(id) on delete restrict,   -- assignment or quiz activity row
   name                jsonb,                                                  -- manual items only; activity items use activity title
   code                text check (code ~ '^[A-Za-z0-9_-]{1,32}$'),
   grade_type          text not null default 'points' check (grade_type in ('points','pass_fail')),
@@ -576,7 +576,7 @@ create view grade_marks as                            -- the single read model u
 `grade_events` (append-only audit of all inputs) as in `docs/moodle-research/database/05-grades-competencies-badges.md` section 5.2, with these refinements: `event_type` adds `withheld`, `unwithheld`, `absent_set`, `lock_values_frozen`, `rules_version_accepted`; `source` adds `scheduler`; reason required for `override_set`, `override_cleared`, `excluded`, `included`, `withheld`, `unlocked`, `max_rescaled`; partitioned by academic year; `REVOKE UPDATE, DELETE, TRUNCATE` from the app role; `BEFORE UPDATE OR DELETE` trigger raises; `prev_hash`/`row_hash` chained per course under `pg_advisory_xact_lock(course_id)`.
 
 Refinements to the research schema, with reasons:
-- `grade_items.activity_id` replaces separate `assignment_id`/`quiz_id`: the courses spec models both as `activities` rows, so one FK with `source_type` is enough.
+- `grade_items.activity_id` replaces separate `assignment_id`/`quiz_id`: spec 011 models both as `content_items` rows (column name `activity_id` kept), so one FK with `source_type` is enough.
 - `grade_results` gains `audience`: student totals from released items only are stored, not recomputed per page view (Moodle's `get_hiding_affected()` runs per report view).
 - `grade_entries` gains `out_of`, `activity_points_at_override`, withholding and `mark_flag`.
 - No `role = 'adjustment'` item: decision marks live in 041's own table.
