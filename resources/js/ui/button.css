@@ -1,0 +1,132 @@
+@layer components {
+  .k-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-2);
+    min-block-size: 40px;
+    padding: 0 var(--space-4);
+    border: var(--stroke-hairline) solid var(--line-strong);
+    border-radius: var(--radius-md);
+    background: var(--paper-raised);
+    color: var(--ink);
+    font: 500 var(--type-control) var(--font-sans);
+    text-decoration: none;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background-color 120ms ease, border-color 120ms ease;
+  }
+
+  .k-btn:hover {
+    background: var(--paper-sunken);
+    color: var(--ink);
+  }
+
+  .k-btn--primary {
+    border-color: var(--primary);
+    background: var(--primary);
+    color: var(--on-primary);
+  }
+
+  .k-btn--primary:hover {
+    border-color: var(--primary-hover);
+    background: var(--primary-hover);
+    color: var(--on-primary);
+  }
+
+  .k-btn--ghost {
+    border-color: transparent;
+    background: transparent;
+    color: var(--primary);
+  }
+
+  .k-btn--ghost:hover {
+    background: var(--primary-tint);
+    color: var(--primary);
+  }
+
+  .k-btn--danger {
+    border-color: var(--danger);
+    color: var(--danger);
+  }
+
+  .k-btn--danger:hover {
+    background: var(--danger-tint);
+    color: var(--danger);
+  }
+
+  .k-btn--sm {
+    min-block-size: 32px;
+    padding: 0 var(--space-3);
+    font: 500 var(--type-label) var(--font-sans);
+  }
+
+  .k-btn--lg {
+    min-block-size: var(--hit-target);
+    padding: 0 var(--space-5);
+    font: 500 var(--type-title) var(--font-sans);
+  }
+
+  .k-btn:disabled {
+    opacity: var(--opacity-disabled);
+    cursor: not-allowed;
+  }
+
+  .k-spinner {
+    inline-size: 16px;
+    block-size: 16px;
+    border: 2px solid currentcolor;
+    border-inline-end-color: transparent;
+    border-radius: var(--radius-full);
+    animation: k-spin 800ms linear infinite;
+  }
+
+  @keyframes k-spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+
+  .k-icon-btn {
+    position: relative;
+    display: grid;
+    place-items: center;
+    flex: none;
+    inline-size: 36px;
+    block-size: 36px;
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-md);
+    background: transparent;
+    color: var(--ink-muted);
+    cursor: pointer;
+  }
+
+  .k-icon-btn:hover {
+    background: var(--paper-sunken);
+    color: var(--ink);
+  }
+
+  .k-dot {
+    position: absolute;
+    inset-block-start: 7px;
+    inset-inline-end: 7px;
+    box-sizing: content-box;
+    inline-size: 8px;
+    block-size: 8px;
+    border: 2px solid var(--paper-raised);
+    border-radius: var(--radius-full);
+    background: var(--accent);
+  }
+
+  @media (pointer: coarse) {
+    .k-btn,
+    .k-icon-btn {
+      min-block-size: var(--hit-target);
+    }
+
+    .k-icon-btn {
+      inline-size: var(--hit-target);
+    }
+  }
+}

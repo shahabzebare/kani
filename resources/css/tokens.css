@@ -1,0 +1,191 @@
+/*
+ * Design tokens. Values match the design system; change them there first.
+ * Themes: light = Paper, dark = Night ink, system = follow the device.
+ * Breakpoints are 768px, 1024px and 1280px. Media queries cannot read custom
+ * properties, so they are written out where used.
+ */
+:root,
+[data-theme="light"] {
+  color-scheme: light;
+  --brand-indigo: #26326B;
+  --brand-brick: #A4553A;
+  --brand-ivory: #FAF7F0;
+  --brand-ink: #1A1D2B;
+  --paper: #FAF7F0;
+  --paper-raised: #FFFDF8;
+  --paper-sunken: #F1ECE1;
+  --line: #E3DCCD;
+  --line-strong: #8C8471;
+  --ink: #1A1D2B;
+  --ink-muted: #555A6B;
+  --primary: #26326B;
+  --primary-hover: #1C2554;
+  --primary-tint: #E7E9F4;
+  --on-primary: #FFFDF8;
+  --accent: #A4553A;
+  --accent-tint: #F9EEE8;
+  --on-accent: #FFFDF8;
+  --focus: #3346B0;
+  --success: #1F6A55;
+  --success-tint: #E3F0EA;
+  --warning: #8A5300;
+  --warning-tint: #FBEFD6;
+  --danger: #B3261E;
+  --danger-tint: #FBE6E3;
+  --overlay: rgba(26, 29, 43, 0.48);
+  --data-1: #26326B;
+  --data-2: #A4553A;
+  --data-3: #3F7A8C;
+  --data-4: #7D6A45;
+  --data-5: #6B5A8E;
+  --shadow-pop: 0 1px 2px rgba(26, 29, 43, 0.08), 0 8px 24px rgba(26, 29, 43, 0.12);
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+  --paper: #12141C;
+  --paper-raised: #1A1D28;
+  --paper-sunken: #0D0F15;
+  --line: #2A2E3D;
+  --line-strong: #6B7085;
+  --ink: #EEE9DF;
+  --ink-muted: #A9ACBA;
+  --primary: #A7B2F2;
+  --primary-hover: #BDC6F6;
+  --primary-tint: #232A4D;
+  --on-primary: #12141C;
+  --accent: #E39A80;
+  --accent-tint: #3A2620;
+  --on-accent: #12141C;
+  --focus: #A7B2F2;
+  --success: #6FCB9F;
+  --success-tint: #15302A;
+  --warning: #F0B75A;
+  --warning-tint: #33270F;
+  --danger: #F28B82;
+  --danger-tint: #3A1B19;
+  --overlay: rgba(0, 0, 0, 0.6);
+  --data-1: #A7B2F2;
+  --data-2: #E39A80;
+  --data-3: #7FC0D2;
+  --data-4: #CDB88A;
+  --data-5: #B7A6DA;
+  --shadow-pop: 0 1px 2px rgba(0, 0, 0, 0.4), 0 8px 24px rgba(0, 0, 0, 0.5);
+}
+
+/* Must stay identical to the dark block above; tests/js/css.test.ts checks it. */
+@media (prefers-color-scheme: dark) {
+  [data-theme="system"] {
+    color-scheme: dark;
+    --paper: #12141C;
+    --paper-raised: #1A1D28;
+    --paper-sunken: #0D0F15;
+    --line: #2A2E3D;
+    --line-strong: #6B7085;
+    --ink: #EEE9DF;
+    --ink-muted: #A9ACBA;
+    --primary: #A7B2F2;
+    --primary-hover: #BDC6F6;
+    --primary-tint: #232A4D;
+    --on-primary: #12141C;
+    --accent: #E39A80;
+    --accent-tint: #3A2620;
+    --on-accent: #12141C;
+    --focus: #A7B2F2;
+    --success: #6FCB9F;
+    --success-tint: #15302A;
+    --warning: #F0B75A;
+    --warning-tint: #33270F;
+    --danger: #F28B82;
+    --danger-tint: #3A1B19;
+    --overlay: rgba(0, 0, 0, 0.6);
+    --data-1: #A7B2F2;
+    --data-2: #E39A80;
+    --data-3: #7FC0D2;
+    --data-4: #CDB88A;
+    --data-5: #B7A6DA;
+    --shadow-pop: 0 1px 2px rgba(0, 0, 0, 0.4), 0 8px 24px rgba(0, 0, 0, 0.5);
+  }
+}
+
+:root {
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --space-8: 64px;
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 10px;
+  --radius-full: 999px;
+  --sidebar-width: 264px;
+  --topbar-height: 56px;
+  --content-max: 1200px;
+  --reading-max: 720px;
+  --hit-target: 44px;
+  --stroke-hairline: 1px;
+  --stroke-focus: 2px;
+  --layer-sticky: 100;
+  --layer-menu: 200;
+  --layer-drawer: 300;
+  --layer-dialog: 400;
+  --layer-toast: 500;
+  --opacity-disabled: 0.5;
+  --font-sans: "IBM Plex Sans", "IBM Plex Sans Arabic", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+
+  /* Type scale, as size/line-height pairs for the font shorthand. */
+  --type-display: 40px/48px;
+  --type-heading-1: 30px/38px;
+  --type-heading-2: 24px/32px;
+  --type-heading-3: 19px/28px;
+  --type-title: 17px/24px;
+  --type-body-large: 17px/28px;
+  --type-body: 15px/24px;
+  --type-control: 15px/20px;
+  --type-label: 13px/18px;
+  --type-small: 13px/20px;
+  --type-caption: 12px/16px;
+  --tracking-caption: 0.02em;
+  --tracking-display: -0.01em;
+}
+
+/* Arabic script is one step larger, much taller, and never letter-spaced. */
+[lang="ckb"],
+[lang="ar"],
+[lang="ku-Arab"] {
+  --type-display: 34px/52px;
+  --type-heading-1: 26px/40px;
+  --type-heading-2: 22px/34px;
+  --type-heading-3: 19px/30px;
+  --type-title: 17px/28px;
+  --type-body-large: 18px/32px;
+  --type-body: 16px/28px;
+  --type-control: 15px/24px;
+  --type-label: 14px/22px;
+  --type-small: 14px/24px;
+  --type-caption: 13px/20px;
+  --tracking-caption: 0;
+  --tracking-display: 0;
+}
+
+/* A Latin-script island inside an Arabic-script page. */
+[lang="en"],
+[lang="ku-Latn"] {
+  --type-display: 40px/48px;
+  --type-heading-1: 30px/38px;
+  --type-heading-2: 24px/32px;
+  --type-heading-3: 19px/28px;
+  --type-title: 17px/24px;
+  --type-body-large: 17px/28px;
+  --type-body: 15px/24px;
+  --type-control: 15px/20px;
+  --type-label: 13px/18px;
+  --type-small: 13px/20px;
+  --type-caption: 12px/16px;
+  --tracking-caption: 0.02em;
+  --tracking-display: -0.01em;
+}

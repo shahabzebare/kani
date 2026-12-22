@@ -38,7 +38,10 @@ it('translates every text into every language', function (string $directory): vo
 function placeholders(string $text): array
 {
     preg_match_all('/:[a-z_]+/i', $text, $matches);
-    sort($matches[0]);
 
-    return $matches[0];
+    // Languages have different numbers of plural forms, so the same placeholder may repeat.
+    $names = array_unique($matches[0]);
+    sort($names);
+
+    return $names;
 }

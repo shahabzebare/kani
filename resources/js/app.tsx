@@ -1,15 +1,14 @@
+import { createInertiaApp } from '@inertiajs/react';
+
+import { resolvePage } from './lib/resolvePage';
+import { appLayout } from './shell';
+
 import '../css/app.css';
 
-import { createInertiaApp } from '@inertiajs/react';
-import { createRoot } from 'react-dom/client';
-
-import { resolvePage } from './lib/resolve-page';
-
 void createInertiaApp({
-    resolve: resolvePage,
-    setup({ el, App, props }) {
-        if (el) {
-            createRoot(el).render(<App {...props} />);
-        }
-    },
+    title: (title) => (title === '' ? 'Kani' : `${title} · Kani`),
+    resolve: (name, page) => resolvePage(name, page?.props.locale),
+    layout: () => appLayout,
+    strictMode: true,
+    progress: { color: 'var(--primary)', delay: 250 },
 });

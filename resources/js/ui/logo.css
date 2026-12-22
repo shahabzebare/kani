@@ -1,0 +1,23 @@
+@layer components {
+  .k-mark {
+    flex: none;
+    inline-size: 32px;
+    block-size: 32px;
+  }
+
+  .k-mark-ink {
+    fill: var(--primary);
+  }
+
+  .k-mark-source {
+    fill: var(--accent);
+  }
+
+  .k-brand {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    color: var(--ink);
+    font: 600 19px/24px var(--font-sans);
+  }
+}

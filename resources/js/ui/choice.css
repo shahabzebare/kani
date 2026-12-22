@@ -1,0 +1,202 @@
+@layer components {
+  .k-fieldset {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    min-inline-size: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  .k-fieldset > legend {
+    margin-block-end: var(--space-2);
+    padding: 0;
+    font: 500 var(--type-label) var(--font-sans);
+  }
+
+  .k-choice {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-3);
+    min-block-size: 32px;
+    cursor: pointer;
+  }
+
+  .k-choice input,
+  .k-radio-card input {
+    display: grid;
+    place-items: center;
+    flex: none;
+    appearance: none;
+    inline-size: 20px;
+    block-size: 20px;
+    margin: 0;
+    margin-block-start: 2px;
+    border: var(--stroke-hairline) solid var(--line-strong);
+    background: var(--paper-raised);
+    cursor: pointer;
+  }
+
+  .k-choice input[type="checkbox"] {
+    border-radius: var(--radius-sm);
+  }
+
+  .k-choice input[type="radio"],
+  .k-radio-card input {
+    border-radius: var(--radius-full);
+  }
+
+  .k-choice input:checked,
+  .k-radio-card input:checked {
+    border-color: var(--primary);
+    background: var(--primary);
+  }
+
+  .k-choice input[type="checkbox"]:checked::after {
+    inline-size: 10px;
+    block-size: 6px;
+    border-block-end: 2px solid var(--on-primary);
+    border-inline-start: 2px solid var(--on-primary);
+    transform: translateY(-1px) rotate(-45deg);
+    content: "";
+  }
+
+  /* The tick is a shape, not text: it must not mirror in right-to-left pages. */
+  [dir="rtl"] .k-choice input[type="checkbox"]:checked::after {
+    border-inline-start: 0;
+    border-inline-end: 2px solid var(--on-primary);
+  }
+
+  .k-choice input[type="radio"]:checked::after,
+  .k-radio-card input:checked::after {
+    inline-size: 8px;
+    block-size: 8px;
+    border-radius: var(--radius-full);
+    background: var(--on-primary);
+    content: "";
+  }
+
+  .k-choice input:disabled {
+    opacity: var(--opacity-disabled);
+    cursor: not-allowed;
+  }
+
+  .k-choice__text {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .k-choice__hint {
+    color: var(--ink-muted);
+    font: 400 var(--type-small) var(--font-sans);
+  }
+
+  .k-radio-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    padding: var(--space-4);
+    border: var(--stroke-hairline) solid var(--line-strong);
+    border-radius: var(--radius-lg);
+    background: var(--paper-raised);
+    cursor: pointer;
+  }
+
+  .k-radio-card:hover {
+    background: var(--paper-sunken);
+  }
+
+  .k-radio-card:has(input:checked) {
+    border-color: var(--primary);
+    background: var(--primary-tint);
+  }
+
+  .k-radio-card__row {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-3);
+  }
+
+  .k-switch {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    min-block-size: 32px;
+    cursor: pointer;
+  }
+
+  .k-switch input {
+    position: relative;
+    flex: none;
+    appearance: none;
+    inline-size: 40px;
+    block-size: 24px;
+    margin: 0;
+    border-radius: var(--radius-full);
+    background: var(--line-strong);
+    cursor: pointer;
+    transition: background-color 120ms ease;
+  }
+
+  .k-switch input::after {
+    position: absolute;
+    inset-block-start: 3px;
+    inset-inline-start: 3px;
+    inline-size: 18px;
+    block-size: 18px;
+    border-radius: var(--radius-full);
+    background: var(--paper-raised);
+    content: "";
+    transition: inset-inline-start 120ms ease;
+  }
+
+  .k-switch input:checked {
+    background: var(--primary);
+  }
+
+  .k-switch input:checked::after {
+    inset-inline-start: 19px;
+    background: var(--on-primary);
+  }
+
+  .k-switch input:disabled {
+    opacity: var(--opacity-disabled);
+    cursor: not-allowed;
+  }
+
+  .k-chips {
+    display: flex;
+    gap: var(--space-2);
+    overflow-x: auto;
+    padding-block: 3px;
+    scrollbar-width: none;
+  }
+
+  .k-chip {
+    flex: none;
+    min-block-size: 36px;
+    padding: 0 var(--space-3);
+    border: var(--stroke-hairline) solid var(--line-strong);
+    border-radius: var(--radius-full);
+    background: var(--paper-raised);
+    color: var(--ink);
+    font: 500 var(--type-label) var(--font-sans);
+    cursor: pointer;
+  }
+
+  .k-chip[aria-pressed="true"] {
+    border-color: var(--primary);
+    background: var(--primary-tint);
+    color: var(--primary);
+  }
+
+  @media (pointer: coarse) {
+    .k-choice,
+    .k-switch,
+    .k-chip {
+      min-block-size: var(--hit-target);
+    }
+  }
+}

@@ -1,0 +1,21 @@
+@layer components {
+  .k-icon {
+    flex: none;
+    inline-size: 20px;
+    block-size: 20px;
+    fill: none;
+    stroke: currentcolor;
+    stroke-width: 1.75;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .k-icon--sm {
+    inline-size: 16px;
+    block-size: 16px;
+  }
+
+  [dir="rtl"] .k-icon--directional {
+    transform: scaleX(-1);
+  }
+}

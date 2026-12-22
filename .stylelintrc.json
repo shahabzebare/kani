@@ -1,0 +1,32 @@
+{
+    "extends": "stylelint-config-standard",
+    "rules": {
+        "selector-class-pattern": null,
+        "no-descending-specificity": null,
+        "import-notation": null,
+        "custom-property-empty-line-before": null,
+        "at-rule-empty-line-before": null,
+        "value-keyword-case": ["lower", { "ignoreKeywords": ["currentColor", "currentcolor", "optimizeLegibility"] }],
+        "media-feature-range-notation": null,
+        "color-hex-length": null,
+        "color-function-notation": null,
+        "color-function-alias-notation": null,
+        "alpha-value-notation": null,
+        "color-named": "never",
+        "color-no-hex": [true, { "message": "Use a colour token from resources/css/tokens.css." }],
+        "property-disallowed-list": [
+            [
+                "/^(margin|padding|border)-(left|right|top|bottom)/",
+                "left", "right", "top", "bottom",
+                "width", "height", "min-width", "min-height", "max-width", "max-height",
+                "border-top-left-radius", "border-top-right-radius", "border-bottom-left-radius", "border-bottom-right-radius"
+            ],
+            { "message": "Use the logical property, so the layout works in both directions." }
+        ],
+        "declaration-property-value-disallowed-list": [
+            { "text-align": ["left", "right"], "float": ["left", "right"], "clear": ["left", "right"] },
+            { "message": "Use start and end, so the layout works in both directions." }
+        ]
+    },
+    "overrides": [{ "files": ["resources/css/tokens.css"], "rules": { "color-no-hex": null } }]
+}

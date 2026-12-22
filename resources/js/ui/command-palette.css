@@ -1,0 +1,85 @@
+@layer components {
+  .k-palette {
+    inline-size: calc(100% - 2 * var(--space-4));
+    max-inline-size: 560px;
+    margin-block-start: min(12dvh, 96px);
+    padding: 0;
+    border: var(--stroke-hairline) solid var(--line);
+    border-radius: var(--radius-lg);
+    background: var(--paper-raised);
+    box-shadow: var(--shadow-pop);
+    color: var(--ink);
+    overflow: hidden;
+  }
+
+  .k-palette::backdrop {
+    background: var(--overlay);
+  }
+
+  .k-palette__input {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    block-size: 52px;
+    padding: 0 var(--space-4);
+    border-block-end: var(--stroke-hairline) solid var(--line);
+    color: var(--ink-muted);
+  }
+
+  .k-palette__input input {
+    flex: 1;
+    min-inline-size: 0;
+    border: 0;
+    outline: none;
+    background: none;
+    color: var(--ink);
+    font: 400 var(--type-title) var(--font-sans);
+  }
+
+  .k-palette__list {
+    max-block-size: min(60dvh, 420px);
+    padding-block-end: var(--space-2);
+    overflow-y: auto;
+  }
+
+  .k-palette__group {
+    padding: var(--space-2) var(--space-4) var(--space-1);
+    color: var(--ink-muted);
+    font: 500 var(--type-caption) var(--font-sans);
+    letter-spacing: var(--tracking-caption);
+  }
+
+  .k-palette__item {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    min-block-size: var(--hit-target);
+    padding: 0 var(--space-4);
+    color: var(--ink);
+    cursor: pointer;
+  }
+
+  .k-palette__item[aria-selected="true"] {
+    background: var(--primary-tint);
+    color: var(--primary);
+  }
+
+  .k-palette__item small {
+    margin-inline-start: auto;
+    color: var(--ink-muted);
+    font: 400 12px/16px var(--font-mono);
+  }
+
+  .k-palette__empty {
+    padding: var(--space-5) var(--space-4);
+    color: var(--ink-muted);
+  }
+
+  .k-kbd {
+    padding: 0 6px;
+    border: var(--stroke-hairline) solid var(--line-strong);
+    border-radius: var(--radius-sm);
+    color: var(--ink-muted);
+    font: 500 12px/18px var(--font-mono);
+  }
+}

@@ -1,0 +1,125 @@
+@layer components {
+  .k-tablist {
+    display: flex;
+    gap: var(--space-5);
+    border-block-end: var(--stroke-hairline) solid var(--line);
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .k-tablist__tab {
+    flex: none;
+    min-block-size: var(--hit-target);
+    display: flex;
+    align-items: center;
+    padding: 0;
+    border: 0;
+    border-block-end: 2px solid transparent;
+    background: none;
+    color: var(--ink-muted);
+    font: 500 var(--type-control) var(--font-sans);
+    text-decoration: none;
+    cursor: pointer;
+  }
+
+  .k-tablist__tab:hover {
+    color: var(--ink);
+  }
+
+  .k-tablist__tab[aria-selected="true"],
+  .k-tablist__tab[aria-current="page"] {
+    border-color: var(--primary);
+    color: var(--primary);
+  }
+
+  /* The strip scrolls, so an outer ring would be cut off. */
+  .k-tablist__tab:focus-visible {
+    outline-offset: -2px;
+  }
+
+  .k-tabpanel {
+    padding-block-start: var(--space-5);
+  }
+
+  .k-crumbs {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-1);
+    margin: 0;
+    padding: 0;
+    color: var(--ink-muted);
+    font: 400 var(--type-small) var(--font-sans);
+    list-style: none;
+  }
+
+  .k-crumbs li {
+    display: flex;
+    align-items: center;
+    gap: var(--space-1);
+  }
+
+  .k-crumbs a {
+    color: var(--ink-muted);
+    text-decoration: none;
+  }
+
+  .k-crumbs a:hover {
+    color: var(--primary);
+    text-decoration: underline;
+  }
+
+  .k-crumbs [aria-current="page"] {
+    color: var(--ink);
+    font-weight: 500;
+  }
+
+  .k-pages {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-1);
+  }
+
+  .k-pages__info {
+    margin-inline-end: auto;
+    color: var(--ink-muted);
+    font: 400 var(--type-small) var(--font-sans);
+  }
+
+  .k-page {
+    display: grid;
+    place-items: center;
+    min-inline-size: 36px;
+    block-size: 36px;
+    padding: 0 var(--space-2);
+    border: var(--stroke-hairline) solid transparent;
+    border-radius: var(--radius-md);
+    background: none;
+    color: var(--ink);
+    font: 400 var(--type-control) var(--font-sans);
+    font-variant-numeric: tabular-nums;
+    text-decoration: none;
+  }
+
+  a.k-page:hover,
+  button.k-page:hover {
+    background: var(--paper-sunken);
+    color: var(--ink);
+    cursor: pointer;
+  }
+
+  .k-page[aria-current] {
+    border-color: var(--primary);
+    background: var(--primary-tint);
+    color: var(--primary);
+    font-weight: 600;
+  }
+
+  @media (pointer: coarse) {
+    .k-page {
+      min-inline-size: 40px;
+      block-size: var(--hit-target);
+    }
+  }
+}

@@ -1,0 +1,39 @@
+@layer components {
+  .k-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
+    padding: 2px var(--space-2);
+    border-radius: var(--radius-sm);
+    background: var(--paper-sunken);
+    color: var(--ink-muted);
+    font: 500 var(--type-caption) var(--font-sans);
+    letter-spacing: var(--tracking-caption);
+    white-space: nowrap;
+  }
+
+  .k-badge--info {
+    background: var(--primary-tint);
+    color: var(--primary);
+  }
+
+  .k-badge--success {
+    background: var(--success-tint);
+    color: var(--success);
+  }
+
+  .k-badge--warning {
+    background: var(--warning-tint);
+    color: var(--warning);
+  }
+
+  .k-badge--danger {
+    background: var(--danger-tint);
+    color: var(--danger);
+  }
+
+  .k-badge--accent {
+    background: var(--accent-tint);
+    color: var(--accent);
+  }
+}

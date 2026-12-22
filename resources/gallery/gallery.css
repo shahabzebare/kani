@@ -1,0 +1,29 @@
+@layer shell {
+  .g-bar {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-2);
+    padding: var(--space-2) var(--space-4);
+    border-block-end: var(--stroke-hairline) solid var(--line);
+    background: var(--paper-sunken);
+  }
+
+  .g-pick {
+    display: grid;
+    gap: var(--space-1);
+    max-inline-size: 220px;
+    color: var(--ink-muted);
+    font: var(--type-caption);
+  }
+
+  .g-pick select {
+    inline-size: 100%;
+    min-block-size: var(--hit-target);
+    padding-inline: var(--space-2);
+    border: var(--stroke-hairline) solid var(--line-strong);
+    border-radius: var(--radius-sm);
+    background: var(--paper-raised);
+    color: var(--ink);
+    font: var(--type-body);
+  }
+}

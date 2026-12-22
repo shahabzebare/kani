@@ -1,0 +1,100 @@
+@layer components {
+  .k-field {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    inline-size: 100%;
+    max-inline-size: 340px;
+  }
+
+  .k-field--wide {
+    max-inline-size: none;
+  }
+
+  .k-field__label {
+    font: 500 var(--type-label) var(--font-sans);
+  }
+
+  .k-field__hint {
+    color: var(--ink-muted);
+    font: 400 var(--type-small) var(--font-sans);
+  }
+
+  .k-field__error {
+    display: flex;
+    align-items: center;
+    gap: var(--space-1);
+    color: var(--danger);
+    font: 400 var(--type-small) var(--font-sans);
+  }
+
+  .k-input,
+  .k-select,
+  .k-textarea {
+    inline-size: 100%;
+    min-block-size: 40px;
+    padding: var(--space-2) var(--space-3);
+    border: var(--stroke-hairline) solid var(--line-strong);
+    border-radius: var(--radius-md);
+    background: var(--paper-raised);
+    color: var(--ink);
+    font: 400 var(--type-control) var(--font-sans);
+  }
+
+  .k-input::placeholder,
+  .k-textarea::placeholder {
+    color: var(--ink-muted);
+    opacity: 1;
+  }
+
+  .k-input:hover,
+  .k-select:hover,
+  .k-textarea:hover {
+    border-color: var(--ink-muted);
+  }
+
+  .k-field--error :is(.k-input, .k-select, .k-textarea) {
+    border-color: var(--danger);
+  }
+
+  .k-select {
+    appearance: none;
+    padding-inline-end: 36px;
+    cursor: pointer;
+  }
+
+  .k-select-wrap {
+    position: relative;
+    display: block;
+  }
+
+  .k-select-wrap > .k-icon {
+    position: absolute;
+    inset-block-start: calc(50% - 10px);
+    inset-inline-end: 10px;
+    color: var(--ink-muted);
+    pointer-events: none;
+  }
+
+  .k-textarea {
+    min-block-size: 112px;
+    font: 400 var(--type-body) var(--font-sans);
+    resize: vertical;
+  }
+
+  .k-count {
+    align-self: flex-end;
+    color: var(--ink-muted);
+    font: 400 12px/16px var(--font-mono);
+  }
+
+  /* 16px stops iOS from zooming the page when a field gets focus. */
+  @media (pointer: coarse) {
+    .k-input,
+    .k-select,
+    .k-textarea {
+      min-block-size: var(--hit-target);
+      font-size: 16px;
+    }
+  }
+}
