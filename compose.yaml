@@ -1,0 +1,70 @@
+# "docker compose up -d" starts the databases for development.
+# "docker compose --profile app up -d --build" also runs Kani itself, on http://localhost:8000.
+
+x-kani: &kani
+  build: .
+  image: kani
+  profiles: [app]
+  restart: unless-stopped
+  environment: &environment
+    APP_KEY: ${APP_KEY:-}
+    APP_URL: ${APP_URL:-http://localhost:8000}
+    DB_HOST: postgres
+    DB_DATABASE: kani
+    DB_USERNAME: kani
+    DB_PASSWORD: ${DB_PASSWORD:-kani}
+    REDIS_HOST: redis
+    REDIS_CACHE_HOST: redis-cache
+  depends_on:
+    postgres: { condition: service_healthy }
+    redis: { condition: service_healthy }
+    redis-cache: { condition: service_healthy }
+
+services:
+  app:
+    <<: *kani
+    ports: ['8000:8000']
+
+  horizon:
+    <<: *kani
+    command: php artisan horizon
+    stop_grace_period: 330s
+
+  scheduler:
+    <<: *kani
+    command: php artisan schedule:work
+
+  postgres:
+    image: postgres:18
+    environment:
+      POSTGRES_DB: kani
+      POSTGRES_USER: kani
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-kani}
+    ports: ['127.0.0.1:5432:5432']
+    volumes: ['postgres:/var/lib/postgresql']
+    healthcheck:
+      test: pg_isready -U kani
+      interval: 5s
+
+  # Sessions, queues, locks and exam answers: never evicts, and survives a restart.
+  redis:
+    image: redis:8
+    command: redis-server --appendonly yes --appendfsync everysec --maxmemory-policy noeviction
+    ports: ['127.0.0.1:6379:6379']
+    volumes: ['redis:/data']
+    healthcheck:
+      test: redis-cli ping
+      interval: 5s
+
+  # Everything here can be rebuilt, so the oldest keys make room for new ones.
+  redis-cache:
+    image: redis:8
+    command: redis-server --save "" --maxmemory 256mb --maxmemory-policy allkeys-lru
+    ports: ['127.0.0.1:6380:6379']
+    healthcheck:
+      test: redis-cli ping
+      interval: 5s
+
+volumes:
+  postgres:
+  redis:
