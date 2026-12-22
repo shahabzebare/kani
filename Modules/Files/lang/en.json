@@ -1,0 +1,7 @@
+{
+    "files.blocked": "Files of type :type can't be uploaded, because they can harm a computer.",
+    "files.damaged": "This isn't a working :type file. Open it on your computer, save it again and retry.",
+    "files.empty": "This file is empty. Choose another file.",
+    "files.expired": "An uploaded file is no longer available. Upload it again.",
+    "files.too_big": "This file is :size. The maximum is :max."
+}

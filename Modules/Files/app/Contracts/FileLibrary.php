@@ -1,0 +1,57 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Modules\Files\Contracts;
+
+use Illuminate\Validation\ValidationException;
+use Modules\Files\Data\FileData;
+
+/**
+ * How other modules keep files.
+ *
+ * The browser uploads first and gets an id. The form then sends the ids, and the module that saves the form calls
+ * attach() and writes its own link table in the same transaction. Uploads that no form saves disappear after a day.
+ */
+interface FileLibrary
+{
+    /**
+     * Keeps this person's uploads for good.
+     *
+     * @param  list<string>  $ids
+     * @param  string  $linkedAs  the link table, the same name GrantsFileAccess::linkedAs() returns
+     * @return array<string, FileData> keyed by file id, in the order of $ids
+     *
+     * @throws ValidationException when one of them is not an open upload of this person
+     */
+    public function attach(array $ids, string $linkedAs, int $userId): array;
+
+    /**
+     * Unknown ids are left out of the result.
+     *
+     * @param  list<string>  $ids
+     * @return array<string, FileData> keyed by file id, in the order of $ids
+     */
+    public function findMany(array $ids): array;
+
+    /**
+     * Makes new files with the same contents. No bytes are copied.
+     *
+     * @param  list<string>  $ids
+     * @return array<string, string> new file id, keyed by the old one
+     */
+    public function duplicate(array $ids, int $userId): array;
+
+    /**
+     * Deletes files and, through the foreign key, their rows in the link tables. Deleting what a file is linked to
+     * doesn't delete the file, so call this first.
+     *
+     * @param  list<string>  $ids
+     */
+    public function delete(array $ids): void;
+
+    /**
+     * The largest upload of the site, in bytes.
+     */
+    public function maxBytes(): int;
+}

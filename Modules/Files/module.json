@@ -1,0 +1,14 @@
+{
+    "name": "Files",
+    "alias": "files",
+    "description": "Uploaded files: storing, serving and cleaning up.",
+    "priority": 20,
+    "dependencies": [
+        "Core",
+        "Users"
+    ],
+    "providers": [
+        "Modules\\Files\\Providers\\FilesServiceProvider"
+    ],
+    "files": []
+}

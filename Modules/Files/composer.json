@@ -1,0 +1,15 @@
+{
+    "name": "kani/files",
+    "description": "Uploaded files: storing, serving and cleaning up.",
+    "autoload": {
+        "psr-4": {
+            "Modules\\Files\\": "app/",
+            "Modules\\Files\\Database\\Factories\\": "database/factories/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Modules\\Files\\Tests\\": "tests/"
+        }
+    }
+}
