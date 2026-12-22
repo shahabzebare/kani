@@ -20,7 +20,8 @@
         "laravel/tinker": "^3.2",
         "nunomaduro/essentials": "^1.2",
         "nwidart/laravel-modules": "^13.7",
-        "spatie/laravel-data": "^4.24"
+        "spatie/laravel-data": "^4.24",
+        "symfony/html-sanitizer": "^8.2"
     },
     "autoload": {
         "psr-4": {

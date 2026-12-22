@@ -1,0 +1,15 @@
+{
+    "name": "Courses",
+    "alias": "courses",
+    "description": "Terms, courses, sections, content items and members.",
+    "priority": 40,
+    "dependencies": [
+        "Core",
+        "Users",
+        "Files"
+    ],
+    "providers": [
+        "Modules\\Courses\\Providers\\CoursesServiceProvider"
+    ],
+    "files": []
+}

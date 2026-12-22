@@ -1,0 +1,15 @@
+{
+    "name": "kani/courses",
+    "description": "Terms, courses, sections, content items and members.",
+    "autoload": {
+        "psr-4": {
+            "Modules\\Courses\\": "app/",
+            "Modules\\Courses\\Database\\Factories\\": "database/factories/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Modules\\Courses\\Tests\\": "tests/"
+        }
+    }
+}

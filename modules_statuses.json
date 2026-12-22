@@ -1,5 +1,6 @@
 {
     "Core": true,
     "Users": true,
-    "Files": true
+    "Files": true,
+    "Courses": true
 }
