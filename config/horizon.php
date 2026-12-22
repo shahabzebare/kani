@@ -22,7 +22,7 @@ return [
     'domain' => env('HORIZON_DOMAIN'),
     'path' => env('HORIZON_PATH', 'horizon'),
     'use' => 'default',
-    'prefix' => env('HORIZON_PREFIX', 'horizon:'),
+    'prefix' => env('HORIZON_PREFIX', env('REDIS_PREFIX', 'kani:').'horizon:'),
     'middleware' => ['web'],
 
     // Seconds a job may wait before Horizon reports a long wait.

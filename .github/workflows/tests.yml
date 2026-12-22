@@ -1,0 +1,98 @@
+name: tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  static:
+    name: Lint and types
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.5'
+          extensions: intl, pdo_pgsql, redis
+          coverage: none
+      - run: composer install --no-interaction --no-progress
+      - run: composer audit --abandoned=ignore
+      - run: composer test:lint
+      - run: composer test:types
+      - run: composer test:type-coverage
+
+  frontend:
+    name: Front end
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run test:lint
+      - run: npm run test:types
+      - run: npm run build
+
+  tests:
+    name: PHP ${{ matrix.php }}, PostgreSQL ${{ matrix.postgres }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { php: '8.4', postgres: 16 }
+          - { php: '8.5', postgres: 18 }
+    services:
+      postgres:
+        image: postgres:${{ matrix.postgres }}
+        env:
+          POSTGRES_DB: kani_testing
+          POSTGRES_USER: kani
+          POSTGRES_PASSWORD: kani
+        ports: ['5432:5432']
+        options: --health-cmd "pg_isready -U kani" --health-interval 5s --health-retries 10
+      redis:
+        image: redis:8
+        ports: ['6379:6379']
+    env:
+      DB_PASSWORD: kani
+    steps:
+      - uses: actions/checkout@v7
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          extensions: intl, pdo_pgsql, redis
+          coverage: pcov
+      - run: composer install --no-interaction --no-progress
+      - run: composer test:unit
+
+  image:
+    name: Container image
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - name: Start the whole application
+        run: |
+          export APP_KEY="base64:$(openssl rand -base64 32)"
+          docker compose --profile app up -d --build --wait --wait-timeout 120
+          docker compose exec -T app php artisan migrate --force
+      - name: Ask it for a page
+        run: |
+          curl --fail --silent --show-error --retry 10 --retry-all-errors --retry-delay 2 http://localhost:8000/up > /dev/null
+          curl --fail --silent --show-error http://localhost:8000/ | grep '<html lang="ckb" dir="rtl"'
+      - if: failure()
+        run: docker compose --profile app logs
