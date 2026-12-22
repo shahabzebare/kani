@@ -41,5 +41,7 @@ USER www-data
 
 EXPOSE 8000
 
+HEALTHCHECK --interval=10s --start-period=60s CMD curl --fail --silent http://localhost:8000/up > /dev/null
+
 ENTRYPOINT ["docker/entrypoint.sh"]
 CMD ["php", "artisan", "octane:frankenphp", "--host=0.0.0.0", "--port=8000", "--max-requests=1000"]

@@ -29,10 +29,16 @@ services:
     <<: *kani
     command: php artisan horizon
     stop_grace_period: 330s
+    healthcheck:
+      test: php artisan horizon:status
+      interval: 30s
+      start_period: 60s
+      start_interval: 5s
 
   scheduler:
     <<: *kani
     command: php artisan schedule:work
+    healthcheck: { disable: true }
 
   postgres:
     image: postgres:18
