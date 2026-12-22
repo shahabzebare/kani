@@ -1,0 +1,13 @@
+{
+    "name": "Users",
+    "alias": "users",
+    "description": "Accounts, sign-in, organisation units and staff roles.",
+    "priority": 10,
+    "dependencies": [
+        "Core"
+    ],
+    "providers": [
+        "Modules\\Users\\Providers\\UsersServiceProvider"
+    ],
+    "files": []
+}

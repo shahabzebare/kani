@@ -1,0 +1,15 @@
+{
+    "name": "kani/users",
+    "description": "Accounts, sign-in, organisation units and staff roles.",
+    "autoload": {
+        "psr-4": {
+            "Modules\\Users\\": "app/",
+            "Modules\\Users\\Database\\Factories\\": "database/factories/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Modules\\Users\\Tests\\": "tests/"
+        }
+    }
+}

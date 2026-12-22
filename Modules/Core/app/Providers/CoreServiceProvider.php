@@ -1,0 +1,29 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Modules\Core\Providers;
+
+use Illuminate\Support\ServiceProvider;
+use Illuminate\View\FileViewFinder;
+use Nwidart\Modules\Facades\Module;
+
+final class CoreServiceProvider extends ServiceProvider
+{
+    public function boot(): void
+    {
+        $this->findModulePages();
+    }
+
+    /**
+     * Lets Inertia find "Courses::Index" at Modules/Courses/resources/js/pages/Index.tsx.
+     */
+    private function findModulePages(): void
+    {
+        $this->callAfterResolving('inertia.view-finder', function (FileViewFinder $finder): void {
+            foreach (Module::allEnabled() as $module) {
+                $finder->addNamespace($module->getName(), $module->getExtraPath('resources/js/pages'));
+            }
+        });
+    }
+}

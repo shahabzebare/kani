@@ -1,0 +1,89 @@
+<?php
+
+declare(strict_types=1);
+
+use Modules\Core\Enums\Queue;
+
+$supervisor = [
+    'connection' => 'redis',
+    'balance' => 'auto',
+    'autoScalingStrategy' => 'time',
+    'minProcesses' => 1,
+    'maxTime' => 3600,
+    'maxJobs' => 1000,
+    'memory' => 256,
+    'tries' => 3,
+    'nice' => 0,
+];
+
+return [
+
+    'name' => env('HORIZON_NAME'),
+    'domain' => env('HORIZON_DOMAIN'),
+    'path' => env('HORIZON_PATH', 'horizon'),
+    'use' => 'default',
+    'prefix' => env('HORIZON_PREFIX', 'horizon:'),
+    'middleware' => ['web'],
+
+    // Seconds a job may wait before Horizon reports a long wait.
+    'waits' => [
+        'redis:'.Queue::Exam->value => 5,
+        'redis:'.Queue::Audit->value => 60,
+        'redis:'.Queue::Grades->value => 60,
+        'redis:'.Queue::Notifications->value => 120,
+        'redis:'.Queue::Default->value => 60,
+        'redis:'.Queue::Imports->value => 900,
+    ],
+
+    'trim' => [
+        'recent' => 60,
+        'pending' => 60,
+        'completed' => 60,
+        'recent_failed' => 10080,
+        'failed' => 10080,
+        'monitored' => 10080,
+    ],
+
+    'silenced' => [],
+    'silenced_tags' => [],
+
+    'metrics' => [
+        'trim_snapshots' => [
+            'job' => 24,
+            'queue' => 24,
+        ],
+    ],
+
+    'fast_termination' => false,
+    'memory_limit' => 128,
+
+    // Exams have workers of their own. A large import or a notification burst can't take them.
+    'defaults' => [
+        'exam' => [...$supervisor, 'queue' => [Queue::Exam->value], 'timeout' => 60],
+        'general' => [
+            ...$supervisor,
+            'queue' => [
+                Queue::Audit->value,
+                Queue::Grades->value,
+                Queue::Notifications->value,
+                Queue::Default->value,
+            ],
+            'timeout' => 60,
+        ],
+        'imports' => [...$supervisor, 'queue' => [Queue::Imports->value], 'timeout' => 300, 'tries' => 1],
+    ],
+
+    'environments' => [
+        'production' => [
+            'exam' => ['minProcesses' => 2, 'maxProcesses' => (int) env('HORIZON_EXAM_PROCESSES', 10)],
+            'general' => ['maxProcesses' => (int) env('HORIZON_GENERAL_PROCESSES', 10)],
+            'imports' => ['maxProcesses' => (int) env('HORIZON_IMPORT_PROCESSES', 2)],
+        ],
+        '*' => [
+            'exam' => ['maxProcesses' => 1],
+            'general' => ['maxProcesses' => 4],
+            'imports' => ['maxProcesses' => 1],
+        ],
+    ],
+
+];

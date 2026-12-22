@@ -1,0 +1,14 @@
+{
+    "name": "kani/core",
+    "description": "Shared contracts, enums and page plumbing. Owns no tables.",
+    "autoload": {
+        "psr-4": {
+            "Modules\\Core\\": "app/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Modules\\Core\\Tests\\": "tests/"
+        }
+    }
+}
