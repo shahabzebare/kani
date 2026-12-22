@@ -33,6 +33,15 @@ it('has no circular module dependencies', function (): void {
     expect(ModuleBoundaries::unresolvable(Codebase::modules()))->toBe([]);
 });
 
+it('only reads in read models', function (): void {
+    $files = array_filter(
+        Codebase::phpFiles('Modules/*/app/ReadModels'),
+        fn (string $code): bool => preg_match('/(->|::)(insert|update|upsert|delete|truncate|increment|decrement|statement|unprepared|affectingStatement)\w*\(/i', $code) === 1,
+    );
+
+    expect(array_keys($files))->toBe([]);
+});
+
 it('recognises a boundary violation', function (string $code, array $violations): void {
     expect(ModuleBoundaries::violations('Courses', ['Users'], $code))->toBe($violations);
 })->with([
