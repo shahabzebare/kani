@@ -1,6 +1,8 @@
 FROM dunglas/frankenphp:1-php8.5 AS base
 
-RUN install-php-extensions intl pcntl pdo_pgsql redis zip
+# phpredis is pinned so that a new release can't break the build. 6.4.0 did: install-php-extensions doesn't
+# answer its new phpser option yet.
+RUN install-php-extensions intl pcntl pdo_pgsql redis-6.3.0 zip
 
 WORKDIR /app
 

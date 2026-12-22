@@ -40,6 +40,7 @@ Modules/Courses/
     Http/Controllers/     take a Data object, call an Action, return a page or redirect
     Models/               Eloquent models
     Queries/              one query builder per model
+    ReadModels/           read-only queries over several modules' tables
     Services/             implementations of contracts and other helpers
     Jobs/  Listeners/  Policies/  Providers/
   database/migrations/  database/factories/
@@ -63,7 +64,9 @@ Other modules may use only `Contracts`, `Data`, `Enums` and `Events`. Everything
 $this->app->tag(CourseNavigation::class, ProvidesNavigation::class);
 ```
 
-**In the database.** A foreign key may point to a table of a module above in the table. Code still never queries or joins another module's tables.
+**In the database.** A foreign key may point to a table of a module above in the table. Code never queries or joins another module's tables, with one exception:
+
+**Reading across modules.** Some screens need one query over the tables of several modules, such as a report or a grading queue sorted by student name. Put that query in a class in `ReadModels/`. It may join tables of the modules it depends on through `DB::table()`, it only reads, and it returns Data objects. It has a test that runs it against real rows, so a changed column in the other module fails there. Try a contract first: when each module can answer its own part with one indexed query, as with deadlines, let each implement an interface and merge the results.
 
 ## Code rules
 
@@ -73,6 +76,7 @@ The tests in `tests/Architecture` enforce these:
 - An Action is `final readonly` with one public method, `handle`.
 - Every model has its own query builder, set with `#[UseEloquentBuilder]`. Reusable conditions go there, not in model scopes.
 - No model observers. The Action that changes something also triggers what follows.
+- Read models never write.
 - No static properties. Octane keeps the application in memory, so a static value would leak into the next person's request. For the same reason, never keep the request or user in a singleton.
 - Points in time are stored with a time zone (`timestampsTz`, `timestampTz`).
 - Every text exists in all five languages with the same placeholders.

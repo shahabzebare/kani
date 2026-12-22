@@ -66,7 +66,7 @@
             "pint --parallel --test",
             "rector --dry-run"
         ],
-        "test:types": "phpstan",
+        "test:types": "phpstan --memory-limit=1G",
         "test:type-coverage": "pest --type-coverage --min=100",
         "test:arch": "pest --testsuite=Architecture",
         "test:unit": "@php -d pcov.directory=. vendor/bin/pest --parallel --passthru-php=\"'-d' 'pcov.directory=.'\" --coverage --exactly=100",
