@@ -4,10 +4,13 @@ declare(strict_types=1);
 
 namespace Modules\Users\Contracts;
 
+use Modules\Users\Data\UserPageData;
 use Modules\Users\Data\UserSummaryData;
 
 /**
  * How other modules read users. Takes a list of ids so that a page of people costs one query.
+ *
+ * The caller decides who may see student numbers, usernames and other identity fields.
  */
 interface UserDirectory
 {
@@ -18,4 +21,19 @@ interface UserDirectory
      * @return array<int, UserSummaryData> keyed by user id
      */
     public function findMany(array $ids): array;
+
+    /**
+     * One page of these people in name order, for a participant list. Search matches names in either script, numbers,
+     * the username, email and phone.
+     *
+     * @param  list<int>  $ids
+     */
+    public function page(array $ids, string $search = '', int $page = 1, int $perPage = 25): UserPageData;
+
+    /**
+     * Active accounts anywhere in the university, for picking a person. Empty text finds nobody.
+     *
+     * @return list<UserSummaryData>
+     */
+    public function search(string $text, int $limit = 20): array;
 }
