@@ -6,7 +6,7 @@ It is in early development and not ready for use.
 
 ## Requirements
 
-- PHP 8.4.1 or newer with the `intl`, `pdo_pgsql`, `pcntl` and `redis` extensions
+- PHP 8.4.1 or newer with the `bcmath`, `intl`, `pdo_pgsql`, `pcntl` and `redis` extensions
 - PostgreSQL 16 or newer with its standard contrib extensions. Kani creates `citext`, `ltree` and `pg_trgm` itself, so its database user must own the database
 - Redis 7 or newer
 - Node.js 22 or newer, to build the interface

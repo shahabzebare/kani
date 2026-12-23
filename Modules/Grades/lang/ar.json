@@ -1,0 +1,6 @@
+{
+    "grades.course_total": "مجموع المقرر",
+    "grades.no_category": "بلا فئة",
+    "grades.error.locked": "هذا العمود مقفل. افتحه في سجل الدرجات أولاً.",
+    "grades.error.override_above_max": "توجد درجة معدّلة في سجل الدرجات أعلى من هذا الحد."
+}

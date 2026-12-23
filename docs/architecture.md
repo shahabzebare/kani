@@ -24,7 +24,7 @@ A module may only use modules above it in this table. Each module lists the ones
 | Dashboard | Dashboard and deadlines |
 | Reports | Fixed reports |
 
-Core, Users, Files and Courses exist so far. Create the next one with `php artisan module:make Grades`, then `composer dump-autoload`.
+Core, Users, Files, Courses and Grades exist so far. Create the next one with `php artisan module:make Assignments`, then `composer dump-autoload`.
 
 ## Inside a module
 
@@ -71,6 +71,8 @@ $this->app->tag(CourseNavigation::class, ProvidesNavigation::class);
 3. The create action calls `CourseContents::add()` inside its own transaction and stores its row under the id it gets back. The update action calls `CourseContents::update()`.
 
 The type then appears in "Add content", on the course page, in the recycle bin and in "Duplicate". Put `ActivityDetailsData` in the form's Data object for the title, description and visibility, use `ContentFiles` for the teacher's files, and ask `CourseAccess::item()` who may open the item. `Modules/Courses/tests/Feature/ActivityTypeTest.php` is a complete small example.
+
+**Giving an activity a mark.** An activity's maximum and pass mark live only in the gradebook. Save them with `Modules\Grades\Contracts\ActivityColumns` in the transaction that saves your form, call its `copy()` and `purge()` from the methods of the same purpose in your `ActivityType`, and send marks with `ActivityMarks`. Both take a whole class at once. Totals are calculated by a queued job a few seconds later. `Modules/Grades/tests/Feature/ActivityContractsTest.php` shows every call.
 
 **Adding a page to every course.** Tag an implementation of `ProvidesCourseTabs`, and give the page the result of `CourseHeader::of()` as its `course`.
 

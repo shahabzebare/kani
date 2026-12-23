@@ -10,6 +10,7 @@
     ],
     "require": {
         "php": "^8.4.1",
+        "ext-bcmath": "*",
         "ext-intl": "*",
         "ext-pdo_pgsql": "*",
         "ext-redis": "*",

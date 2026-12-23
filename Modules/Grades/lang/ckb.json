@@ -1,0 +1,6 @@
+{
+    "grades.course_total": "کۆی کۆرس",
+    "grades.no_category": "بێ پۆل",
+    "grades.error.locked": "ئەم ستوونە داخراوە. سەرەتا لە تۆماری نمرەکان بیکەرەوە.",
+    "grades.error.override_above_max": "نمرەیەکی گۆڕدراو لە تۆماری نمرەکان لەم سنوورە زیاترە."
+}

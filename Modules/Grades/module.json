@@ -1,0 +1,16 @@
+{
+    "name": "Grades",
+    "alias": "grades",
+    "description": "Gradebook, grade history and letter schemes.",
+    "priority": 50,
+    "dependencies": [
+        "Core",
+        "Users",
+        "Files",
+        "Courses"
+    ],
+    "providers": [
+        "Modules\\Grades\\Providers\\GradesServiceProvider"
+    ],
+    "files": []
+}

@@ -1,0 +1,6 @@
+{
+    "grades.course_total": "Course total",
+    "grades.no_category": "No category",
+    "grades.error.locked": "This column is locked. Unlock it in the gradebook first.",
+    "grades.error.override_above_max": "A changed mark in the gradebook is higher than this maximum."
+}
