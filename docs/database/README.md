@@ -6,6 +6,12 @@ The reference schema for Kani v1 on PostgreSQL 16 or newer. It is plain SQL, so 
 - Checked on PostgreSQL 16.16 and 18.7. Measured on 18.7 with three years of data for 20,000 students.
 - Where this folder and a spec in `docs/specs/` disagree, this folder wins. The differences are listed below.
 
+## Once a module is built
+
+The module's own migrations are then the truth, and this folder is the design they started from. Known differences:
+
+- **Quizzes** adds `quiz_attempts.marks_sent`, `quizzes.marks_released_at` and four partial indexes, so that marking, sending marks to the gradebook and releasing them can all continue after a crash. It leaves out columns that no feature uses yet: `overdue_handling`, `decimal_places`, `question_decimal_places`, `names_revealed_at`, `structure_locked_at`, `password_verified_at` and the pinned question version on a slot.
+
 ## Loading it
 
 ```bash
