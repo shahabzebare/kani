@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace Modules\Users\Services;
 
 use Modules\Users\Contracts\UserDirectory;
+use Modules\Users\Data\UserPageData;
 use Modules\Users\Data\UserSummaryData;
+use Modules\Users\Enums\AccountStatus;
 use Modules\Users\Models\User;
 
 final readonly class EloquentUserDirectory implements UserDirectory
@@ -18,12 +20,46 @@ final readonly class EloquentUserDirectory implements UserDirectory
             return [];
         }
 
-        $summaries = [];
+        return array_column($this->summaries(User::query()->selectSummary()->whereIntegerInRaw('id', $ids)->get()->all()), null, 'id');
+    }
 
-        foreach (User::query()->selectSummary()->whereKey($ids)->get() as $user) {
-            $summaries[$user->id] = new UserSummaryData($user->id, $user->username, $this->formatName->full($user));
+    public function page(array $ids, string $search = '', int $page = 1, int $perPage = 25): UserPageData
+    {
+        if ($ids === []) {
+            return new UserPageData([], 0);
         }
 
-        return $summaries;
+        $people = User::query()->whereIntegerInRaw('id', $ids)->matching($search);
+        $total = $people->count();
+
+        return new UserPageData(
+            $this->summaries($people->selectSummary()->orderByName()->forPage($page, $perPage)->get()->all()),
+            $total,
+        );
+    }
+
+    public function search(string $text, int $limit = 20): array
+    {
+        if (mb_trim($text) === '') {
+            return [];
+        }
+
+        return $this->summaries(User::query()->selectSummary()->active()->matching($text)->orderByName()->limit($limit)->get()->all());
+    }
+
+    /**
+     * @param  array<int, User>  $users
+     * @return list<UserSummaryData>
+     */
+    private function summaries(array $users): array
+    {
+        return array_values(array_map(fn (User $user): UserSummaryData => new UserSummaryData(
+            id: $user->id,
+            username: $user->username,
+            name: $this->formatName->full($user),
+            initials: $this->formatName->initials($user),
+            studentNumber: $user->student_number,
+            isActive: $user->status === AccountStatus::Active,
+        ), $users));
     }
 }
