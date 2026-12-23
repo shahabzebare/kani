@@ -89,6 +89,11 @@ return new class extends Migration
             create index users_phone on users (phone) where phone is not null;
             create index users_home_unit on users (home_org_unit_id, status);
             create index users_name_search on users using gin (name_search gin_trgm_ops);
+            -- The same order as UserQuery::orderByName(), so that a page of the full list reads 50 rows and sorts none.
+            create index users_name_order on users (
+              given_name collate "und-x-icu", father_name collate "und-x-icu",
+              grandfather_name collate "und-x-icu", family_name collate "und-x-icu", id
+            );
             -- last_seen_at is deliberately not indexed: it changes every few minutes, and without an
             -- index those updates stay heap-only.
 

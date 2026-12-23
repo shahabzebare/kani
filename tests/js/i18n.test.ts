@@ -90,6 +90,15 @@ describe('format', () => {
     });
 });
 
+describe('time zone label', () => {
+    it('names the zone only when it is not the one of the university', () => {
+        const at = '2026-12-22T20:59:00Z';
+
+        expect(createFormat(createTranslate('en', messagesIn('en')), 'Europe/Berlin', 'Berlin').deadline(at)).toBe('Tue 22 Dec, 21:59 (Berlin)');
+        expect(formatIn('en').deadline(at)).not.toContain('(');
+    });
+});
+
 describe('loadMessages', () => {
     it('downloads a file once, and tries again after a failure', async () => {
         const loader = vi.fn<() => Promise<Messages>>().mockRejectedValueOnce(new Error('offline')).mockResolvedValue({ 'test.word': 'word' });

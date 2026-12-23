@@ -38,7 +38,7 @@ npm run test:lint && npm run test:types
 
 ## Running it
 
-`docker compose --profile app up -d --build` runs the web server (Laravel Octane on FrankenPHP), the queue workers (Horizon) and the scheduler. Set `APP_KEY` first (`php artisan key:generate --show`) and create the tables with `docker compose exec app php artisan migrate --force`.
+`docker compose --profile app up -d --build` runs the web server (Laravel Octane on FrankenPHP), the queue workers (Horizon) and the scheduler. Set `APP_KEY` first (`php artisan key:generate --show`) and create the tables with `docker compose exec app php artisan migrate --force`. Then `docker compose exec app php artisan kani:setup` creates the university and the first site admin, and prints a temporary password.
 
 Kani also runs on an ordinary PHP-FPM server with `public/` as the web root. It then needs `php artisan horizon` as a service and `php artisan schedule:run` every minute.
 

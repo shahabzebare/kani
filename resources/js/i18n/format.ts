@@ -39,7 +39,7 @@ interface DateParts {
 const sizeUnits = ['B', 'KB', 'MB', 'GB'] as const;
 const englishWeekdays = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'] as const;
 
-function number(value: number, maximumFractionDigits = 2): string {
+export function number(value: number, maximumFractionDigits = 2): string {
     return new Intl.NumberFormat('en', { maximumFractionDigits }).format(value);
 }
 

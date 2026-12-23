@@ -22,6 +22,10 @@ it('shows the home page with the shared props', function (): void {
             ->where('notificationsUrl', null));
 });
 
+it('sets the order of the style layers before any style sheet loads', function (): void {
+    $this->get('/')->assertSeeInOrder(['<style>@layer tokens, base, components, shell;</style>', '<body>'], false);
+});
+
 it('uses no database query for a guest', function (): void {
     $this->expectsDatabaseQueryCount(0);
 

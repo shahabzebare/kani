@@ -1,3 +1,4 @@
+import { number } from './format';
 import { localeInfo, type Locale } from './locales';
 import type { Messages } from './messages';
 
@@ -6,7 +7,7 @@ export type MessageParams = Readonly<Record<string, string | number>>;
 export interface Translate<Key extends string> {
     /** Translates a key, filling `:name` placeholders. */
     (key: Key, params?: MessageParams): string;
-    /** Picks the plural form for `count`, which also fills `:count`. */
+    /** Picks the plural form for `count`, which also fills `:count`, grouped as in 5,000. */
     plural: (key: Key, count: number, params?: MessageParams) => string;
 }
 
@@ -53,7 +54,7 @@ export function createTranslate(locale: Locale, messages: Messages): Translate<s
         const forms = (messages[key] ?? key).split('|');
         const form = forms[pluralIndex(locale, count)] ?? forms.at(-1) ?? key;
 
-        return fill(form, locale, { ...params, count });
+        return fill(form, locale, { ...params, count: number(count) });
     };
 
     return Object.assign(translate, { plural });
