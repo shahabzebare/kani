@@ -28,7 +28,7 @@ export function SubmissionForm({ assignment, submission, statement, action }: Su
     const [sending, setSending] = useState<'draft' | 'submit' | null>(null);
     const [dialog, setDialog] = useState<Dialog>(null);
     // Not every key is a field of the form, so Inertia's type leaves some out.
-    const errors: Readonly<Partial<Record<string, string>>> = form.errors;
+    const errors: Readonly<Partial<Record<'submission' | 'text' | 'fileIds' | 'acceptStatement', string>>> = form.errors;
 
     const { acceptsFiles, acceptsText, allowedExtensions, maxFileBytes, maxFiles, requireStatement, requireSubmit, wordLimit } = assignment;
     const words = countWords(form.data.text);

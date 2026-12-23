@@ -29,6 +29,9 @@ export function sharedProps(locale: Locale, appearance: Pick<SharedProps['appear
                     label: 'CS 301',
                     items: [
                         { key: 'participants', label: sample(locale, 'participants'), href: '/members', icon: 'users', badge: null },
+                        { key: 'assignment', label: sample(locale, 'assignment4'), href: '/assignment', icon: 'file', badge: null },
+                        { key: 'submissions', label: sample(locale, 'toGrade'), href: '/submissions', icon: 'check', badge: 4 },
+                        { key: 'assignments', label: sample(locale, 'homework'), href: '/assignments', icon: 'page', badge: null },
                         { key: 'discussions', label: sample(locale, 'discussions'), href: '/components/people', icon: 'message', badge: 3 },
                     ],
                 },

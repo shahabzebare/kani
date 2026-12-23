@@ -229,5 +229,9 @@
     .k-grader[data-pane] > .k-grader__grade {
       display: block;
     }
+
+    .k-grader__save {
+      position: static;
+    }
   }
 }

@@ -31,7 +31,7 @@ export default function LateRules({ course, scope, name, own, inherited, action,
     const start = fromSteps((own ?? inherited)?.steps ?? []);
     const form = useForm<{ steps: readonly DraftStep[]; finalPercent: string }>(start);
     const nextKey = useRef(start.steps.length);
-    const errors: Readonly<Partial<Record<string, string>>> = form.errors;
+    const errors: Readonly<Partial<Record<'finalPercent' | `steps.${number}.${'upToMinutes' | 'percent'}`, string>>> = form.errors;
     const { steps, finalPercent } = form.data;
 
     const setSteps = (next: readonly DraftStep[]): void => {

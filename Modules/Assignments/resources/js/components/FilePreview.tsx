@@ -7,9 +7,10 @@ import { useAssignmentT } from './words';
 import './assignment.css';
 
 const isPicture = ({ mimeType }: UploadedFile): boolean => mimeType.startsWith('image/');
-const canShow = (file: UploadedFile): boolean => file.canPreview && (isPicture(file) || file.mimeType === 'application/pdf');
+/** Some browsers, most of them on phones, can't show a PDF inside a page. The link above opens it there. */
+const canShow = (file: UploadedFile): boolean => file.canPreview && (isPicture(file) || (file.mimeType === 'application/pdf' && navigator.pdfViewerEnabled));
 
-/** Shows pictures and PDF files next to the grade. Phones open a PDF in their own reader. */
+/** Shows pictures and PDF files next to the grade. */
 export function FilePreview({ files }: { readonly files: readonly UploadedFile[] }): ReactNode {
     const t = useAssignmentT();
     const shown = files.filter(canShow);
@@ -28,7 +29,8 @@ export function FilePreview({ files }: { readonly files: readonly UploadedFile[]
             {isPicture(file) ? (
                 <img className="k-preview-picture" src={file.url} alt={file.name} loading="lazy" />
             ) : (
-                <iframe className="k-preview-document" src={file.url} title={file.name} loading="lazy" />
+                // Not an iframe: browsers don't open their PDF reader in a sandbox.
+                <object className="k-preview-document" type="application/pdf" data={file.url} aria-label={file.name} />
             )}
         </Stack>
     );

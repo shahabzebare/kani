@@ -49,7 +49,7 @@ interface FormPageProps {
     readonly lateRules: LateRules | null;
 }
 
-type Errors = Readonly<Partial<Record<string, string>>>;
+type Errors = Readonly<Partial<Record<keyof AssignmentValues, string>>>;
 
 interface PartProps {
     readonly draft: AssignmentDraft;
@@ -58,7 +58,7 @@ interface PartProps {
 }
 
 /** An error of the list, or of one entry in it, such as "allowedExtensions.0". */
-function errorOf(errors: Errors, field: string): string | undefined {
+function errorOf(errors: Errors, field: keyof AssignmentValues): string | undefined {
     return errors[field] ?? Object.entries(errors).find(([key]) => key.startsWith(`${field}.`))?.[1];
 }
 
@@ -85,9 +85,7 @@ export default function AssignmentForm({
     const maxBytes = maxUploadMegabytes * 1024 * 1024;
 
     const onChange = (changes: Partial<AssignmentDraft>): void => {
-        for (const [key, value] of Object.entries(changes) as [keyof AssignmentDraft, never][]) {
-            form.setData(key, value);
-        }
+        form.setData((data) => ({ ...data, ...changes }));
     };
     const part = { draft, errors, onChange };
     const changesLateness = draft.latePenalties !== values.latePenalties || (draft.latePenalties && draft.dueAt !== (values.dueAt ?? ''));
@@ -385,10 +383,10 @@ function Grading({ draft, errors, onChange, categories }: PartProps & Pick<FormP
     );
 }
 
-interface LateWorkProps extends Pick<FormPageProps, 'lateRules' | 'lateRulesUrl'> {
+type LateWorkProps = Pick<FormPageProps, 'lateRules' | 'lateRulesUrl'> & {
     /** Grades given already have to follow the change, or stay. */
     readonly asksRecalculate: boolean;
-}
+};
 
 function LateWork({ draft, errors, onChange, lateRules, lateRulesUrl, asksRecalculate }: PartProps & LateWorkProps): ReactNode {
     const t = useAssignmentT();

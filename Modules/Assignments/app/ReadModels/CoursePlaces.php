@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\Assignments\ReadModels;
 
+use Illuminate\Database\Query\Builder;
 use Illuminate\Database\RecordNotFoundException;
 use Illuminate\Support\Facades\DB;
 
@@ -36,8 +37,8 @@ final readonly class CoursePlaces
             ->whereNull('courses.deleted_at')
             ->whereRaw('coalesce(courses.ends_at > now(), true)')
             ->whereExists(DB::table('assignment_grades')->whereColumn('assignment_id', 'assignments.id')->whereNotNull('points'))
-            ->when($orgUnitIds !== null, fn ($query) => $query->whereIn('courses.org_unit_id', $orgUnitIds ?? []))
-            ->when($courseId !== null, fn ($query) => $query->where('courses.id', $courseId))
+            ->when($orgUnitIds !== null, fn (Builder $query): Builder => $query->whereIn('courses.org_unit_id', $orgUnitIds ?? []))
+            ->when($courseId !== null, fn (Builder $query): Builder => $query->where('courses.id', $courseId))
             ->orderBy('assignments.id')
             ->pluck('assignments.id');
 

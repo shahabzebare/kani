@@ -24,7 +24,7 @@ A module may only use modules above it in this table. Each module lists the ones
 | Dashboard | Dashboard and deadlines |
 | Reports | Fixed reports |
 
-Core, Users, Files, Courses and Grades exist so far. Create the next one with `php artisan module:make Assignments`, then `composer dump-autoload`.
+Core, Users, Files, Courses, Grades and Assignments exist so far. Create the next one with `php artisan module:make Questions`, then `composer dump-autoload`.
 
 ## Inside a module
 

@@ -52,9 +52,9 @@ export function GradeForm({ assignment, grade, penalty, overridePoints, canGrade
             <Stack gap={4}>
                 {gradesAreFinal ? <Alert icon="lock" title={t('assignments.points.locked')} /> : null}
                 {maxPoints === null ? null : (
-                    <Details items={[{ key: 'grade', label: t('assignments.grader.grade'), value: grade?.finalPoints == null ? '—' : <bdi dir="ltr">{`${number(grade.finalPoints)} / ${number(maxPoints)}`}</bdi> }]} />
+                    <Details items={[{ key: 'grade', label: t('assignments.grader.grade'), value: grade === null || grade.finalPoints === null ? '—' : <bdi dir="ltr">{`${number(grade.finalPoints)} / ${number(maxPoints)}`}</bdi> }]} />
                 )}
-                {grade?.feedback == null ? null : <Prose html={grade.feedback} />}
+                {grade === null || grade.feedback === null ? null : <Prose html={grade.feedback} />}
                 {grade === null || grade.files.length === 0 ? null : <WorkFiles files={grade.files} />}
             </Stack>
         );
@@ -91,7 +91,7 @@ export function GradeForm({ assignment, grade, penalty, overridePoints, canGrade
             )}
             {maxPoints !== null && penalty.points > 0 ? (
                 <p className="k-penalty">
-                    {t('assignments.grader.penalty', { late: late.lateBy(penalty.lateBySeconds), percent: `${number(penalty.percent)}%`, points: number(penalty.points) })}
+                    {t('assignments.grader.penalty', { late: late.lateBy(penalty.lateBySeconds), percent: `−${number(penalty.percent)}%`, points: number(penalty.points) })}
                     {typeof read === 'number' ? (
                         <strong>{t('assignments.grader.result', { points: number(Math.max(0, read - penalty.points)), max: number(maxPoints) })}</strong>
                     ) : null}

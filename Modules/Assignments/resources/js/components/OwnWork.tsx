@@ -84,7 +84,7 @@ export function OwnGrade({ grade, maxPoints }: { readonly grade: Grade; readonly
                         </p>
                         {penaltyPoints > 0 && points !== null ? (
                             <p className="k-grade__note">
-                                {t('assignments.grade.penalty', { late: late.lateBy(lateBySeconds), points: number(points), lost: number(penaltyPoints) })}
+                                {t('assignments.grade.penalty', { late: late.lateBy(lateBySeconds), points: number(points), lost: `−${number(penaltyPoints)}` })}
                             </p>
                         ) : null}
                     </div>

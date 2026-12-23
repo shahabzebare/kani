@@ -42,10 +42,11 @@ export function useLateWords(): LateWords {
     };
 
     const step = ({ upToMinutes, percent }: LateStep, isOnly: boolean): string => {
-        const loses = { percent: `${number(percent)}%` };
+        // The minus is part of the value, so that it stays on its left in right-to-left sentences.
+        const loses = { percent: `${percent > 0 ? '−' : ''}${number(percent)}%` };
 
         if (upToMinutes === null) {
-            return t(isOnly ? 'assignments.late.any' : 'assignments.late.later', loses);
+            return isOnly ? t('assignments.late.any', { percent: `${number(percent)}%` }) : t('assignments.late.later', loses);
         }
 
         return t('assignments.late.up_to', { ...loses, time: exact(upToMinutes) });
