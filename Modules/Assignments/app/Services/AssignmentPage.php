@@ -32,7 +32,7 @@ final readonly class AssignmentPage
      */
     public function props(OpenAssignment $open, int $userId): array
     {
-        $assignment = $this->describe->assignment($open);
+        $assignment = $this->describe->assignment($open, $this->describe->policy($open));
         $showsInstructions = $open->course->can(Ability::ViewSubmissions) || $this->window->showsInstructions($open->assignment);
 
         return [
@@ -42,7 +42,7 @@ final readonly class AssignmentPage
             'instructions' => $showsInstructions ? $open->assignment->instructions : null,
             'files' => $showsInstructions ? $this->contentFiles->ofItems([$open->item->id], FilePurpose::Attachment)[$open->item->id] : [],
             'editUrl' => $open->course->can(Ability::EditCourseContent) ? route('assignments.edit', $open->item->id, false) : null,
-            'own' => $open->course->role === CourseRole::Student ? $this->own($open, $userId) : null,
+            'own' => $open->course->role === CourseRole::Student ? $this->own($open, $userId, $assignment->gradesAreFinal) : null,
             'grading' => $open->course->can(Ability::ViewSubmissions) ? [
                 'counts' => $this->queue->counts($open->assignment, $assignment->maxPoints !== null),
                 'url' => route('assignments.submissions.index', $open->item->id, false),
@@ -53,14 +53,14 @@ final readonly class AssignmentPage
     /**
      * @return array<string, mixed>
      */
-    private function own(OpenAssignment $open, int $studentId): array
+    private function own(OpenAssignment $open, int $studentId, bool $gradesAreFinal): array
     {
         $assignment = $open->assignment;
         $submission = AssignmentSubmission::query()->latestOf($assignment->id, [$studentId])->with('grade')->first();
         $isLocked = AssignmentParticipantState::query()->isLocked($assignment->id, $studentId);
         $refusal = match (true) {
             ! $open->course->can(Ability::SubmitAssignments) => __('assignments.refused.archived'),
-            $this->gradebook->isLocked($assignment->id) => __('assignments.refused.grades_final'),
+            $gradesAreFinal => __('assignments.refused.grades_final'),
             default => $this->window->refusal($assignment, $submission, $isLocked),
         };
 

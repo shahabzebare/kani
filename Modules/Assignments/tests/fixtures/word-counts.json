@@ -1,0 +1,18 @@
+[
+    { "html": null, "words": 0 },
+    { "html": "", "words": 0 },
+    { "html": "<p></p>", "words": 0 },
+    { "html": "<p>One</p><p>two</p>", "words": 2 },
+    { "html": "<ul><li>One</li><li>two three</li></ul>", "words": 3 },
+    { "html": "<p>one<br>two<br />three</p>", "words": 3 },
+    { "html": "<p>one<strong>two</strong> three</p>", "words": 2 },
+    { "html": "<p>it's a well-known fact</p>", "words": 4 },
+    { "html": "<p>one &amp; two&nbsp;three</p>", "words": 4 },
+    { "html": "<p>before — after–then</p>", "words": 3 },
+    { "html": "<table><tbody><tr><td>one</td><td>two</td></tr></tbody></table>", "words": 2 },
+    { "html": "<h2>Title</h2><hr><blockquote><p>Quote</p></blockquote>", "words": 2 },
+    { "html": "<p>من دەچم بۆ زانکۆیێ</p>", "words": 4 },
+    { "html": "<p>نه‌خوشخانه یه‌ک</p>", "words": 2 },
+    { "html": "<p>كتب، الطالب؛ واجبه.</p>", "words": 3 },
+    { "html": "<p>x &lt; y</p>", "words": 3 }
+]

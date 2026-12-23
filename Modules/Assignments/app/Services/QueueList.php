@@ -45,7 +45,7 @@ final readonly class QueueList
         $found = $this->search($ids, $filter);
         $shown = array_slice($found, ($filter->page - 1) * self::PER_PAGE, self::PER_PAGE);
 
-        return ['rows' => $this->rows($open, $hasPoints, $filter, array_values($this->users->findMany($shown))), 'total' => count($found)];
+        return ['rows' => $this->rows($open, $hasPoints, $filter, $this->inOrder($shown)), 'total' => count($found)];
     }
 
     /**
@@ -98,6 +98,17 @@ final readonly class QueueList
         $everyone = $this->users->page($ids, $filter->search ?? '', 1, max(1, count($ids)));
 
         return array_map(fn (UserSummaryData $person): int => $person->id, $everyone->people);
+    }
+
+    /**
+     * @param  list<int>  $ids
+     * @return list<UserSummaryData>
+     */
+    private function inOrder(array $ids): array
+    {
+        $people = $this->users->findMany($ids);
+
+        return array_values(array_filter(array_map(fn (int $id): ?UserSummaryData => $people[$id] ?? null, $ids)));
     }
 
     /**

@@ -18,7 +18,6 @@ use Modules\Assignments\Data\QuickGradesData;
 use Modules\Assignments\Data\ReleaseFormData;
 use Modules\Assignments\ReadModels\GradingQueue;
 use Modules\Assignments\Services\DescribeAssignment;
-use Modules\Assignments\Services\Gradebook;
 use Modules\Assignments\Services\OpenAssignment;
 use Modules\Assignments\Services\OpenAssignments;
 use Modules\Assignments\Services\QueueList;
@@ -39,10 +38,10 @@ final readonly class QueueController
         private OpenAssignments $assignments,
     ) {}
 
-    public function index(int $item, QueueFilterData $filter, QueueList $list, GradingQueue $queue, DescribeAssignment $describe, Gradebook $gradebook, CourseHeader $header): Response
+    public function index(int $item, QueueFilterData $filter, QueueList $list, GradingQueue $queue, DescribeAssignment $describe, CourseHeader $header): Response
     {
         $open = $this->assignments->openFor(Ability::ViewSubmissions, $item);
-        $assignment = $describe->assignment($open);
+        $assignment = $describe->assignment($open, $describe->policy($open));
         $hasPoints = $assignment->maxPoints !== null;
         $page = $list->page($open, $hasPoints, $filter);
 
@@ -53,7 +52,6 @@ final readonly class QueueController
             'rows' => $page['rows'],
             'pages' => new PageLinksData($filter->page, QueueList::PER_PAGE, $page['total']),
             'filter' => ['filter' => $filter->filter, 'sort' => $filter->sort, 'search' => $filter->search],
-            'isColumnLocked' => $gradebook->isLocked($item),
             'canGrade' => $open->course->can(Ability::GradeAssignments),
             'canRelease' => $open->course->can(Ability::ReleaseGrades),
             'editUrl' => $open->course->can(Ability::EditCourseContent) ? route('assignments.edit', $item, false) : null,

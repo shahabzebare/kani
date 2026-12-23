@@ -32,6 +32,8 @@ final class AssignmentData extends Data
         public readonly bool $requireStatement,
         /** Null when there is feedback and no grade. */
         public readonly ?float $maxPoints,
+        /** The gradebook keeps the grades as they are. */
+        public readonly bool $gradesAreFinal,
         /** Null when late work loses nothing. */
         public readonly ?LateRulesData $lateRules,
     ) {}

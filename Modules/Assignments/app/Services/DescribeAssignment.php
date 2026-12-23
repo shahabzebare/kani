@@ -11,6 +11,7 @@ use Modules\Assignments\Models\Assignment;
 use Modules\Assignments\Models\AssignmentGrade;
 use Modules\Assignments\Models\AssignmentSubmission;
 use Modules\Assignments\Models\LatePenaltyPolicy;
+use Modules\Grades\Data\GradeColumnData;
 use Modules\Users\Contracts\UserDirectory;
 
 /**
@@ -28,10 +29,10 @@ final readonly class DescribeAssignment
         private UserDirectory $users,
     ) {}
 
-    public function assignment(OpenAssignment $open): AssignmentData
+    public function assignment(OpenAssignment $open, ?LatePenaltyPolicy $policy): AssignmentData
     {
         $assignment = $open->assignment;
-        $policy = $this->policy($open);
+        $column = $this->gradebook->column($assignment->id);
 
         return new AssignmentData(
             id: $assignment->id,
@@ -48,11 +49,15 @@ final readonly class DescribeAssignment
             wordLimit: $assignment->word_limit,
             requireSubmit: $assignment->require_submit,
             requireStatement: $assignment->require_statement,
-            maxPoints: $this->gradebook->maxPoints($assignment->id),
+            maxPoints: $column instanceof GradeColumnData ? (float) $column->maxPoints : null,
+            gradesAreFinal: $column->isLocked ?? false,
             lateRules: $policy instanceof LatePenaltyPolicy ? $this->lateRules->describe($policy) : null,
         );
     }
 
+    /**
+     * The late rules that apply. Null when late work loses nothing.
+     */
     public function policy(OpenAssignment $open): ?LatePenaltyPolicy
     {
         return $open->assignment->late_penalty_enabled

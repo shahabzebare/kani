@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Modules\Assignments\Services;
 
 use Modules\Assignments\Data\QueueFilterData;
+use Modules\Assignments\Enums\GradeReleaseMode;
 use Modules\Assignments\Models\AssignmentGrade;
 use Modules\Assignments\Models\AssignmentParticipantState;
 use Modules\Assignments\Models\AssignmentSubmission;
@@ -30,7 +31,8 @@ final readonly class GraderPage
      */
     public function props(OpenAssignment $open, int $studentId, QueueFilterData $filter): array
     {
-        $assignment = $this->describe->assignment($open);
+        $policy = $this->describe->policy($open);
+        $assignment = $this->describe->assignment($open, $policy);
         $hasPoints = $assignment->maxPoints !== null;
         $submission = AssignmentSubmission::query()->latestOf($open->assignment->id, [$studentId])->with('grade')->first();
         $grade = $submission?->grade;
@@ -51,13 +53,12 @@ final readonly class GraderPage
             'submission' => $work,
             'grade' => $grade instanceof AssignmentGrade ? $this->describe->grade($grade) : null,
             // What a grade saved now would lose, so that the page can show the result while someone types.
-            'penalty' => $this->penalties->for($work->lateBySeconds ?? 0, $assignment->maxPoints ?? 0.0, $this->describe->policy($open)),
+            'penalty' => $this->penalties->for($work->lateBySeconds ?? 0, $assignment->maxPoints ?? 0.0, $policy),
             'isLocked' => AssignmentParticipantState::query()->isLocked($open->item->id, $studentId),
-            'isColumnLocked' => $this->gradebook->isLocked($open->item->id),
             // Set when a teacher replaced this grade in the gradebook.
             'overridePoints' => $this->gradebook->markOf($open->item->id, $studentId)?->overridePoints,
             'canGrade' => $open->course->can(Ability::GradeAssignments),
-            'releasesAtOnce' => $open->assignment->grade_release_mode,
+            'releasesAtOnce' => $open->assignment->grade_release_mode === GradeReleaseMode::Immediate,
             'notifies' => $open->assignment->notify_students_default,
             'position' => $around['position'],
             'total' => $around['total'],
