@@ -84,7 +84,8 @@ final readonly class ExamStore
     public function answers(int $attemptId): array
     {
         [, $answerKey, $flagKey] = $this->keys($attemptId);
-        $answers = $flags = [];
+        $answers = [];
+        $flags = [];
 
         foreach ($this->strings($this->redis()->command('hgetall', [$answerKey])) as $position => $value) {
             [$seq, $json] = explode(':', $value, 2);
@@ -301,7 +302,8 @@ final readonly class ExamStore
         $flat = [];
 
         foreach ($map as $key => $value) {
-            array_push($flat, $key, $value);
+            $flat[] = $key;
+            $flat[] = $value;
         }
 
         return $flat;

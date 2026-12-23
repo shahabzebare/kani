@@ -125,8 +125,8 @@ final readonly class QuizController
     {
         try {
             $builder->build($quiz);
-        } catch (ValidationException $exception) {
-            return $exception->getMessage();
+        } catch (ValidationException $validationException) {
+            return $validationException->getMessage();
         }
 
         return null;

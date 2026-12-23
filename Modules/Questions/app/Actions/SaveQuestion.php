@@ -51,7 +51,7 @@ final readonly class SaveQuestion
             ?? throw ValidationException::withMessages(['text' => __('questions.text_empty')]);
         $feedback = $this->richText->clean($form->generalFeedback, images: true) ?? '';
         $plain = $this->plain($text);
-        $name = $form->name ?? ($plain === '' ? __("questions.kind.{$kind->value}") : Str::limit($plain, self::NAME_LENGTH, '…'));
+        $name = $form->name ?? ($plain === '' ? __("question.kind.{$kind->value}") : Str::limit($plain, self::NAME_LENGTH, '…'));
 
         $values = [
             'name' => $name,

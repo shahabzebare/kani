@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Illuminate\Support\Facades\DB;
 use Inertia\Testing\AssertableInertia;
 use Modules\Courses\Enums\CourseRole;
 use Modules\Courses\Models\ContentItem;
@@ -210,7 +211,7 @@ it('starts with the password, and not without a ready question', function (): vo
 it('tells a student to wait when the quiz changes all the time', function (): void {
     $quiz = Exam::quiz($this->course);
     // Each time the questions are read, the teacher has just saved again.
-    Quiz::retrieved(fn (Quiz $read) => Illuminate\Support\Facades\DB::update('UPDATE quizzes SET layout_version = layout_version + 1 WHERE id = ?', [$read->id]));
+    Quiz::retrieved(fn (Quiz $read) => DB::update('UPDATE quizzes SET layout_version = layout_version + 1 WHERE id = ?', [$read->id]));
 
     $this->actingAs($this->student)->post("/quizzes/{$quiz->id}/attempts")->assertSessionHasErrors(['quiz' => __('quizzes.problem.changing')]);
 });

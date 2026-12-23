@@ -2,13 +2,12 @@ import { act, fireEvent, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { AppShell } from '@/shell/AppShell';
-import { AISuggestion, ConfirmDialog, FileDrop, Menu, QuizQuestion, QuizTimer, StatusBadge, Tabs, TextField } from '@/ui';
+import { AISuggestion, AnswerInput, ConfirmDialog, FileDrop, Menu, QuizTimer, StatusBadge, Tabs, TextField, type Answer, type StudentQuestion } from '@/ui';
 
 import { Components } from '../../resources/gallery/pages/Components';
 import { Course } from '../../resources/gallery/pages/Courses';
 import { Dashboard } from '../../resources/gallery/pages/Dashboard';
 import { Grades } from '../../resources/gallery/pages/Grades';
-import { Quiz } from '../../resources/gallery/pages/Quiz';
 import { renderPage } from './render';
 
 afterEach(() => {
@@ -135,28 +134,63 @@ describe('quiz', () => {
         expect(onExpire).toHaveBeenCalledOnce();
     });
 
-    it('keeps one answer, or several when the question allows', async () => {
-        const onChange = vi.fn<(value: readonly string[]) => void>();
-        await renderPage(
-            <QuizQuestion
-                multiple
-                number={1}
-                total={2}
-                points={1}
-                stem="Pick two"
-                options={[
-                    { value: 'a', label: 'Alpha' },
-                    { value: 'b', label: 'Beta' },
-                ]}
-                value={['a']}
-                onChange={onChange}
-                flagged={false}
-                onFlag={vi.fn<(flagged: boolean) => void>()}
-            />,
-        );
+    describe('answers', () => {
+        const question: StudentQuestion = {
+            versionId: 1,
+            kind: 'multi_choice',
+            text: '<p>Pick two</p>',
+            options: [
+                { id: 'a', text: '<p>Alpha</p>' },
+                { id: 'b', text: '<p>Beta</p>' },
+            ],
+            minWords: null,
+            maxWords: null,
+            lines: null,
+            template: null,
+        };
+        const answer = async (given: Partial<StudentQuestion>, value: Answer | null, give: () => void): Promise<unknown> => {
+            const onChange = vi.fn<(answer: Answer | null) => void>();
+            await renderPage(<AnswerInput question={{ ...question, ...given }} value={value} onChange={onChange} labelledBy="stem" />);
+            give();
 
-        fireEvent.click(screen.getByRole('checkbox', { name: /Beta/ }));
-        expect(onChange).toHaveBeenCalledWith(['a', 'b']);
+            return onChange.mock.calls[0]?.[0];
+        };
+
+        it('keeps several choices when the question allows', async () => {
+            const given = await answer({}, { choices: ['a'] }, () => {
+                fireEvent.click(screen.getByRole('checkbox', { name: /Beta/ }));
+            });
+
+            expect(given).toEqual({ choices: ['a', 'b'] });
+        });
+
+        it('has no answer when the last tick is gone, or a choice is cleared', async () => {
+            const unticked = await answer({}, { choices: ['a'] }, () => {
+                fireEvent.click(screen.getByRole('checkbox', { name: /Alpha/ }));
+            });
+            const cleared = await answer({ kind: 'single_choice' }, { choice: 'a' }, () => {
+                fireEvent.click(screen.getByRole('button', { name: 'Clear my choice' }));
+            });
+
+            expect([unticked, cleared]).toEqual([null, null]);
+        });
+
+        it('says true and false in the reader’s language', async () => {
+            const given = await answer({ kind: 'true_false', options: [{ id: 'true', text: '' }, { id: 'false', text: '' }] }, null, () => {
+                fireEvent.click(screen.getByRole('radio', { name: /False/ }));
+            });
+
+            expect(given).toEqual({ choice: 'false' });
+        });
+
+        it('counts the words of an essay, and lets a student empty the starting text', async () => {
+            const given = await answer({ kind: 'essay', options: [], template: 'Dear reader', minWords: 5, maxWords: 9 }, null, () => {
+                expect(screen.getByText('2 words · from 5 to 9 words')).toBeDefined();
+                fireEvent.change(screen.getByDisplayValue('Dear reader'), { target: { value: '' } });
+            });
+
+            expect(given).toEqual({ text: '' });
+        });
     });
 });
 
@@ -201,7 +235,6 @@ describe('sample pages', () => {
     it.each([
         ['Dashboard', <Dashboard key="d" />],
         ['Course', <Course key="c" />],
-        ['Quiz', <Quiz key="q" />],
         ['Grades', <Grades key="g" />],
         ['Components', <Components key="a" />],
     ])('%s has one main heading and no missing words', async (_name, page) => {

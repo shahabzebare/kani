@@ -74,8 +74,8 @@ final readonly class ArrangeQuiz
 
     private function check(Quiz $quiz, LayoutFormData $form): void
     {
-        $questionIds = $categoryIds = [];
-
+        $questionIds = [];
+        $categoryIds = [];
         foreach ($form->slots as $slot) {
             if ($slot->questionId !== null) {
                 $questionIds[] = $slot->questionId;

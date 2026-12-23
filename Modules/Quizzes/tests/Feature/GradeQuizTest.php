@@ -8,15 +8,18 @@ use Modules\Grades\Contracts\ActivityMarks;
 use Modules\Grades\Models\GradeEntry;
 use Modules\Grades\Models\GradeItem;
 use Modules\Questions\Enums\QuestionKind;
+use Modules\Questions\Models\Question;
 use Modules\Quizzes\Actions\GradeAttempt;
 use Modules\Quizzes\Actions\RecoverAttempts;
 use Modules\Quizzes\Actions\ReleaseMarks;
 use Modules\Quizzes\Actions\SendMarks;
 use Modules\Quizzes\Enums\AttemptState;
+use Modules\Quizzes\Exam\ExamStore;
 use Modules\Quizzes\Models\Attempt;
 use Modules\Quizzes\Models\AttemptQuestion;
 use Modules\Quizzes\Models\LateAnswer;
 use Modules\Quizzes\Models\MarkChange;
+use Modules\Quizzes\Models\Quiz;
 use Tests\Support\Campus;
 use Tests\Support\Exam;
 use Tests\Support\Student;
@@ -27,7 +30,7 @@ beforeEach(function (): void {
     $this->teacher = Campus::member($this->course, CourseRole::Teacher);
     $this->user = Campus::member($this->course, CourseRole::Student);
     // One choice and one essay, two marks each, worth 20 points together.
-    $this->exam = fn (array $form = []) => Exam::quiz($this->course, $form, [Exam::question($this->course->id), Exam::question($this->course->id, QuestionKind::Essay)]);
+    $this->exam = fn (array $form = []): Quiz => Exam::quiz($this->course, $form, [Exam::question($this->course->id), Exam::question($this->course->id, QuestionKind::Essay)]);
     $this->points = fn (int $quizId): ?string => resolve(ActivityMarks::class)->findMany($quizId, [$this->user->id])[$this->user->id]->points ?? null;
     $this->mark = fn (int $attemptId, int $position, ?string $mark, int $revision = 0, ?string $comment = null) => $this->actingAs($this->teacher)->from('/back')
         ->put("/attempts/{$attemptId}/questions/{$position}/mark", ['mark' => $mark, 'comment' => $comment, 'revision' => $revision]);
@@ -37,6 +40,7 @@ it('waits for a person when there is an essay', function (): void {
     $quiz = ($this->exam)();
     $student = Student::begin($this, $this->user, $quiz);
     $student->submit([1 => ['choice' => 'right000'], 2 => ['text' => 'Newton said']]);
+
     $attempt = Attempt::query()->sole();
 
     expect($attempt)->state->toBe(AttemptState::NeedsGrading)->total_mark->toBeNull()
@@ -93,6 +97,7 @@ it('releases marks when the quiz has closed', function (): void {
     $quiz = ($this->exam)();
     $student = Student::begin($this, $this->user, $quiz);
     $student->submit([1 => ['choice' => 'right000']]);
+
     $released = fn (): bool => GradeEntry::query()->sole()->activity_released_at !== null;
     resolve(ReleaseMarks::class)->handle();
     expect($released())->toBeFalse();
@@ -121,6 +126,7 @@ it('shows a practice quiz at once, and never what is only for staff', function (
     $quiz = ($this->exam)(['review' => 'practice', 'attempts' => 2]);
     $student = Student::begin($this, $this->user, $quiz);
     $student->submit([1 => ['choice' => 'half0000'], 2 => ['text' => 'Newton']]);
+
     $page = $this->get("/attempts/{$student->attemptId}")->assertInertia(fn (AssertableInertia $page): AssertableInertia => $page
         ->where('questions.0.key.correctOptions', ['right000'])->where('questions.0.result', 'partial')->where('questions.1.result', 'needs_grading'));
     expect($page->getContent())->not->toContain('both laws');
@@ -151,7 +157,7 @@ it('ends an attempt whose time is over when the student comes back', function ()
     $quiz = ($this->exam)(['review' => 'marks_after_close']);
     $student = Student::begin($this, $this->user, $quiz);
     Attempt::query()->update(['deadline_at' => now()->subMinute()]);
-    resolve(Modules\Quizzes\Exam\ExamStore::class)->reschedule(Attempt::query()->sole(), 10, []);
+    resolve(ExamStore::class)->reschedule(Attempt::query()->sole(), 10, []);
 
     $this->get("/attempts/{$student->attemptId}")->assertInertia(fn (AssertableInertia $page): AssertableInertia => $page->component('Quizzes::Receipt'));
     expect(Attempt::query()->sole()->submitted_by?->value)->toBe('deadline');
@@ -167,6 +173,7 @@ it('sends marks that a lost job left behind', function (): void {
     expect(($this->points)($quiz->id))->toBe('20.000');
     resolve(SendMarks::class)->handle($quiz->id);
     resolve(SendMarks::class)->handle(999);
+
     expect(Attempt::query()->toSend()->count())->toBe(0);
 });
 
@@ -182,7 +189,7 @@ it('lets a teacher decide about late answers', function (): void {
     $quiz = ($this->exam)();
     $student = Student::begin($this, $this->user, $quiz);
     Attempt::query()->update(['deadline_at' => now()->subMinute()]);
-    resolve(Modules\Quizzes\Exam\ExamStore::class)->reschedule(Attempt::query()->sole(), 10, []);
+    resolve(ExamStore::class)->reschedule(Attempt::query()->sole(), 10, []);
     $student->submit([1 => ['choice' => 'right000'], 2 => ['text' => 'Newton']])->assertJson(['lateAnswers' => 2]);
     [$first, $second] = LateAnswer::query()->orderBy('position')->pluck('id')->all();
 
@@ -202,6 +209,8 @@ it('lists every student, also those who did not come', function (): void {
     $absent = Campus::member($this->course, CourseRole::Student);
     $student = Student::begin($this, $this->user, $quiz);
     $student->submit([1 => ['choice' => 'right000'], 2 => ['text' => 'Newton']]);
+    // An essay that waits is not a zero.
+    $this->actingAs($this->teacher)->get("/quizzes/{$quiz->id}/results")->assertInertia(fn (AssertableInertia $page): AssertableInertia => $page->where('summary.average', null)->where('summary.toGrade', 1));
     ($this->mark)($student->attemptId, 2, '1');
 
     $this->get("/quizzes/{$quiz->id}/results")->assertInertia(fn (AssertableInertia $page): AssertableInertia => $page
@@ -249,7 +258,7 @@ it('names a drawn essay in the queue', function (): void {
     $quiz = ($this->exam)();
     $quiz->slots()->where('position', 2)->update(['question_id' => null, 'random_category_id' => $essay->category_id]);
     $quiz->slots()->where('position', 1)->delete();
-    Modules\Questions\Models\Question::query()->where('type', '<>', 'essay')->update(['is_hidden' => true]);
+    Question::query()->where('type', '<>', 'essay')->update(['is_hidden' => true]);
     Student::begin($this, $this->user, $quiz)->submit([1 => ['text' => 'Text']]);
 
     $this->actingAs($this->teacher)->get("/quizzes/{$quiz->id}/grading")->assertInertia(fn (AssertableInertia $page): AssertableInertia => $page->where('slots.0.name', __('quizzes.random_question')));

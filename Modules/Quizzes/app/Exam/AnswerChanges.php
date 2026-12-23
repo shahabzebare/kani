@@ -20,8 +20,9 @@ final readonly class AnswerChanges
      */
     public function read(Sheet $sheet, SaveData $data): array
     {
-        $changes = $answers = $refused = [];
-
+        $changes = [];
+        $answers = [];
+        $refused = [];
         foreach ($data->answers as $position => $sent) {
             $question = $sheet->questions[$position] ?? null;
 
@@ -29,7 +30,10 @@ final readonly class AnswerChanges
                 $answer = $question instanceof SheetQuestion
                     ? $this->engine->clean($question->kind, $question->optionIds, $sent)
                     : throw ValidationException::withMessages([]);
-                array_push($changes, $position, $question->page, 'a', json_encode($answer, JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE));
+                $changes[] = $position;
+                $changes[] = $question->page;
+                $changes[] = 'a';
+                $changes[] = json_encode($answer, JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE);
                 $answers[$position] = $answer;
             } catch (ValidationException) {
                 $refused[] = $position;
@@ -37,7 +41,10 @@ final readonly class AnswerChanges
         }
 
         foreach (array_intersect_key($data->flags, $sheet->questions) as $position => $isFlagged) {
-            array_push($changes, $position, $sheet->questions[$position]->page, 'f', $isFlagged ? '1' : '0');
+            $changes[] = $position;
+            $changes[] = $sheet->questions[$position]->page;
+            $changes[] = 'f';
+            $changes[] = $isFlagged ? '1' : '0';
         }
 
         return ['changes' => $changes, 'answers' => $answers, 'refused' => $refused];

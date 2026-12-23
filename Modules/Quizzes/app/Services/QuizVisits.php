@@ -26,9 +26,7 @@ final readonly class QuizVisits
     {
         $found = $this->access->item($itemId, $this->user->id());
 
-        if ($found?->item->type !== 'quiz') {
-            throw new NotFoundHttpException;
-        }
+        throw_if($found?->item->type !== 'quiz', NotFoundHttpException::class);
 
         if ($ability instanceof Ability) {
             $found->course->authorize($ability);

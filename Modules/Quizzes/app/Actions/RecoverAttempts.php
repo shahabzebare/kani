@@ -24,11 +24,11 @@ final readonly class RecoverAttempts
     {
         $before = now()->subSeconds(self::PATIENCE_SECONDS);
 
-        foreach (Attempt::query()->open()->where('deadline_at', '<', $before)->orderBy('deadline_at')->limit(self::AT_ONCE)->ids() as $id) {
+        foreach (Attempt::query()->open()->where('deadline_at', '<', $before)->oldest('deadline_at')->limit(self::AT_ONCE)->ids() as $id) {
             dispatch(new RunSubmitAttempt($id));
         }
 
-        foreach (Attempt::query()->where('state', AttemptState::Submitted)->where('submit_received_at', '<', $before)->orderBy('submit_received_at')->limit(self::AT_ONCE)->ids() as $id) {
+        foreach (Attempt::query()->where('state', AttemptState::Submitted)->where('submit_received_at', '<', $before)->oldest('submit_received_at')->limit(self::AT_ONCE)->ids() as $id) {
             dispatch(new RunGradeAttempt($id));
         }
 

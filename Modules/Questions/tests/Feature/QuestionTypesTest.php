@@ -9,6 +9,7 @@ use Modules\Questions\Data\AnswerData;
 use Modules\Questions\Data\OptionData;
 use Modules\Questions\Enums\AnswerResult;
 use Modules\Questions\Enums\QuestionKind;
+use Modules\Questions\Models\Question;
 use Tests\Support\Campus;
 use Tests\Support\Exam;
 
@@ -152,7 +153,7 @@ it('lets only multiple options change places', function (): void {
 });
 
 it('refuses a question that cannot be marked', function (QuestionKind $kind, array $content, string $field): void {
-    expect(fn () => Exam::question($this->courseId, $kind, $content))->toThrow(function (ValidationException $exception) use ($field): void {
+    expect(fn (): Question => Exam::question($this->courseId, $kind, $content))->toThrow(function (ValidationException $exception) use ($field): void {
         expect($exception->errors())->toHaveKey($field);
     });
 })->with([

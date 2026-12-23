@@ -53,7 +53,9 @@ final readonly class AttemptLoader
     {
         $rows = AttemptQuestion::query()->ofAttempt($attempt->id)->inOrder();
         $students = $this->engine->forStudents(array_values(array_unique(array_map(fn (AttemptQuestion $row): int => $row->question_version_id, $rows))));
-        $questions = $answers = $flags = [];
+        $questions = [];
+        $answers = [];
+        $flags = [];
 
         foreach ($rows as $row) {
             $question = $students[$row->question_version_id];

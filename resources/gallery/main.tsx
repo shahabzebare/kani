@@ -31,8 +31,10 @@ import {
 } from './pages/Courses';
 import { Dashboard } from './pages/Dashboard';
 import { Grades } from './pages/Grades';
-import { Quiz } from './pages/Quiz';
+import { BankQuestion, EditQuestion, NewQuestion, QuestionBank } from './pages/Questions';
+import { ExamPage, MarkingQueue, NewQuiz, QuizForStaff, QuizLayout, QuizReceipt, QuizResults, QuizReview, QuizStart } from './pages/Quizzes';
 import { sharedProps } from './samples';
+import { answerRequests } from './server';
 
 import '../css/app.css';
 
@@ -41,7 +43,19 @@ const files = import.meta.glob<Messages>(['../../lang/*.json', '../../Modules/*/
 const pages: Readonly<Record<string, ComponentType>> = {
     dashboard: Dashboard,
     course: Course,
-    quiz: Quiz,
+    quiz: ExamPage,
+    'quiz-start': QuizStart,
+    'quiz-receipt': QuizReceipt,
+    'quiz-staff': QuizForStaff,
+    'quiz-form': NewQuiz,
+    'quiz-questions': QuizLayout,
+    'quiz-results': QuizResults,
+    'quiz-review': QuizReview,
+    'quiz-marking': MarkingQueue,
+    questions: QuestionBank,
+    question: BankQuestion,
+    'new-question': NewQuestion,
+    'edit-question': EditQuestion,
     grades: Grades,
     components: Components,
     courses: OwnCourses,
@@ -71,7 +85,7 @@ const pages: Readonly<Record<string, ComponentType>> = {
     'change-password': OwnPassword,
 };
 
-const focusPages: ReadonlySet<string> = new Set(['quiz', 'sign-in', 'change-password']);
+const focusPages: ReadonlySet<string> = new Set(['quiz', 'quiz-receipt', 'sign-in', 'change-password']);
 
 interface Choice {
     readonly locale: Locale;
@@ -133,6 +147,8 @@ function Gallery(): ReactNode {
 onSaved((saved) => {
     void show({ ...choice, ...saved });
 });
+
+answerRequests();
 
 const root = document.querySelector('#app');
 

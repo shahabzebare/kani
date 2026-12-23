@@ -112,6 +112,7 @@ it('copies answers to PostgreSQL once', function (): void {
 it('keeps answers marked as new when PostgreSQL fails', function (): void {
     $student = Student::begin($this, $this->user, $this->quiz);
     $student->save([1 => ['choice' => 'right000']]);
+
     $store = resolve(ExamStore::class);
     $before = $store->snapshots($store->dirty());
     // An answer arrives while the older one is being written.
@@ -145,6 +146,7 @@ it('saves what is right when one answer is not', function (): void {
 it('asks the page for everything after Redis lost its last second', function (): void {
     $student = Student::begin($this, $this->user, $this->quiz);
     $student->save([1 => ['choice' => 'right000']]);
+
     resolve(FlushAnswers::class)->handle();
     $student->save([3 => ['choice' => 'true']])->assertJson(['status' => 'ok']);
 
@@ -171,6 +173,7 @@ it('still knows the page when Redis went back to an older session', function ():
 it('lets one page save at a time', function (): void {
     $phone = Student::begin($this, $this->user, $this->quiz);
     $phone->save([1 => ['choice' => 'right000']]);
+
     $laptop = Student::begin($this, $this->user, $this->quiz);
 
     expect($laptop->attemptId)->toBe($phone->attemptId)->and($laptop->seq)->toBeGreaterThan($phone->seq);
@@ -245,6 +248,7 @@ it('finishes a submit that crashed halfway', function (): void {
 it('hands in when the time is over', function (): void {
     $student = Student::begin($this, $this->user, $this->quiz);
     $student->save([1 => ['choice' => 'right000']]);
+
     resolve(SweepDeadlines::class)->handle();
     expect(resolve(SubmitAttempt::class)->handle($student->attemptId, SubmittedBy::Deadline))->toBeNull()
         ->and(Attempt::query()->sole()->state)->toBe(AttemptState::InProgress);
@@ -290,6 +294,7 @@ it('keeps answers that came after the deadline apart', function (bool $isSwept):
 it('hands in from PostgreSQL alone when Redis is empty', function (): void {
     $student = Student::begin($this, $this->user, $this->quiz);
     $student->save([1 => ['choice' => 'right000']], ['flags' => [1 => true]]);
+
     resolve(FlushAnswers::class)->handle();
     Exam::freshRedis();
     Attempt::query()->update(['deadline_at' => now()->subMinutes(5)]);
@@ -386,15 +391,15 @@ it('leaves an attempt alone that another worker finished first', function (): vo
 });
 
 it('makes one attempt from two clicks', function (): void {
-    $other = null;
+    $clicks = collect();
     // The second click arrives while the first one draws its questions.
-    DB::listen(function (QueryExecuted $query) use (&$other): void {
-        if ($other === null && str_contains($query->sql, 'question_versions')) {
-            $other = 0;
-            $other = resolve(StartAttempt::class)->handle($this->quiz->id, $this->user->id, request());
+    DB::listen(function (QueryExecuted $query) use ($clicks): void {
+        if ($clicks->isEmpty() && str_contains($query->sql, 'question_versions')) {
+            $clicks->put('second', null);
+            $clicks['second'] = resolve(StartAttempt::class)->handle($this->quiz->id, $this->user->id, request());
         }
     });
     $made = resolve(StartAttempt::class)->handle($this->quiz->id, $this->user->id, request());
 
-    expect($made)->toBe($other)->and(Attempt::query()->count())->toBe(1);
+    expect($made)->toBe($clicks['second'])->and(Attempt::query()->count())->toBe(1);
 });

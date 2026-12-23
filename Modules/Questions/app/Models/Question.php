@@ -6,6 +6,7 @@ namespace Modules\Questions\Models;
 
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\UseEloquentBuilder;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
@@ -28,7 +29,7 @@ use Modules\Questions\Queries\QuestionQuery;
  * @property-read Bank $bank
  * @property-read Version $latest
  * @property-read Version|null $usable
- * @property-read \Illuminate\Database\Eloquent\Collection<int, Tag> $tags
+ * @property-read Collection<int, Tag> $tags
  *
  * @method static QuestionQuery query()
  */

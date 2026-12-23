@@ -2,10 +2,12 @@
 
 declare(strict_types=1);
 
+use Illuminate\Database\QueryException;
 use Inertia\Testing\AssertableInertia;
 use Modules\Courses\Enums\CourseRole;
 use Modules\Questions\Contracts\QuestionBank;
 use Modules\Questions\Contracts\UsesQuestions;
+use Modules\Questions\Data\BankCategoryData;
 use Modules\Questions\Data\QuestionUseData;
 use Modules\Questions\Enums\QuestionKind;
 use Modules\Questions\Enums\VersionSource;
@@ -180,7 +182,7 @@ it('shows a question with its answers, history and uses', function (): void {
         ->component('Questions::Question')
         ->where('name', 'Second')
         ->has('question.options', 3)
-        ->where('key.correctOptions', ['right000'])
+        ->where('answerKey.correctOptions', ['right000'])
         ->has('versions', 2)
         ->where('versions.0.version', 2)
         ->where('versions.0.author', resolve(UserDirectory::class)->findMany([$this->teacher->id])[$this->teacher->id]->name)
@@ -313,7 +315,7 @@ it('builds a tree of categories', function (): void {
     $this->put("/question-categories/{$d}", ['name' => 'D', 'parentId' => $a])->assertSessionHasNoErrors();
 
     expect(Category::query()->findOrFail($c)->depth)->toBe(4)
-        ->and(array_map(fn ($category): string => "{$category->depth} {$category->name}", array_slice(resolve(QuestionBank::class)->categories($this->course->id), 1)))
+        ->and(array_map(fn (BankCategoryData $category): string => "{$category->depth} {$category->name}", array_slice(resolve(QuestionBank::class)->categories($this->course->id), 1)))
         ->toBe(['1 A', '2 D', '3 B2', '4 C']);
 
     $five = $add('5', $c);
@@ -356,4 +358,4 @@ it('hands a quiz what it needs', function (): void {
 
 it('refuses to change a used version, even straight in the database', function (): void {
     Exam::question($this->course->id)->latest->update(['text' => 'Other']);
-})->throws(Illuminate\Database\QueryException::class);
+})->throws(QueryException::class);

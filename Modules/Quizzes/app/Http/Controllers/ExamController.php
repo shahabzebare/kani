@@ -8,6 +8,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Modules\Quizzes\Actions\SaveAnswers;
 use Modules\Quizzes\Actions\SubmitAttempt;
+use Modules\Quizzes\Data\ReceiptData;
 use Modules\Quizzes\Data\SaveData;
 use Modules\Quizzes\Data\SaveReplyData;
 use Modules\Quizzes\Enums\SaveStatus;
@@ -36,9 +37,9 @@ final readonly class ExamController
         $by = $data->isTimer ? SubmittedBy::Timer : SubmittedBy::Student;
         $receipt = $submitAttempt->handle($attempt, $by, $this->tokenHash($request), $data, request: $request);
 
-        return $receipt === null
-            ? new JsonResponse(new SaveReplyData(SaveStatus::StaleSession), 409)
-            : new JsonResponse($receipt);
+        return $receipt instanceof ReceiptData
+            ? new JsonResponse($receipt)
+            : new JsonResponse(new SaveReplyData(SaveStatus::StaleSession), 409);
     }
 
     private function tokenHash(Request $request): string

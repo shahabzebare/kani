@@ -16,6 +16,7 @@ use Modules\Quizzes\Exam\ExamStore;
 use Modules\Quizzes\Models\Attempt;
 use Modules\Quizzes\Models\AttemptQuestion;
 use Modules\Quizzes\Models\Quiz;
+use Modules\Quizzes\Models\QuizSlot;
 use Modules\Quizzes\Services\AttemptLog;
 use Modules\Quizzes\Services\AttemptRules;
 
@@ -80,7 +81,7 @@ final readonly class StartAttempt
             return $running->id;
         }
 
-        $seen = $attempts->isEmpty() || ! $quiz->slots->contains(fn ($slot): bool => $slot->question_id === null)
+        $seen = $attempts->isEmpty() || $quiz->slots->doesntContain(fn (QuizSlot $slot): bool => $slot->question_id === null)
             ? []
             : AttemptQuestion::query()->whereIn('attempt_id', $attempts->modelKeys())->versionIds();
 

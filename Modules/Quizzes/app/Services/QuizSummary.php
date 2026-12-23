@@ -21,7 +21,7 @@ final readonly class QuizSummary
                 count(*) FILTER (WHERE state = 'needs_grading') AS to_grade,
                 (SELECT count(DISTINCT late.attempt_id) FROM quiz_late_responses AS late JOIN quiz_attempts AS owner ON owner.id = late.attempt_id
                     WHERE owner.quiz_id = ? AND late.decision = 'pending') AS late,
-                avg(greatest(total_mark, 0))::float AS average,
+                avg(greatest(total_mark, 0)) FILTER (WHERE total_mark IS NOT NULL)::float AS average,
                 percentile_cont(0.5) WITHIN GROUP (ORDER BY total_mark)::float AS median,
                 max(total_mark)::float AS highest,
                 min(total_mark)::float AS lowest

@@ -16,6 +16,7 @@ use Modules\Grades\Contracts\ActivityColumns;
 use Modules\Quizzes\Actions\DecideLateAnswer;
 use Modules\Quizzes\Actions\SaveManualMark;
 use Modules\Quizzes\Actions\SubmitAttempt;
+use Modules\Quizzes\Data\AttemptRowData;
 use Modules\Quizzes\Data\LateAnswerData;
 use Modules\Quizzes\Data\MarkFormData;
 use Modules\Quizzes\Data\ResultRowData;
@@ -32,6 +33,7 @@ use Modules\Quizzes\Services\QuizSummary;
 use Modules\Quizzes\Services\QuizVisits;
 use Modules\Users\Contracts\CurrentUser;
 use Modules\Users\Contracts\UserDirectory;
+use Modules\Users\Data\UserSummaryData;
 use Modules\Users\Enums\Ability;
 
 /**
@@ -60,7 +62,7 @@ final readonly class ResultController
         $search = $request->string('search')->limit(100, '')->value();
         $page = max(1, $request->integer('page', 1));
         $people = $users->page($members->activeIds($found->course_id, CourseRole::Student), $search, $page, self::PER_PAGE);
-        $ids = array_map(fn ($user): int => $user->id, $people->people);
+        $ids = array_map(fn (UserSummaryData $user): int => $user->id, $people->people);
         $attempts = Attempt::query()->ofQuiz($quiz)->whereIn('user_id', $ids)->orderBy('number')->get()->groupBy('user_id');
         $canSeeNumbers = $access->course->can(Ability::ViewMemberIdentity);
 
@@ -69,11 +71,11 @@ final readonly class ResultController
             'item' => $access->item,
             'summary' => $summary->of($found, $maxPoints),
             'maxPoints' => $maxPoints === null ? null : (float) $maxPoints,
-            'students' => array_map(fn ($user): ResultRowData => new ResultRowData(
+            'students' => array_map(fn (UserSummaryData $user): ResultRowData => new ResultRowData(
                 userId: $user->id,
                 name: $user->name,
                 studentNumber: $canSeeNumbers ? $user->studentNumber : null,
-                attempts: array_values(($attempts[$user->id] ?? collect())->map(fn (Attempt $attempt) => $this->rows->row($found, $attempt, $maxPoints, $attempt->submitted_at !== null))->all()),
+                attempts: array_values(($attempts[$user->id] ?? collect())->map(fn (Attempt $attempt): AttemptRowData => $this->rows->row($found, $attempt, $maxPoints, $attempt->submitted_at !== null))->all()),
             ), $people->people),
             'pages' => new PageLinksData($page, self::PER_PAGE, $people->total),
             'search' => $search,

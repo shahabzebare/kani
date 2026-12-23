@@ -11,6 +11,7 @@ use Modules\Courses\Contracts\CourseHeader;
 use Modules\Courses\Data\PageLinksData;
 use Modules\Quizzes\Data\GradingAnswerData;
 use Modules\Quizzes\Data\ReviewOptionsData;
+use Modules\Quizzes\Models\AttemptQuestion;
 use Modules\Quizzes\Models\Quiz;
 use Modules\Quizzes\Services\AttemptReview;
 use Modules\Quizzes\Services\GradingQueue;
@@ -34,7 +35,7 @@ final readonly class GradingController
         $isAll = $request->boolean('all');
         $page = max(1, $request->integer('page', 1));
         ['rows' => $rows, 'total' => $total] = $queue->answers($quiz, $slotId, $isAll, $page, self::PER_PAGE);
-        $names = $found->anonymous_grading ? [] : $users->findMany(array_map(fn ($row): int => $row->attempt->user_id, $rows));
+        $names = $found->anonymous_grading ? [] : $users->findMany(array_map(fn (AttemptQuestion $row): int => $row->attempt->user_id, $rows));
         $reviewed = $review->of($rows, ReviewOptionsData::everything(), isGrader: true);
 
         return Inertia::render('Quizzes::Grading', [

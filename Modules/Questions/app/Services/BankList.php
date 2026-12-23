@@ -38,7 +38,7 @@ final readonly class BankList
             ->when($search !== '', fn (QuestionQuery $query): QuestionQuery => $query->matching($search));
 
         $total = $query->toBase()->getCountForPagination();
-        $questions = $query->with(['latest', 'tags'])->orderByDesc('updated_at')->orderByDesc('id')->forPage($filter->page, self::PER_PAGE)->get();
+        $questions = $query->with(['latest', 'tags'])->latest('updated_at')->orderByDesc('id')->forPage($filter->page, self::PER_PAGE)->get();
         $uses = $this->uses->of(array_values(array_map(fn (Question $question): int => $question->id, $questions->all())));
 
         return ['total' => $total, 'rows' => array_values(array_map(fn (Question $question): QuestionRowData => new QuestionRowData(

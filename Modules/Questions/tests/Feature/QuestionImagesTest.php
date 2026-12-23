@@ -22,13 +22,13 @@ beforeEach(function (): void {
     $this->student = Campus::member($this->course, CourseRole::Student);
     $this->actingAs($this->teacher);
 
-    $pixel = (string) base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', true);
+    $pixel = base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', true);
     $this->image = resolve(StoreUpload::class)->handle(Uploads::make('a.png', $pixel), $this->teacher->id)->id;
     $this->text = "<p><img src=\"/files/{$this->image}\" alt=\"\"></p>";
 });
 
 it('names a question without words after its type', function (): void {
-    expect(Exam::question($this->course->id, QuestionKind::TrueFalse, form: ['text' => $this->text])->latest->name)->toBe(__('questions.kind.true_false'));
+    expect(Exam::question($this->course->id, QuestionKind::TrueFalse, form: ['text' => $this->text])->latest->name)->toBe(__('question.kind.true_false'));
 });
 
 it('keeps an image as long as one version or copy shows it', function (): void {
@@ -37,6 +37,7 @@ it('keeps an image as long as one version or copy shows it', function (): void {
     $delete = resolve(DeleteQuestions::class);
 
     $delete->handle([$question->id], $this->teacher->id);
+
     expect(File::query()->find($this->image))->not->toBeNull();
 
     Exam::question($this->course->id, form: ['text' => 'No image'], change: $copy);

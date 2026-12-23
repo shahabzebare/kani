@@ -19,7 +19,6 @@ use Modules\Questions\Data\OptionData;
 use Modules\Questions\Data\QuestionFormData;
 use Modules\Questions\Data\VersionRowData;
 use Modules\Questions\Enums\QuestionKind;
-use Modules\Questions\Models\Question;
 use Modules\Questions\Models\Tag;
 use Modules\Questions\Models\Version;
 use Modules\Questions\Services\BankVisits;
@@ -80,7 +79,7 @@ final readonly class QuestionController
             'shownId' => $shown->id,
             'mark' => $shown->default_mark,
             'question' => $this->engine->forStudents([$shown->id])[$shown->id],
-            'key' => $this->engine->answerKeys([$shown->id])[$shown->id],
+            'answerKey' => $this->engine->answerKeys([$shown->id])[$shown->id],
             'versions' => $versions->map(fn (Version $version): VersionRowData => new VersionRowData(
                 id: $version->id,
                 version: $version->version,

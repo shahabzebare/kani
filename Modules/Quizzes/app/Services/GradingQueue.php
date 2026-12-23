@@ -56,7 +56,7 @@ final readonly class GradingQueue
         $query = $this->byHand()
             ->where('slot_id', $slotId)
             ->whereHas('attempt', fn (AttemptQuery $attempt): AttemptQuery => $attempt->ofQuiz($quizId))
-            ->when(! $isAll, fn (AttemptQuestionQuery $query): AttemptQuestionQuery => $query->where('needs_grading', true));
+            ->unless($isAll, fn (AttemptQuestionQuery $query): AttemptQuestionQuery => $query->where('needs_grading', true));
 
         return [
             'total' => $query->count(),

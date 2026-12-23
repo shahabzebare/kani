@@ -14,7 +14,7 @@ interface UploadOptions {
     readonly signal?: AbortSignal;
 }
 
-function token(): string {
+export function token(): string {
     const cookie = document.cookie.split('; ').find((entry) => entry.startsWith('XSRF-TOKEN='));
 
     return decodeURIComponent(cookie?.slice('XSRF-TOKEN='.length) ?? '');

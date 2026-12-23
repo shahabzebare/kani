@@ -1,0 +1,95 @@
+@layer components {
+  .k-exam {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+  }
+
+  .k-exam > .k-focus-bar {
+    position: sticky;
+    z-index: 2;
+    inset-block-start: 0;
+    background: var(--paper);
+  }
+
+  /* The questions and their map stand side by side, so the exam needs more than one column of text. */
+  .k-main--focus:has(.k-exam) {
+    max-inline-size: calc(var(--content-max) + 2 * var(--space-6));
+  }
+
+  /* The exam has its own words for a lost connection: students can go on answering. */
+  .k-main--focus:has(.k-exam) > .k-alert {
+    display: none;
+  }
+
+  /* On a phone the title gives way to the clock. */
+  .k-exam .k-bar__title {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .k-marking {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    margin-block-start: var(--space-4);
+    padding-block-start: var(--space-4);
+    border-block-start: var(--stroke-hairline) solid var(--line);
+  }
+
+  .k-marking__points .k-field {
+    max-inline-size: 160px;
+  }
+
+  .k-slot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2) var(--space-3);
+    padding: var(--space-3) var(--space-4);
+    border-block-end: var(--stroke-hairline) solid var(--line);
+  }
+
+  .k-slot:last-child {
+    border-block-end: 0;
+  }
+
+  .k-slot__number {
+    min-inline-size: 24px;
+    color: var(--ink-muted);
+    font: 500 var(--type-label) var(--font-mono);
+  }
+
+  .k-slot__name {
+    display: flex;
+    flex: 1 1 220px;
+    flex-direction: column;
+    gap: var(--space-1);
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .k-slot .k-input {
+    inline-size: 88px;
+  }
+
+  .k-slots {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .k-pick {
+    max-block-size: 50vh;
+    margin: 0;
+    padding: 0;
+    overflow-y: auto;
+    list-style: none;
+  }
+
+  .k-pick > li {
+    padding-block: var(--space-2);
+    border-block-end: var(--stroke-hairline) solid var(--line);
+  }
+}

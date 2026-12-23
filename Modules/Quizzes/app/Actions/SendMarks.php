@@ -59,7 +59,8 @@ final readonly class SendMarks
         }
 
         $releasedAt = $this->policy->showsMarks($quiz) ? now()->toImmutable() : null;
-        $marks = $counted = [];
+        $marks = [];
+        $counted = [];
 
         foreach ($byUser as $userId => $attempts) {
             $result = $this->results->of($quiz->grade_method, $attempts);
