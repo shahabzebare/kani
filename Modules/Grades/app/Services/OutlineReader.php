@@ -75,7 +75,8 @@ final readonly class OutlineReader
         }
 
         unset($siblings);
-        $weights = $drops = [];
+        $weights = [];
+        $drops = [];
         $this->weigh($root, $children, $weights);
 
         foreach ($categories as $category) {

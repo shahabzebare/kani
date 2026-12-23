@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Bus;
+use Illuminate\Support\Facades\File;
 use Modules\Courses\Enums\CourseRole;
 use Modules\Courses\Events\CourseMembersAdded;
 use Modules\Courses\Events\RecycleBinChanged;
-use Modules\Courses\Models\Course;
 use Modules\Grades\Actions\RecomputeCourse;
 use Modules\Grades\Jobs\RecomputeGradebook;
 use Modules\Grades\Models\Gradebook;
@@ -58,8 +58,11 @@ it('shows the gradebook to teachers with a fixed number of queries', function ()
 
 it('finds a student and shows the averages of the class later', function (): void {
     GradeEntry::query()->ofStudents([$this->zana])->update(['is_excluded' => true, 'excluded_reason' => 'Medical report']);
-    $this->get("{$this->url}?search=zana")->assertInertia(fn ($page) => $page->has('rows', 1)->where('filter.search', 'zana')
-        ->loadDeferredProps(fn ($page) => $page->where('averages.items', [$this->quiz->id => '4', $this->exam->id => '45'])->where("averages.categories.{$this->root->id}", '75')));
+    $this->get("{$this->url}?search=zana")->assertInertia(fn ($page) => $page->has('rows', 1)->where('filter.search', 'zana'));
+
+    $page = $this->get($this->url)->inertiaPage();
+    $this->withHeaders(['X-Inertia' => 'true', 'X-Inertia-Version' => $page['version'], 'X-Inertia-Partial-Component' => $page['component'], 'X-Inertia-Partial-Data' => 'averages'])->get($this->url)
+        ->assertJsonPath('props.averages.items', [$this->quiz->id => '4', $this->exam->id => '45'])->assertJsonPath("props.averages.categories.{$this->root->id}", '75');
 });
 
 it('shows assistants everything and lets them change nothing', function (): void {
@@ -77,6 +80,15 @@ it('shows one column with all students', function (): void {
     $this->get("{$this->url}/columns/{$this->quiz->id}")->assertInertia(fn ($page) => $page->component('Grades::Column')
         ->where('columnId', $this->quiz->id)->has('rows', 2)->where('canEdit', true)->has('gradebook.parts', 4)->where('filter.search', null)->has('course')->has('pages'));
     $this->get("{$this->url}/columns/0")->assertNotFound();
+});
+
+it('says which mark is left out as the lowest', function (): void {
+    $second = Marks::column($this->work, 'Quiz 2', 10);
+    $this->work->update(['drop_lowest' => 1]);
+    $lana = Marks::student($this->course, [[$this->quiz, 4], [$second, 9]]);
+    resolve(RecomputeCourse::class)->handle($this->course->id);
+
+    expect(collect($this->get($this->url)->inertiaProps('rows'))->firstWhere('id', $lana)['cells'][$this->quiz->id]['flags'])->toBe(['dropped', 'below_pass']);
 });
 
 it('shows one student with all columns', function (): void {
@@ -101,6 +113,7 @@ it('exports the gradebook as an Excel file with numbers', function (string $loca
     $file = $response->baseResponse->getFile()->getPathname();
     $reader = new Reader;
     $reader->open($file);
+
     $rows = [];
 
     foreach ($reader->getSheetIterator() as $sheet) {
@@ -112,8 +125,9 @@ it('exports the gradebook as an Excel file with numbers', function (string $loca
     $reader->close();
     $zip = new ZipArchive;
     $zip->open($file);
+
     $xml = (string) $zip->getFromName('xl/worksheets/sheet1.xml');
-    unlink($file);
+    File::delete($file);
 
     expect(str_contains($xml, 'rightToLeft="true"'))->toBe($isRightToLeft)
         ->and($xml)->not->toContain('<f>');

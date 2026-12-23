@@ -21,7 +21,6 @@ use Modules\Grades\Services\GradebookPeople;
 use Modules\Grades\Services\GradebookVisits;
 use Modules\Users\Contracts\CurrentUser;
 use Modules\Users\Enums\Ability;
-use Tests\Support\Marks;
 
 /**
  * Marks of one column. The page saves them in the background, so these answer with JSON.

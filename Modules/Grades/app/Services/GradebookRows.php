@@ -33,7 +33,8 @@ final readonly class GradebookRows
     public function of(GradebookOutline $outline, array $people, bool $isIdentified): array
     {
         $ids = array_map(fn (UserSummaryData $person): int => $person->id, $people);
-        $entries = $results = [];
+        $entries = [];
+        $results = [];
 
         foreach (GradeEntry::query()->inColumns(array_keys($outline->items))->ofStudents($ids)->get() as $entry) {
             $entries[$entry->user_id][] = $entry;

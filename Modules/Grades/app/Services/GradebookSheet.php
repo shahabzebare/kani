@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\Grades\Services;
 
+use Illuminate\Support\Str;
 use Modules\Core\Enums\Locale;
 use Modules\Grades\Data\CellData;
 use Modules\Grades\Data\ItemFactsData;
@@ -19,7 +20,6 @@ use OpenSpout\Common\Entity\Style\Style;
 use OpenSpout\Writer\XLSX\Entity\SheetView;
 use OpenSpout\Writer\XLSX\Options;
 use OpenSpout\Writer\XLSX\Writer;
-use Tests\Support\Marks;
 
 /**
  * The gradebook as an Excel file. Marks are numbers, so people can calculate with them.
@@ -41,9 +41,10 @@ final readonly class GradebookSheet
      */
     public function write(GradebookOutline $outline, bool $isIdentified): string
     {
-        $path = (string) tempnam(sys_get_temp_dir(), 'grades');
+        $path = sys_get_temp_dir().'/'.Str::uuid()->toString().'.xlsx';
         $writer = new Writer(new Options(DEFAULT_COLUMN_WIDTH: 14));
         $writer->openToFile($path);
+
         $sheet = $writer->getCurrentSheet();
         // Excel allows 31 letters.
         $sheet->setName(mb_substr(__('grades.title'), 0, 31));
@@ -122,7 +123,7 @@ final readonly class GradebookSheet
     /**
      * Always text: a name that starts with "=" must not run as a formula.
      */
-    private function text(string $value, ?Style $style = null): Cell
+    private function text(string $value, ?Style $style = null): StringCell
     {
         return new StringCell($value, $style);
     }

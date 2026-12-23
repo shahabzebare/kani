@@ -31,7 +31,9 @@ final readonly class GradeReport
     public function of(GradebookOutline $outline, int $userId, Audience $audience): ReportData
     {
         $gradebook = $outline->gradebook;
-        $entries = $results = $lines = [];
+        $entries = [];
+        $results = [];
+        $lines = [];
 
         foreach (GradeEntry::query()->inColumns(array_keys($outline->items))->ofStudents([$userId])->get() as $entry) {
             $entries[$entry->grade_item_id] = $entry;
@@ -85,8 +87,8 @@ final readonly class GradeReport
      */
     private function sections(GradebookOutline $outline, GradeCategory $category, int $depth, Audience $audience, array $entries, array $results, array $lines): array
     {
-        $items = $inside = [];
-
+        $items = [];
+        $inside = [];
         foreach ($outline->children[$category->id] ?? [] as $child) {
             if ($child instanceof GradeCategory) {
                 array_push($inside, ...$this->sections($outline, $child, $depth + 1, $audience, $entries, $results, $lines));

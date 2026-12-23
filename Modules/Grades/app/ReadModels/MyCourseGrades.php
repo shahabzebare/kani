@@ -40,7 +40,7 @@ final readonly class MyCourseGrades
             ->leftJoin('grade_categories AS root', fn (JoinClause $join): JoinClause => $join->on('root.course_id', '=', 'course.id')->whereNull('root.parent_id')->whereNull('root.deleted_at'))
             ->leftJoin('grade_results AS result', fn (JoinClause $join): JoinClause => $join->on('result.category_id', '=', 'root.id')->on('result.course_id', '=', 'course.id')
                 ->on('result.user_id', '=', 'member.user_id')->where('result.audience', Audience::Student->value))
-            ->orderByRaw('course.archived_at IS NOT NULL')->orderByDesc('course.starts_at')->orderBy('course.title')->orderBy('course.id')
+            ->orderByRaw('course.archived_at IS NOT NULL')->latest('course.starts_at')->orderBy('course.title')->orderBy('course.id')
             ->forPage($page, self::PER_PAGE)
             ->get(['course.id', 'course.code', 'course.title', 'course.archived_at', 'member.role', 'result.running_fraction', 'result.counted_items', 'result.total_items']);
 

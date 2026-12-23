@@ -22,7 +22,8 @@ final readonly class ReleasePlan
     public function of(GradebookOutline $outline, GradeCategory|GradeItem $part, ReleaseState $state): array
     {
         $change = [$part, ...($part instanceof GradeCategory ? $this->inside($outline, $part) : [])];
-        $open = $hide = [];
+        $open = [];
+        $hide = [];
 
         if ($state === ReleaseState::Released) {
             foreach ($this->around($outline, $part) as $category) {

@@ -128,8 +128,8 @@ final readonly class ChangeEntry
 
         try {
             return $this->editable->points((string) $change->points, $item);
-        } catch (InvalidMark $invalid) {
-            throw ValidationException::withMessages(['points' => $invalid->getMessage()]);
+        } catch (InvalidMark $invalidMark) {
+            throw ValidationException::withMessages(['points' => $invalidMark->getMessage()]);
         }
     }
 }

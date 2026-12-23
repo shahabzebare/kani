@@ -49,9 +49,10 @@ final readonly class GradebookCalculator
      */
     private function category(GradebookOutline $outline, GradeCategory $category, array $marks, Audience $audience, array &$totals): CategoryTotal
     {
-        $running = $final = [];
-        $counted = $total = 0;
-
+        $running = [];
+        $final = [];
+        $counted = 0;
+        $total = 0;
         foreach ($outline->children[$category->id] ?? [] as $child) {
             if ($child instanceof GradeCategory) {
                 $inside = $this->category($outline, $child, $marks, $audience, $totals);
@@ -103,8 +104,8 @@ final readonly class GradebookCalculator
         foreach ($this->lowest($outline, $category, $parts) as $index) {
             $parts[$index] = new TotalPart($parts[$index]->child, PartStatus::Dropped, null);
         }
-
-        $sum = $weights = new Number(0);
+        $sum = new Number(0);
+        $weights = $sum;
 
         foreach ($parts as $index => $part) {
             if ($part->value instanceof Number) {

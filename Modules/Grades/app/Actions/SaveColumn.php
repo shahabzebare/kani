@@ -67,6 +67,7 @@ final readonly class SaveColumn
 
             $this->rules->checkCode($courseId, $column, $form->code);
             $this->rules->checkExtraCredit($category, $form->isExtraCredit);
+
             $author = $this->authors->of($courseId, $actorId);
             $before = $item->exists ? $this->facts->of($item) : [];
 
@@ -136,7 +137,7 @@ final readonly class SaveColumn
             return;
         }
 
-        $this->rules->refuse($form->maxChange === null, 'maxChange', __('grades.error.choose_max_change'));
+        $this->rules->refuse(! $form->maxChange instanceof MaxChange, 'maxChange', __('grades.error.choose_max_change'));
         $higher = $marks->where('manual_points', '>', $max)->count();
         $this->rules->refuse($higher > 0, 'maxPoints', __('grades.error.marks_above_max', ['count' => (string) $higher]));
     }

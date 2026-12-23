@@ -41,7 +41,7 @@ final readonly class HistoryReader
             ->when($filter->column, fn (GradeEventQuery $query, int $id): GradeEventQuery => $query->where('grade_item_id', $id))
             ->when($filter->revised, fn (GradeEventQuery $query): GradeEventQuery => $query->revisions())
             ->when($before, fn (GradeEventQuery $query, int $id): GradeEventQuery => $query->before($id))
-            ->orderByDesc('occurred_at')->orderByDesc('id')
+            ->latest('occurred_at')->orderByDesc('id')
             // One more tells whether there is another page.
             ->limit($perPage + 1)->get()->all();
         $shown = array_slice($events, 0, $perPage);
@@ -100,7 +100,7 @@ final readonly class HistoryReader
             [$before, $after] = [$this->text($field, $old[$field] ?? null, $categories), $this->text($field, $new[$field] ?? null, $categories)];
 
             // The category that the line is about is the same on both sides.
-            if ($before !== $after && ! in_array($field, self::SILENT, true) && ! ($field === 'category_id' && $event->grade_item_id === null)) {
+            if ($before !== $after && ! in_array($field, self::SILENT, true) && ($field !== 'category_id' || $event->grade_item_id !== null)) {
                 $changes[] = new HistoryChangeData($field, $before, $after);
             }
         }

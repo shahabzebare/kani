@@ -46,7 +46,11 @@ final readonly class SaveMarks
 
             $students = $this->editable->students($item->course_id);
             $entries = $this->editable->entries($item, array_map(fn (TypedMarkData $mark): int => $mark->userId, $marks));
-            $rows = $changes = $errors = $conflicts = $new = [];
+            $rows = [];
+            $changes = [];
+            $errors = [];
+            $conflicts = [];
+            $new = [];
 
             foreach ($marks as $mark) {
                 $entry = $entries[$mark->userId] ?? null;

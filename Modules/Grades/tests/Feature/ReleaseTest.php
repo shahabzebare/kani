@@ -124,6 +124,7 @@ it('freezes the marks of a locked column', function (): void {
     $quiz = Marks::column($this->root, 'unused', 10, ['content_item_id' => $activity->id, 'name' => null]);
     $marks = resolve(ActivityMarks::class);
     $marks->record($activity->id, [new ActivityMarkData($this->student, '6', ActivityMarkStatus::Final, now()->toImmutable())], 'quiz', null);
+
     $url = "{$this->url}/columns/{$quiz->id}/lock";
 
     $this->put($url, ['isLocked' => true])->assertInertiaFlash('toast', 'Column locked.');
