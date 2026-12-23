@@ -9,6 +9,7 @@ use Modules\Assignments\Enums\GradeReleaseMode;
 use Modules\Assignments\Models\AssignmentGrade;
 use Modules\Assignments\Models\AssignmentParticipantState;
 use Modules\Assignments\Models\AssignmentSubmission;
+use Modules\Files\Contracts\FileLibrary;
 use Modules\Users\Contracts\UserDirectory;
 use Modules\Users\Enums\Ability;
 
@@ -19,6 +20,7 @@ final readonly class GraderPage
 {
     public function __construct(
         private DescribeAssignment $describe,
+        private FileLibrary $files,
         private Gradebook $gradebook,
         private GradingState $state,
         private LatePenalties $penalties,
@@ -60,6 +62,8 @@ final readonly class GraderPage
             'canGrade' => $open->course->can(Ability::GradeAssignments),
             'releasesAtOnce' => $open->assignment->grade_release_mode === GradeReleaseMode::Immediate,
             'notifies' => $open->assignment->notify_students_default,
+            // The largest file that may go back to the student.
+            'maxFileBytes' => $this->files->maxBytes(),
             'position' => $around['position'],
             'total' => $around['total'],
             'previousUrl' => $url('assignments.submissions.show', $around['previous']),
