@@ -43,7 +43,8 @@ final class Student
     {
         $attempt = json_decode((string) json_encode($this->test->actingAs($this->user)->get("/attempts/{$this->attemptId}")->assertOk()->inertiaProps('attempt')), true);
         $this->token = $attempt['token'];
-        $this->seq = $this->base = $attempt['seq'];
+        $this->seq = $attempt['seq'];
+        $this->base = $attempt['seq'];
 
         return $attempt;
     }
