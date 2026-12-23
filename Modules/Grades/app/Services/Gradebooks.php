@@ -13,6 +13,11 @@ use Modules\Grades\Models\GradeCategory;
 
 final readonly class Gradebooks
 {
+    public function __construct(
+        private OutlineReader $outlines,
+        private StudentTotals $totals,
+    ) {}
+
     /**
      * The gradebook of a course. The first one who needs it makes it, with a top category.
      */
@@ -41,5 +46,24 @@ final readonly class Gradebooks
     {
         Gradebook::query()->whereKey($courseId)->increment('input_version');
         dispatch(new RecomputeGradebook($courseId))->afterCommit();
+    }
+
+    /**
+     * Marks of these students changed. Their totals are right as soon as this returns, and the others stay valid.
+     *
+     * Call it as the last thing in a transaction, like changed().
+     *
+     * @param  list<int>  $userIds
+     */
+    public function marksChanged(int $courseId, array $userIds): void
+    {
+        // Nobody else is out of date if nobody was before.
+        Gradebook::query()->whereKey($courseId)->update([
+            'input_version' => DB::raw('input_version + 1'),
+            'results_version' => DB::raw('CASE WHEN results_version = input_version THEN input_version + 1 ELSE results_version END'),
+        ]);
+
+        $gradebook = Gradebook::query()->findOrFail($courseId);
+        $this->totals->store($this->outlines->read($gradebook), $userIds, $gradebook->input_version);
     }
 }
