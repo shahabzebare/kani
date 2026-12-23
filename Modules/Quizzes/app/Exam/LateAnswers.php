@@ -31,7 +31,7 @@ final readonly class LateAnswers
             $answer = $answers[$question->position] ?? null;
 
             // Not "!==": PostgreSQL gives the keys of a document back in its own order.
-            if ($answer !== null && $answer != $question->response) {
+            if ($answer !== null && $answer !== $question->response) {
                 $rows[] = ['attempt_id' => $attempt->id, 'position' => $question->position, 'seq' => $seq, 'received_at' => now(), 'response' => json_encode($answer, JSON_THROW_ON_ERROR)];
             }
         }

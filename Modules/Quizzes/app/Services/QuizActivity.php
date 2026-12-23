@@ -84,7 +84,7 @@ final readonly class QuizActivity implements ActivityType
     {
         $from = Quiz::query()->with(['sections', 'slots'])->findOrFail($fromItemId);
         $copy = $from->replicate(['id', 'type', 'layout_version', 'marks_released_at']);
-        $copy->setAttribute('id', $toItemId)->save();
+        $copy->fill(['id' => $toItemId])->save();
 
         foreach ($from->sections as $section) {
             $sectionId = QuizSection::query()->create([...$section->replicate()->getAttributes(), 'quiz_id' => $toItemId])->id;

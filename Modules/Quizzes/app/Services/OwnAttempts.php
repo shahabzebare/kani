@@ -8,7 +8,6 @@ use Modules\Grades\Contracts\ActivityColumns;
 use Modules\Grades\Contracts\ActivityMarks;
 use Modules\Grades\Data\GradeColumnData;
 use Modules\Quizzes\Data\AttemptRowData;
-use Modules\Quizzes\Enums\MarksShown;
 use Modules\Quizzes\Models\Attempt;
 use Modules\Quizzes\Models\Quiz;
 
@@ -39,7 +38,7 @@ final readonly class OwnAttempts
 
         foreach ($attempts as $attempt) {
             $options = $this->policy->options($quiz, $attempt);
-            $rows[] = $this->row($quiz, $attempt, $isShown && $options->marks === MarksShown::Shown ? $column->maxPoints : null, $options->attempt);
+            $rows[] = $this->row($quiz, $attempt, $isShown && $options->marks ? $column->maxPoints : null, $options->attempt);
         }
 
         return [

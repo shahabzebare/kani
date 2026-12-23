@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Modules\Quizzes\Data;
 
-use Modules\Quizzes\Enums\MarksShown;
 use Spatie\LaravelData\Data;
 
 /**
@@ -16,14 +15,14 @@ final class ReviewOptionsData extends Data
         public readonly bool $attempt = false,
         /** Right or wrong for each question. */
         public readonly bool $correctness = false,
-        public readonly MarksShown $marks = MarksShown::Hidden,
+        public readonly bool $marks = false,
         public readonly bool $feedback = false,
         public readonly bool $rightAnswer = false,
     ) {}
 
     public static function everything(): self
     {
-        return new self(true, true, MarksShown::Shown, true, true);
+        return new self(true, true, true, true, true);
     }
 
     /**

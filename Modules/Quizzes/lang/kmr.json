@@ -1,0 +1,21 @@
+{
+    "quizzes.about": "Pirsên bi dem ku bixweber tên nirxandin.",
+    "quizzes.grading.changed": "Kesekî din ev bersiv nirxandiye. Rûpelê ji nû ve bar bike.",
+    "quizzes.grading.too_high": "Ji bo vê pirsê herî zêde :max e.",
+    "quizzes.layout.changed": "Kesekî din pirs guhertine. Rûpelê ji nû ve bar bike.",
+    "quizzes.layout.gone": "Pirsek an kategoriyek êdî di bankê de nîne.",
+    "quizzes.layout.locked": "Xwendekaran dest pê kiriye, ji ber vê pirs nayên guhertin.",
+    "quizzes.network_invalid": "\":value\" ne navnîşana torê ye, wek 10.20.0.0/16.",
+    "quizzes.problem.changing": "Mamoste vê ezmûnê diguherîne. Piştî demekê dîsa biceribîne.",
+    "quizzes.problem.closed": "Ev ezmûn hatiye girtin.",
+    "quizzes.problem.draft": "Pirsa :number hê reşnivîs e.",
+    "quizzes.problem.empty": "Di vê ezmûnê de hê pirs tune ne.",
+    "quizzes.problem.network": "Tu dikarî vê ezmûnê tenê ji tora ezmûnan a zanîngehê bikî.",
+    "quizzes.problem.none_left": "Ti hewldanên te neman.",
+    "quizzes.problem.not_open": "Ev ezmûn hê venebûye.",
+    "quizzes.problem.password": "Ev şîfre ne rast e.",
+    "quizzes.problem.too_few": "Pirsên amade têra bijartina pirsa :number nakin.",
+    "quizzes.quiz": "Ezmûn",
+    "quizzes.random_question": "Pirseke ketober",
+    "quizzes.saved": "Hat tomarkirin"
+}

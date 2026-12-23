@@ -35,7 +35,7 @@ final readonly class OpenAttempt
 
         DB::transaction(function () use ($attempt, $hash, $request): void {
             // PostgreSQL first: if Redis then forgets this page, SaveAnswers can still recognise it.
-            Attempt::query()->whereKey($attempt->id)->toBase()->update(['session_token_hash' => DB::raw("decode('{$hash}', 'hex')")]);
+            DB::update("UPDATE quiz_attempts SET session_token_hash = decode(?, 'hex') WHERE id = ?", [$hash, $attempt->id]);
             $this->log->write($attempt, 'opened', $attempt->user_id, $request);
         });
 

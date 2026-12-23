@@ -16,18 +16,12 @@ enum ReviewPreset: string
     case MarksAfterClose = 'marks_after_close';
     case Nothing = 'nothing';
 
-    public function options(ReviewPhase $phase): ReviewOptionsData
+    public function options(bool $isClosed): ReviewOptionsData
     {
-        if ($phase === ReviewPhase::During) {
-            return new ReviewOptionsData(attempt: true, marks: MarksShown::MaxOnly);
-        }
-
-        $isClosed = $phase === ReviewPhase::AfterClose;
-
         return match (true) {
-            $this === self::Practice => new ReviewOptionsData(true, true, MarksShown::Shown, true, true),
-            $this === self::Exam && $isClosed => new ReviewOptionsData(true, true, MarksShown::Shown, true, false),
-            $this === self::MarksAfterClose && $isClosed => new ReviewOptionsData(marks: MarksShown::Shown),
+            $this === self::Practice => new ReviewOptionsData(true, true, true, true, true),
+            $this === self::Exam && $isClosed => new ReviewOptionsData(true, true, true, true, false),
+            $this === self::MarksAfterClose && $isClosed => new ReviewOptionsData(marks: true),
             default => new ReviewOptionsData,
         };
     }

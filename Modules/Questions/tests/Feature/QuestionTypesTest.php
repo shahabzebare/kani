@@ -82,6 +82,7 @@ it('cleans what browsers send', function (QuestionKind $kind, mixed $sent, ?arra
     [QuestionKind::Numerical, ['text' => ' '], null],
     [QuestionKind::Essay, ['text' => "One\nTwo"], ['text' => "One\nTwo"]],
     [QuestionKind::Essay, ['text' => "\n"], null],
+    'a character that PostgreSQL refuses' => [QuestionKind::Essay, ['text' => "One\0"], ['text' => 'One']],
 ]);
 
 it('refuses what cannot be an answer', function (QuestionKind $kind, mixed $sent): void {

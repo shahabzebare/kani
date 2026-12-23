@@ -35,7 +35,7 @@ final readonly class Results
         $totals = array_map(fn (Attempt $attempt): float => (float) $attempt->total_mark, $marked);
 
         return $method === GradeMethod::Average
-            ? new StudentResult(null, array_sum(array_map(fn (float $total): float => max(0, $total), $totals)) / count($totals), $status)
+            ? new StudentResult(null, array_sum(array_map(fn (float $total): float => max(0.0, $total), $totals)) / count($totals), $status)
             : new StudentResult($marked[(int) array_search(max($totals), $totals, true)]->id, max($totals), $status);
     }
 

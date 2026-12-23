@@ -32,7 +32,7 @@ final readonly class RecoverAttempts
             dispatch(new RunGradeAttempt($id));
         }
 
-        foreach (Attempt::query()->toSend()->distinct()->pluck('quiz_id') as $quizId) {
+        foreach (Attempt::query()->toSend()->quizIds() as $quizId) {
             dispatch(new RunSendMarks($quizId));
         }
     }

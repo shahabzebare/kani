@@ -82,11 +82,15 @@ final readonly class VersionedQuestionEngine implements QuestionEngine
             return null;
         }
 
-        $clean = is_array($answer) ? $this->types->of($kind)->clean($optionIds, $answer) : false;
+        if (! is_array($answer)) {
+            throw $this->invalid();
+        }
 
-        return $clean === false
-            ? throw ValidationException::withMessages(['answer' => __('questions.answer_invalid')])
-            : $clean;
+        // PostgreSQL can't store this character, and one such answer would hold up those of everybody else.
+        $answer = array_map(fn (mixed $value): mixed => is_string($value) ? str_replace("\0", '', $value) : $value, $answer);
+        $clean = $this->types->of($kind)->clean($optionIds, $answer);
+
+        return $clean === false ? throw $this->invalid() : $clean;
     }
 
     public function mark(array $answers): array
@@ -113,5 +117,10 @@ final readonly class VersionedQuestionEngine implements QuestionEngine
     private function versions(array $ids): array
     {
         return $ids === [] ? [] : array_values(Version::query()->whereKey($ids)->with('question')->get()->all());
+    }
+
+    private function invalid(): ValidationException
+    {
+        return ValidationException::withMessages(['answer' => __('questions.answer_invalid')]);
     }
 }

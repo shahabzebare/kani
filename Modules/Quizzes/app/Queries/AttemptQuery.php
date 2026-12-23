@@ -50,6 +50,14 @@ final class AttemptQuery extends Builder
     /**
      * @return list<int>
      */
+    public function quizIds(): array
+    {
+        return array_values(array_map(fn (Attempt $attempt): int => $attempt->quiz_id, $this->distinct()->get(['quiz_id'])->all()));
+    }
+
+    /**
+     * @return list<int>
+     */
     public function ids(): array
     {
         return array_values(array_map(fn (Attempt $attempt): int => $attempt->id, $this->get(['id'])->all()));

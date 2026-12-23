@@ -1,0 +1,21 @@
+{
+    "quizzes.about": "أسئلة بوقت محدد تُصحَّح تلقائيًا.",
+    "quizzes.grading.changed": "صحّح شخص آخر هذه الإجابة. أعد تحميل الصفحة.",
+    "quizzes.grading.too_high": "أعلى درجة لهذا السؤال هي :max.",
+    "quizzes.layout.changed": "غيّر شخص آخر الأسئلة. أعد تحميل الصفحة.",
+    "quizzes.layout.gone": "أحد الأسئلة أو التصنيفات لم يعد في البنك.",
+    "quizzes.layout.locked": "بدأ الطلاب، لذلك لا يمكن تغيير الأسئلة.",
+    "quizzes.network_invalid": "«:value» ليس عنوان شبكة، مثل 10.20.0.0/16.",
+    "quizzes.problem.changing": "المدرّس يعدّل هذا الاختبار. حاول بعد لحظات.",
+    "quizzes.problem.closed": "أُغلق هذا الاختبار.",
+    "quizzes.problem.draft": "السؤال :number ما زال مسودة.",
+    "quizzes.problem.empty": "لا توجد أسئلة في هذا الاختبار بعد.",
+    "quizzes.problem.network": "يمكنك أداء هذا الاختبار من شبكة امتحانات الجامعة فقط.",
+    "quizzes.problem.none_left": "لم تتبقَّ لك محاولات.",
+    "quizzes.problem.not_open": "لم يُفتح هذا الاختبار بعد.",
+    "quizzes.problem.password": "كلمة المرور غير صحيحة.",
+    "quizzes.problem.too_few": "لا توجد أسئلة جاهزة كافية لاختيار السؤال :number.",
+    "quizzes.quiz": "اختبار",
+    "quizzes.random_question": "سؤال عشوائي",
+    "quizzes.saved": "تم الحفظ"
+}

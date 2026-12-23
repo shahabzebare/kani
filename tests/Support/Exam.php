@@ -4,7 +4,10 @@ declare(strict_types=1);
 
 namespace Tests\Support;
 
+use Carbon\CarbonInterface;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Redis;
+use Modules\Courses\Models\Course;
 use Modules\Questions\Actions\SaveCategory;
 use Modules\Questions\Actions\SaveQuestion;
 use Modules\Questions\Data\CategoryFormData;
@@ -14,6 +17,12 @@ use Modules\Questions\Enums\VersionStatus;
 use Modules\Questions\Models\Category;
 use Modules\Questions\Models\Question;
 use Modules\Questions\Services\QuestionBanks;
+use Modules\Quizzes\Actions\ArrangeQuiz;
+use Modules\Quizzes\Actions\SaveQuiz;
+use Modules\Quizzes\Data\LayoutFormData;
+use Modules\Quizzes\Data\QuizFormData;
+use Modules\Quizzes\Data\SlotFormData;
+use Modules\Quizzes\Models\Quiz;
 use Modules\Users\Models\User;
 
 /**
@@ -21,6 +30,56 @@ use Modules\Users\Models\User;
  */
 final class Exam
 {
+    /**
+     * Gives this test its own keys in the exam Redis. Tests run side by side, and their attempts have the same ids.
+     */
+    public static function freshRedis(): void
+    {
+        $prefix = 'kani_testing_'.getenv('TEST_TOKEN').':';
+        config(['database.redis.options.prefix' => $prefix]);
+        app()->forgetInstance('redis');
+        Redis::clearResolvedInstances();
+        $redis = Redis::connection('exam');
+
+        foreach ($redis->command('keys', ['*']) as $key) {
+            $redis->command('del', [mb_substr((string) $key, mb_strlen($prefix))]);
+        }
+    }
+
+    /**
+     * An open quiz of an hour with these questions.
+     *
+     * @param  array<string, mixed>  $form
+     * @param  list<Question>|null  $questions
+     */
+    public static function quiz(Course $course, array $form = [], ?array $questions = null): Quiz
+    {
+        $user = self::anyone();
+        $id = resolve(SaveQuiz::class)->handle(QuizFormData::from([
+            'details' => ['title' => 'Midterm'],
+            'closesAt' => self::clock(now()->addHours(3)),
+            'timeLimit' => 60,
+            'maxPoints' => '20',
+            ...$form,
+        ]), $user, $course->id, Campus::section($course)->id);
+
+        $questions ??= array_map(fn (QuestionKind $kind): Question => self::question($course->id, $kind), QuestionKind::cases());
+        resolve(ArrangeQuiz::class)->handle($id, new LayoutFormData(
+            array_map(fn (Question $question): SlotFormData => new SlotFormData('2', questionId: $question->id), $questions),
+            version: 1,
+        ));
+
+        return Quiz::query()->findOrFail($id);
+    }
+
+    /**
+     * As a date and time field sends it.
+     */
+    public static function clock(CarbonInterface $moment): string
+    {
+        return $moment->toImmutable()->setTimezone(config()->string('kani.time_zone'))->format('Y-m-d\TH:i');
+    }
+
     /**
      * @param  array<string, mixed>  $content  what differs from a small working question of this kind
      * @param  array<string, mixed>  $form

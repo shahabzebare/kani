@@ -84,7 +84,7 @@ final readonly class StartAttempt
             ? []
             : AttemptQuestion::query()->whereIn('attempt_id', $attempts->modelKeys())->versionIds();
 
-        return $this->create($quiz, $userId, $request, 1 + (int) $attempts->max('number'), $seen);
+        return $this->create($quiz, $userId, $request, 1 + max([0, ...$attempts->map(fn (Attempt $attempt): int => $attempt->number)->all()]), $seen);
     }
 
     private function preview(Quiz $quiz, int $userId, Request $request): ?int

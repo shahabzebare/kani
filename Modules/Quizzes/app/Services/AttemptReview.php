@@ -10,7 +10,6 @@ use Modules\Questions\Data\OptionData;
 use Modules\Questions\Enums\AnswerResult;
 use Modules\Quizzes\Data\ReviewOptionsData;
 use Modules\Quizzes\Data\ReviewQuestionData;
-use Modules\Quizzes\Enums\MarksShown;
 use Modules\Quizzes\Exam\Paper;
 use Modules\Quizzes\Models\AttemptQuestion;
 
@@ -30,17 +29,12 @@ final readonly class AttemptReview
      */
     public function of(array $rows, ReviewOptionsData $options, bool $isGrader = false): array
     {
-        if (! $options->attempt) {
-            return [];
-        }
-
         $versionIds = array_values(array_unique(array_map(fn (AttemptQuestion $row): int => $row->question_version_id, $rows)));
         $questions = $this->engine->forStudents($versionIds);
         $keys = $options->feedback || $options->rightAnswer ? $this->engine->answerKeys($versionIds) : [];
         $marked = $options->feedback || $options->correctness
             ? $this->engine->mark(array_map(fn (AttemptQuestion $row): AnswerData => new AnswerData($row->question_version_id, $row->response), $rows))
             : [];
-        $showsMarks = $options->marks === MarksShown::Shown;
         $reviewed = [];
 
         foreach ($rows as $index => $row) {
@@ -51,8 +45,8 @@ final readonly class AttemptReview
                 question: $this->paper->inOrder($question, $row->presentation ?? array_map(fn (OptionData $option): string => $option->id, $question->options)),
                 answer: $row->response,
                 isFlagged: $row->flagged,
-                maxMark: $options->marks === MarksShown::Hidden ? null : $row->max_mark,
-                mark: $showsMarks ? $row->mark() : null,
+                maxMark: $options->marks ? $row->max_mark : null,
+                mark: $options->marks ? $row->mark() : null,
                 result: $options->correctness ? $this->result($row, $marked[$index]->result) : null,
                 feedback: $options->feedback ? $marked[$index]->feedback : [],
                 generalFeedback: $options->feedback ? $keys[$row->question_version_id]->generalFeedback : null,

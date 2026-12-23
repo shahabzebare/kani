@@ -60,18 +60,13 @@ final readonly class GradingQueue
 
         return [
             'total' => $query->count(),
-            'rows' => array_values($query->with('attempt')->orderByRaw($this->hash())->forPage($page, $perPage)->get()->all()),
+            'rows' => array_values($query->with('attempt')->orderByRaw("md5(attempt_id || '-' || slot_id)")->forPage($page, $perPage)->get()->all()),
         ];
     }
 
     public function code(AttemptQuestion $row): string
     {
-        return mb_strtoupper(mb_substr(md5("{$row->attempt_id}-{$row->slot_id}"), 0, 4));
-    }
-
-    private function hash(): string
-    {
-        return "md5(attempt_id || '-' || slot_id)";
+        return mb_strtoupper(mb_substr(hash('sha256', "{$row->attempt_id}-{$row->slot_id}"), 0, 4));
     }
 
     /**

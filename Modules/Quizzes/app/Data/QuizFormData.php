@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\Quizzes\Data;
 
+use Closure;
 use Illuminate\Validation\Rule;
 use Modules\Courses\Data\ActivityDetailsData;
 use Modules\Quizzes\Enums\GradeMethod;
@@ -60,7 +61,7 @@ final class QuizFormData extends Data
             'perPage' => ['integer', 'between:0,50'],
             'password' => ['nullable', 'string', 'max:64'],
             'networks' => ['array', 'list', 'max:50'],
-            'networks.*' => ['string', fn (string $attribute, mixed $value, \Closure $fail): mixed => self::isNetwork($value) ? null : $fail(__('quizzes.network_invalid', ['value' => is_string($value) ? $value : '']))],
+            'networks.*' => ['string', fn (string $attribute, mixed $value, Closure $fail): mixed => self::isNetwork($value) ? null : $fail(__('quizzes.network_invalid', ['value' => is_string($value) ? $value : '']))],
         ];
     }
 

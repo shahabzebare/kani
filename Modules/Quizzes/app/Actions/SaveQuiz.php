@@ -14,7 +14,6 @@ use Modules\Quizzes\Jobs\RunSendMarks;
 use Modules\Quizzes\Models\Attempt;
 use Modules\Quizzes\Models\Quiz;
 use Modules\Quizzes\Models\QuizSection;
-use Modules\Quizzes\Models\QuizSlot;
 use Modules\Quizzes\Services\CampusClock;
 use Modules\Quizzes\Services\ReviewPolicy;
 
@@ -45,7 +44,7 @@ final readonly class SaveQuiz
             if ($quiz instanceof Quiz) {
                 $quiz->update([...$this->values($form), 'layout_version' => $quiz->layout_version + 1]);
                 QuizSection::query()->where('quiz_id', $id)->update(['shuffle_questions' => $form->shuffleQuestions]);
-                QuizSlot::query()->where('quiz_id', $id)->update(['page' => DB::raw($form->perPage === 0 ? '1' : "(position - 1) / {$form->perPage} + 1")]);
+                DB::update('UPDATE quiz_slots SET page = coalesce((position - 1) / nullif(?::integer, 0), 0) + 1 WHERE quiz_id = ?', [$form->perPage, $id]);
             } else {
                 $quiz = Quiz::query()->create(['id' => $id, 'course_id' => $courseId, 'layout_version' => 1, ...$this->values($form)]);
                 QuizSection::query()->create(['quiz_id' => $id, 'position' => 1, 'shuffle_questions' => $form->shuffleQuestions]);

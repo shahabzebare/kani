@@ -15,7 +15,6 @@ use Modules\Quizzes\Actions\StartAttempt;
 use Modules\Quizzes\Actions\SubmitAttempt;
 use Modules\Quizzes\Data\ReviewOptionsData;
 use Modules\Quizzes\Enums\AttemptState;
-use Modules\Quizzes\Enums\MarksShown;
 use Modules\Quizzes\Enums\SubmittedBy;
 use Modules\Quizzes\Models\Attempt;
 use Modules\Quizzes\Models\AttemptQuestion;
@@ -76,7 +75,7 @@ final readonly class AttemptController
 
         $options = $found->is_preview ? ReviewOptionsData::everything() : $policy->options($found->quiz, $found);
         $column = $columns->findMany([$found->quiz_id])[$found->quiz_id] ?? null;
-        $isShown = $found->is_preview || ($options->marks === MarksShown::Shown && ! $rows->isHidden($found->quiz_id, $found->user_id, $column));
+        $isShown = $found->is_preview || ($options->marks && ! $rows->isHidden($found->quiz_id, $found->user_id, $column));
 
         if (! $isShown) {
             $options = $options->withoutMarks();

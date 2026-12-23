@@ -38,7 +38,7 @@ final readonly class LayoutController
                 questionId: $slot->question_id,
                 categoryId: $slot->random_category_id,
                 withSubcategories: $slot->random_include_subcategories,
-                name: $slot->question_id === null ? $names[$slot->random_category_id] : $questions[$slot->question_id]->name,
+                name: $slot->question_id === null ? $names[(int) $slot->random_category_id] ?? '' : $questions[$slot->question_id]->name,
                 kind: $slot->question_id === null ? null : $questions[$slot->question_id]->kind,
                 isReady: $slot->question_id === null || $questions[$slot->question_id]->versionId !== null,
                 maxMark: $slot->max_mark,

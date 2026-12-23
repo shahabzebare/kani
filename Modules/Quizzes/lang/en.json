@@ -1,0 +1,21 @@
+{
+    "quizzes.about": "Questions with a time limit that are marked for you.",
+    "quizzes.grading.changed": "Someone else has marked this answer. Load the page again.",
+    "quizzes.grading.too_high": "The most for this question is :max.",
+    "quizzes.layout.changed": "Someone else changed the questions. Load the page again.",
+    "quizzes.layout.gone": "A question or category is no longer in the bank.",
+    "quizzes.layout.locked": "Students have started, so the questions can't change any more.",
+    "quizzes.network_invalid": "\":value\" is not a network address, such as 10.20.0.0/16.",
+    "quizzes.problem.changing": "The teacher is changing this quiz. Try again in a moment.",
+    "quizzes.problem.closed": "This quiz has closed.",
+    "quizzes.problem.draft": "Question :number is still a draft.",
+    "quizzes.problem.empty": "This quiz has no questions yet.",
+    "quizzes.problem.network": "You can take this quiz only from the university's exam network.",
+    "quizzes.problem.none_left": "You have no attempts left.",
+    "quizzes.problem.not_open": "This quiz is not open yet.",
+    "quizzes.problem.password": "This password is not right.",
+    "quizzes.problem.too_few": "There are not enough ready questions to draw question :number.",
+    "quizzes.quiz": "Quiz",
+    "quizzes.random_question": "A random question",
+    "quizzes.saved": "Saved"
+}

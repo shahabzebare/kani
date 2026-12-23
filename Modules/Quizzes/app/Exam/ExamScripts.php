@@ -22,34 +22,6 @@ namespace Modules\Quizzes\Exam;
  */
 final readonly class ExamScripts
 {
-    private const string CLOCK = <<<'LUA'
-        local time = redis.call('TIME')
-        local now = time[1] * 1000 + math.floor(time[2] / 1000)
-        local function whole(number) return string.format('%.0f', number) end
-    LUA;
-
-    /**
-     * Writes changes into the attempt. "seq" is a string: Lua would print a large number as 1.7e+12.
-     */
-    private const string APPLY = <<<'LUA'
-        local function apply(from, seq, nav, current)
-            local changed = 0
-            for i = from, #ARGV, 4 do
-                local position, page, kind, value = ARGV[i], tonumber(ARGV[i + 1]), ARGV[i + 2], ARGV[i + 3]
-                if nav ~= 'sequential' or page >= current then
-                    if kind == 'a' then
-                        redis.call('HSET', KEYS[2], position, seq .. ':' .. value)
-                    else
-                        redis.call('HSET', KEYS[3], position, value)
-                    end
-                    redis.call('SADD', KEYS[4], position)
-                    changed = changed + 1
-                end
-            end
-            return changed
-        end
-    LUA;
-
     /**
      * KEYS meta ans flags dirty exam:dirty exam:deadlines
      * ARGV id, score or "", number of meta arguments, meta fields…, number of answer arguments, answers…, flags…
@@ -232,5 +204,33 @@ final readonly class ExamScripts
             redis.call('ZADD', KEYS[2], ARGV[2] + ARGV[3], ARGV[1])
         end
         return 1
+    LUA;
+
+    private const string CLOCK = <<<'LUA'
+        local time = redis.call('TIME')
+        local now = time[1] * 1000 + math.floor(time[2] / 1000)
+        local function whole(number) return string.format('%.0f', number) end
+    LUA;
+
+    /**
+     * Writes changes into the attempt. "seq" is a string: Lua would print a large number as 1.7e+12.
+     */
+    private const string APPLY = <<<'LUA'
+        local function apply(from, seq, nav, current)
+            local changed = 0
+            for i = from, #ARGV, 4 do
+                local position, page, kind, value = ARGV[i], tonumber(ARGV[i + 1]), ARGV[i + 2], ARGV[i + 3]
+                if nav ~= 'sequential' or page >= current then
+                    if kind == 'a' then
+                        redis.call('HSET', KEYS[2], position, seq .. ':' .. value)
+                    else
+                        redis.call('HSET', KEYS[3], position, value)
+                    end
+                    redis.call('SADD', KEYS[4], position)
+                    changed = changed + 1
+                end
+            end
+            return changed
+        end
     LUA;
 }

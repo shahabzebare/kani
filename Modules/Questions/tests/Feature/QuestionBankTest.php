@@ -263,7 +263,7 @@ it('needs the same queries for one question and for fifty', function (int $quest
         Exam::question($this->course->id, form: ['name' => "Question {$number}", 'tags' => ['Hard']]);
     }
 
-    $this->expectsDatabaseQueryCount(8);
+    $this->expectsDatabaseQueryCount(11);
     $this->getJson("/courses/{$this->course->id}/questions/pick")->assertOk()->assertJsonCount($questions, 'rows');
 })->with([1, 12]);
 

@@ -1,0 +1,21 @@
+{
+    "quizzes.about": "پرسیارێن دەمدیارکری کو ب خۆ نمرە بۆ دهێتە دانان.",
+    "quizzes.grading.changed": "کەسەکێ دی نمرە بۆ ڤێ بەرسڤێ دانایە. بەرپەڕی دیسا بار بکە.",
+    "quizzes.grading.too_high": "زۆرترین نمرە بۆ ڤێ پرسیارێ :max ە.",
+    "quizzes.layout.changed": "کەسەکێ دی پرسیار گوهۆڕینە. بەرپەڕی دیسا بار بکە.",
+    "quizzes.layout.gone": "پرسیارەک یان جۆرەک ئێدی د بانکێ دا نەمایە.",
+    "quizzes.layout.locked": "قوتابیان دەست پێ کریە، لەوما پرسیار ناهێنە گوهۆڕین.",
+    "quizzes.network_invalid": "«:value» ناڤونیشانێ تۆڕێ نینە، وەک 10.20.0.0/16.",
+    "quizzes.problem.changing": "مامۆستا یێ ڤێ ئەزموونێ دگوهۆڕیت. پشتی دەمەکێ کێم دیسا هەول بدە.",
+    "quizzes.problem.closed": "ئەڤ ئەزموونە هاتیە گرتن.",
+    "quizzes.problem.draft": "پرسیارا :number هێشتا ڕەشنڤیسە.",
+    "quizzes.problem.empty": "ئەڤ ئەزموونە هێشتا چ پرسیار تێدا نینن.",
+    "quizzes.problem.network": "تنێ ژ تۆڕا ئەزموونێن زانکۆیێ دشێی ڤێ ئەزموونێ بکەی.",
+    "quizzes.problem.none_left": "چ هەول بۆ تە نەماینە.",
+    "quizzes.problem.not_open": "ئەڤ ئەزموونە هێشتا نەهاتیە ڤەکرن.",
+    "quizzes.problem.password": "ئەڤ پەیڤا نهێنی یا دروست نینە.",
+    "quizzes.problem.too_few": "پرسیارێن ئامادە تێرا هەلبژارتنا پرسیارا :number ناکەن.",
+    "quizzes.quiz": "ئەزموون",
+    "quizzes.random_question": "پرسیارەکا هەڕەمەکی",
+    "quizzes.saved": "هاتە پاراستن"
+}

@@ -74,7 +74,6 @@ final readonly class AttemptBuilder
         }
 
         return match (true) {
-            $slots === [] => [],
             $quiz->questions_per_page === 0 => [$slots],
             default => array_chunk($slots, max(1, $quiz->questions_per_page)),
         };

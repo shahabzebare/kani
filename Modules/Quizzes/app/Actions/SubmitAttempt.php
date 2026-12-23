@@ -49,6 +49,7 @@ final readonly class SubmitAttempt
     public function handle(int $attemptId, SubmittedBy $by, ?string $tokenHash = null, ?SaveData $last = null, ?int $actorId = null, ?Request $request = null): ?ReceiptData
     {
         $sent = ['changes' => [], 'answers' => []];
+        $seq = $last instanceof SaveData ? $last->seq : 0;
 
         if ($tokenHash !== null) {
             $sheet = $this->loader->sheet($attemptId, $tokenHash);
@@ -60,7 +61,7 @@ final readonly class SubmitAttempt
             $sent = $last instanceof SaveData ? $this->changes->read($sheet, $last) : $sent;
         }
 
-        $closing = $this->close($attemptId, $tokenHash, $by, $last->seq ?? 0, $sent['changes']);
+        $closing = $this->close($attemptId, $tokenHash, $by, $seq, $sent['changes']);
 
         if ($closing === CloseStatus::Early || $closing === CloseStatus::StaleSession) {
             return null;
@@ -77,7 +78,7 @@ final readonly class SubmitAttempt
             return null;
         }
 
-        $late = $sent['answers'] === [] || ($closing instanceof Closing && ! $closing->isLate) ? 0 : $this->lateAnswers->keep($attempt, $last->seq ?? 0, $sent['answers']);
+        $late = $sent['answers'] === [] || ($closing instanceof Closing && ! $closing->isLate) ? 0 : $this->lateAnswers->keep($attempt, $seq, $sent['answers']);
 
         return new ReceiptData(
             attemptId: $attempt->id,

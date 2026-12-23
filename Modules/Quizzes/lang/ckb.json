@@ -1,0 +1,21 @@
+{
+    "quizzes.about": "پرسیاری کاتدیاریکراو کە خۆکار نمرەیان بۆ دادەنرێت.",
+    "quizzes.grading.changed": "کەسێکی تر نمرەی بۆ ئەم وەڵامە داناوە. پەڕەکە دووبارە باربکەوە.",
+    "quizzes.grading.too_high": "زۆرترین نمرە بۆ ئەم پرسیارە :max ە.",
+    "quizzes.layout.changed": "کەسێکی تر پرسیارەکانی گۆڕیوە. پەڕەکە دووبارە باربکەوە.",
+    "quizzes.layout.gone": "پرسیارێک یان پۆلێک چیتر لە بانکەکەدا نییە.",
+    "quizzes.layout.locked": "خوێندکاران دەستیان پێ کردووە، بۆیە پرسیارەکان ناگۆڕدرێن.",
+    "quizzes.network_invalid": "«:value» ناونیشانی تۆڕ نییە، وەک 10.20.0.0/16.",
+    "quizzes.problem.changing": "مامۆستا خەریکی گۆڕینی ئەم تاقیکردنەوەیەیە. دوای کەمێک هەوڵ بدەرەوە.",
+    "quizzes.problem.closed": "ئەم تاقیکردنەوەیە داخراوە.",
+    "quizzes.problem.draft": "پرسیاری :number هێشتا ڕەشنووسە.",
+    "quizzes.problem.empty": "ئەم تاقیکردنەوەیە هێشتا پرسیاری تێدا نییە.",
+    "quizzes.problem.network": "تەنها لە تۆڕی تاقیکردنەوەی زانکۆوە دەتوانیت ئەم تاقیکردنەوەیە بکەیت.",
+    "quizzes.problem.none_left": "هیچ هەوڵێکت نەماوە.",
+    "quizzes.problem.not_open": "ئەم تاقیکردنەوەیە هێشتا نەکراوەتەوە.",
+    "quizzes.problem.password": "ئەم وشەی نهێنییە ڕاست نییە.",
+    "quizzes.problem.too_few": "پرسیاری ئامادەی پێویست نییە بۆ هەڵبژاردنی پرسیاری :number.",
+    "quizzes.quiz": "تاقیکردنەوە",
+    "quizzes.random_question": "پرسیارێکی هەڕەمەکی",
+    "quizzes.saved": "پاشەکەوت کرا"
+}
