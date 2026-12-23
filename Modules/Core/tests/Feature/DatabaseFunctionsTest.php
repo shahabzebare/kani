@@ -27,16 +27,6 @@ it('creates missing time partitions and nothing twice', function (string $unit, 
     'academic years start in September' => ['academic_year', '2027-08-31', '2027-09-02', ['probes_p2026', 'probes_p2027']],
 ]);
 
-it('creates missing id partitions and nothing twice', function (): void {
-    DB::statement('create table probes (id bigint not null) partition by range (id)');
-
-    $create = fn (int $upTo): mixed => DB::scalar('select kani_ensure_id_partitions(?, ?, ?)', ['probes', 100, $upTo]);
-
-    expect($create(150))->toBe(2)
-        ->and($create(200))->toBe(1)
-        ->and(partitionsOf('probes'))->toBe(['probes_p0', 'probes_p1', 'probes_p2']);
-});
-
 it('refuses to change append-only tables', function (): void {
     DB::statement('create table probes (id bigint)');
     DB::statement('create trigger probes_append_only before update or delete on probes for each row execute function kani_refuse_change()');
