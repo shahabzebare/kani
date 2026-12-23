@@ -15,6 +15,7 @@ export function Course(): ReactNode {
     const sections: readonly CourseSection[] = [
         {
             key: '11',
+            number: '11',
             title: s('week11'),
             meta: s('threeDone'),
             open: false,
@@ -22,6 +23,7 @@ export function Course(): ReactNode {
         },
         {
             key: '12',
+            number: '12',
             title: s('week12'),
             meta: s('twoDone'),
             open: true,
@@ -33,7 +35,7 @@ export function Course(): ReactNode {
                 { key: 'assignment', href: '/course', icon: 'upload', title: s('assignment4'), meta: `${s('due')} ${deadline('2027-01-03T23:59:00+03:00')}`, status: 'new' },
             ],
         },
-        { key: '13', title: s('week13'), meta: `${s('opens')} ${date('2026-12-27T08:00:00+03:00')}`, open: false, activities: [] },
+        { key: '13', number: '13', title: s('week13'), meta: `${s('opens')} ${date('2026-12-27T08:00:00+03:00')}`, open: false, activities: [] },
     ];
 
     const people = [

@@ -182,6 +182,32 @@
     border-block-end: 0;
   }
 
+  .k-activity-wrap {
+    border-block-end: var(--stroke-hairline) solid var(--line);
+  }
+
+  .k-activity-wrap:last-child {
+    border-block-end: 0;
+  }
+
+  .k-activity-wrap > .k-activity {
+    border-block-end: 0;
+  }
+
+  .k-activity__note {
+    padding: 0 var(--space-4) var(--space-3);
+    padding-inline-start: calc(var(--space-4) + 24px + var(--space-3));
+  }
+
+  .k-section__summary {
+    padding: var(--space-3) var(--space-4);
+    border-block-end: var(--stroke-hairline) solid var(--line);
+  }
+
+  .k-section__summary:last-child {
+    border-block-end: 0;
+  }
+
   .k-activity:hover {
     background: var(--paper);
     color: var(--ink);
