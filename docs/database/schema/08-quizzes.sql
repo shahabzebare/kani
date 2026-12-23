@@ -126,9 +126,9 @@ create index quiz_attempts_deadline on quiz_attempts (deadline_at) where state =
 create index quiz_attempts_state on quiz_attempts (quiz_id, state);
 create index quiz_attempts_user on quiz_attempts (user_id, quiz_id);
 
--- The largest table: one row per question per attempt. Partitioned by attempt id, which
--- grows with time, so every lookup by attempt touches one partition, old exams sit in
--- partitions nobody writes to, and expired years are dropped instead of deleted.
+-- The largest table: one row per question per attempt, about 15 million a year at 20,000
+-- students. Deliberately not partitioned: measured on 45 million rows, partitions made no
+-- query faster, and a missing partition would stop an exam. See ../README.md.
 create table quiz_attempt_questions (
   attempt_id          bigint not null references quiz_attempts(id) on delete cascade,
   slot_id             bigint not null references quiz_slots(id) on delete restrict,
@@ -147,7 +147,7 @@ create table quiz_attempt_questions (
   response            jsonb,
   manual_comment      text check (char_length(manual_comment) <= 5000),
   primary key (attempt_id, position)
-) partition by range (attempt_id);
+) with (fillfactor = 85);
 create index quiz_attempt_questions_slot on quiz_attempt_questions (slot_id);
 create index quiz_attempt_questions_version on quiz_attempt_questions (question_version_id);
 create index quiz_attempt_questions_to_grade on quiz_attempt_questions (slot_id) where needs_grading;

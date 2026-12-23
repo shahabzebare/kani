@@ -27,8 +27,9 @@ create table activity_log (
 ) partition by range (occurred_at);
 create table audit_log (like activity_log including defaults including constraints including identity)
   partition by range (occurred_at);
--- Written thousands of times a day more often than read, so only the two searches people make.
-create index activity_log_course on activity_log (course_id, occurred_at) where course_id is not null;
+-- Written far more often than read, so only two indexes. The first also carries the columns
+-- the course participation report needs: that report took 3 s on a cold disk without them.
+create index activity_log_course on activity_log (course_id, occurred_at) include (actor_id, subject_id, event) where course_id is not null;
 create index activity_log_actor on activity_log (actor_id, occurred_at) where actor_id is not null;
 alter table audit_log add primary key (id, occurred_at);
 create index audit_log_course on audit_log (course_id, occurred_at) where course_id is not null;
