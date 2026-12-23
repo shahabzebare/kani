@@ -55,6 +55,22 @@ final readonly class GradebookOutline
         return $shares;
     }
 
+    /**
+     * What the parts of a category that count weigh together.
+     */
+    public function sum(GradeCategory $category): Number
+    {
+        $sum = new Number(0);
+
+        foreach ($this->children[$category->id] ?? [] as $index => $child) {
+            if (! $child instanceof GradeItem || (! $child->is_extra_credit && $child->counts_towards_total)) {
+                $sum = $sum->add($this->weights[$category->id][$index]);
+            }
+        }
+
+        return $sum;
+    }
+
     public function band(?int $id): ?LetterBand
     {
         return $this->scheme->bands->firstWhere('id', $id);
@@ -66,13 +82,7 @@ final readonly class GradebookOutline
     private function share(GradeCategory $category, array &$shares): void
     {
         $children = $this->children[$category->id] ?? [];
-        $sum = new Number(0);
-
-        foreach ($children as $index => $child) {
-            if (! $child instanceof GradeItem || (! $child->is_extra_credit && $child->counts_towards_total)) {
-                $sum = $sum->add($this->weights[$category->id][$index]);
-            }
-        }
+        $sum = $this->sum($category);
 
         foreach ($children as $index => $child) {
             $counts = $sum > 0 && (! $child instanceof GradeItem || $child->counts_towards_total);

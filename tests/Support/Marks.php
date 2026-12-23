@@ -14,6 +14,7 @@ use Modules\Grades\Models\GradeEntry;
 use Modules\Grades\Models\GradeItem;
 use Modules\Grades\Models\GradeResult;
 use Modules\Grades\Services\Gradebooks;
+use Modules\Grades\Services\Placement;
 
 /**
  * A gradebook to calculate with, written straight into the tables.
@@ -50,7 +51,7 @@ final class Marks
             'category_id' => $category->id,
             'name' => ['en' => $name],
             'max_points' => $max,
-            'position' => GradeItem::query()->nextPosition($category->id),
+            'position' => resolve(Placement::class)->next($category->id),
             ...$attributes,
         ])->refresh();
     }

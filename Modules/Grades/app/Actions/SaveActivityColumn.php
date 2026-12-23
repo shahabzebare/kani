@@ -18,6 +18,7 @@ use Modules\Grades\Models\GradeItem;
 use Modules\Grades\Services\Authors;
 use Modules\Grades\Services\Gradebooks;
 use Modules\Grades\Services\GradeHistory;
+use Modules\Grades\Services\Placement;
 
 final readonly class SaveActivityColumn
 {
@@ -25,6 +26,7 @@ final readonly class SaveActivityColumn
         private Gradebooks $gradebooks,
         private Authors $authors,
         private GradeHistory $history,
+        private Placement $placement,
     ) {}
 
     public function handle(int $contentItemId, int $courseId, ?ActivityColumnData $column, ?int $actorId): void
@@ -65,7 +67,7 @@ final readonly class SaveActivityColumn
         $categoryId = $column->categoryId ?? ($isNew ? GradeCategory::query()->root($courseId)->sole()->id : $item->category_id);
 
         if ($isNew || $categoryId !== $item->category_id) {
-            $item->fill(['category_id' => $categoryId, 'position' => GradeItem::query()->nextPosition($categoryId)]);
+            $item->fill(['category_id' => $categoryId, 'position' => $this->placement->next($categoryId)]);
         }
 
         $item->fill(['max_points' => $column->maxPoints, 'pass_points' => $column->passPoints, 'deleted_at' => null])->save();

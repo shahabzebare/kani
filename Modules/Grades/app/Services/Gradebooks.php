@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\Grades\Services;
 
+use Closure;
 use Illuminate\Support\Facades\DB;
 use Modules\Core\Enums\Locale;
 use Modules\Grades\Enums\Aggregation;
@@ -34,6 +35,28 @@ final readonly class Gradebooks
             }
 
             return Gradebook::query()->findOrFail($courseId);
+        });
+    }
+
+    /**
+     * Changes the structure of a gradebook: one person at a time, all of it or nothing, and new totals afterwards.
+     *
+     * @template TResult
+     *
+     * @param  Closure(): TResult  $change
+     * @return TResult
+     */
+    public function edit(int $courseId, Closure $change): mixed
+    {
+        $this->open($courseId);
+
+        return DB::transaction(function () use ($courseId, $change): mixed {
+            // Others wait here. Saving marks and totals doesn't need this row, so it goes on.
+            GradeCategory::query()->root($courseId)->lock('for no key update')->sole();
+            $result = $change();
+            $this->changed($courseId);
+
+            return $result;
         });
     }
 

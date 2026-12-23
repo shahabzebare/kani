@@ -28,6 +28,8 @@ final readonly class Decimal
 
     /**
      * Rounded half up, always with this many places: "7.50".
+     *
+     * @return numeric-string
      */
     public static function text(Number $value, int $places): string
     {

@@ -13,6 +13,11 @@ use Modules\Grades\Models\GradeItem;
 final readonly class EffectiveMark
 {
     /**
+     * The same as points() for a column that is not locked, for statements over a whole class.
+     */
+    public const string SQL = "CASE WHEN mark_flag = 'absent' THEN 0 ELSE coalesce(override_points, manual_points, activity_points) END";
+
+    /**
      * What a locked column froze, else 0 for an absent student, else the override, else what the teacher or the
      * activity gave.
      */
@@ -35,5 +40,13 @@ final readonly class EffectiveMark
             || $entry->getRawOriginal('activity_released_at') !== null
             // Nothing of the activity is waiting: the teacher gave this mark in the gradebook.
             || $entry->activity_points === null;
+    }
+
+    /**
+     * Whether the student sees a mark here once the column is released.
+     */
+    public function isVisible(GradeEntry $entry, GradeItem $item): bool
+    {
+        return ! $entry->is_withheld && $this->points($entry, $item->locked_at !== null) !== null && $this->isReleased($entry, $item);
     }
 }
