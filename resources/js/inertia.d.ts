@@ -3,6 +3,6 @@ import type { SharedProps } from './shell/types';
 declare module '@inertiajs/core' {
     export interface InertiaConfig {
         sharedPageProps: SharedProps;
-        flashDataType: { toast?: string };
+        flashDataType: { toast?: string; temporaryPassword?: string };
     }
 }

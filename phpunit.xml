@@ -25,7 +25,8 @@
         <env name="APP_ENV" value="testing"/>
         <env name="APP_KEY" value="base64:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="/>
         <env name="APP_LOCALE" value="ckb"/>
-        <env name="BCRYPT_ROUNDS" value="4"/>
+        <env name="ARGON_MEMORY" value="64"/>
+        <env name="ARGON_TIME" value="1"/>
         <env name="CACHE_STORE" value="array"/>
         <env name="DB_DATABASE" value="kani_testing"/>
         <env name="MAIL_MAILER" value="array"/>

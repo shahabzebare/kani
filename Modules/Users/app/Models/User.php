@@ -8,7 +8,9 @@ use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Attributes\UseEloquentBuilder;
 use Illuminate\Database\Eloquent\Attributes\UseFactory;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Modules\Core\Enums\Locale;
 use Modules\Users\Database\Factories\UserFactory;
@@ -54,6 +56,7 @@ use Modules\Users\Queries\UserQuery;
  * @property-read CarbonImmutable|null $anonymised_at
  * @property-read CarbonImmutable $created_at
  * @property-read CarbonImmutable $updated_at
+ * @property-read Collection<int, StaffRoleAssignment> $staffRoles
  *
  * @method static UserQuery query()
  */
@@ -87,5 +90,13 @@ final class User extends Authenticatable
             'last_seen_at' => 'datetime',
             'anonymised_at' => 'datetime',
         ];
+    }
+
+    /**
+     * @return HasMany<StaffRoleAssignment, $this>
+     */
+    public function staffRoles(): HasMany
+    {
+        return $this->hasMany(StaffRoleAssignment::class);
     }
 }

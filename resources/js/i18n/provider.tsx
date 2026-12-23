@@ -20,18 +20,20 @@ const I18nContext = createContext<I18n | null>(null);
 interface I18nProviderProps {
     readonly locale: Locale;
     readonly timeZone: string;
+    /** Null when the times are in the university's own zone. */
+    readonly timeZoneLabel?: string | null;
     readonly children: ReactNode;
 }
 
 /** The messages for `locale` must be loaded first; the page resolver does that. */
-export function I18nProvider({ locale, timeZone, children }: I18nProviderProps): ReactNode {
+export function I18nProvider({ locale, timeZone, timeZoneLabel = null, children }: I18nProviderProps): ReactNode {
     const messages = messagesFor(locale);
 
     const value = useMemo<I18n>(() => {
         const t = createTranslate(locale, messages);
 
-        return { locale, info: localeInfo[locale], t, format: createFormat(t, timeZone) };
-    }, [locale, messages, timeZone]);
+        return { locale, info: localeInfo[locale], t, format: createFormat(t, timeZone, timeZoneLabel) };
+    }, [locale, messages, timeZone, timeZoneLabel]);
 
     return <I18nContext value={value}>{children}</I18nContext>;
 }

@@ -158,6 +158,16 @@ const text = {
     modern: ['مۆدێرن', 'مۆدێرن', 'Modern', 'حديث', 'Modern'],
     paper: ['کاغەز', 'کاغەز', 'Kaxez', 'ورق', 'Paper'],
     night: ['حوبرا شەڤێ', 'مەرەکەبی شەو', 'Hibra şevê', 'حبر الليل', 'Night ink'],
+    administration: ['ڕێڤەبرن', 'بەڕێوەبردن', 'Rêveberî', 'الإدارة', 'Administration'],
+    users: ['بکارئینەر', 'بەکارهێنەران', 'Bikarhêner', 'المستخدمون', 'Users'],
+    roles: ['ڕۆل', 'ڕۆڵەکان', 'Rol', 'الأدوار', 'Roles'],
+    units: ['پێکهاتەیا زانکۆیێ', 'پێکهاتەی زانکۆ', 'Avahiya zanîngehê', 'هيكل الجامعة', 'University structure'],
+    signIn: ['چوونەژوور', 'چوونەژوورەوە', 'Têketin', 'تسجيل الدخول', 'Sign in'],
+    university: ['زانکۆیا نموونە', 'زانکۆی نموونە', 'Zanîngeha mînak', 'جامعة نموذجية', 'Sample University'],
+    science: ['کۆلیژا زانستێ', 'کۆلێژی زانست', 'Koleja zanistê', 'كلية العلوم', 'College of Science'],
+    computing: ['زانستێ کۆمپیوتەری', 'زانستی کۆمپیوتەر', 'Zanista kompîturê', 'علوم الحاسوب', 'Computer Science'],
+    mathematics: ['بیرکاری', 'بیرکاری', 'Matematîk', 'الرياضيات', 'Mathematics'],
+    reason: ['پارێن خواندنێ نەهاتینە دان', 'کرێی خوێندن نەدراوە', 'Heqê xwendinê nehatiye dayîn', 'لم تُدفع الرسوم', 'Fees not paid'],
     leave: ['دەرکەڤە', 'دەرچوون', 'Derkeve', 'خروج', 'Leave'],
 } as const satisfies Record<string, Words>;
 

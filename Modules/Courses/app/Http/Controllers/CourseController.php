@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\Courses\Http\Controllers;
 
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -26,6 +27,7 @@ use Modules\Courses\Services\CourseOutline;
 use Modules\Courses\Services\CoursePeople;
 use Modules\Courses\Services\CourseVisits;
 use Modules\Courses\Services\DescribeTerm;
+use Modules\Courses\Services\PeopleSearch;
 use Modules\Users\Contracts\CurrentUser;
 use Modules\Users\Contracts\OrgUnitDirectory;
 use Modules\Users\Enums\Ability;
@@ -89,6 +91,16 @@ final readonly class CourseController
             'sectionsInTerm' => config()->integer('courses.sections_in_term'),
             'sectionsWithoutTerm' => config()->integer('courses.sections_without_term'),
         ]);
+    }
+
+    /**
+     * Teachers for a course that doesn't exist yet.
+     */
+    public function teachers(Request $request, PeopleSearch $people): JsonResponse
+    {
+        abort_if($this->user->reach(Ability::CreateCourses)->isNowhere(), 403);
+
+        return response()->json($people->find($request->string('search')->value()));
     }
 
     public function store(NewCourseData $form, CreateCourse $createCourse): RedirectResponse
