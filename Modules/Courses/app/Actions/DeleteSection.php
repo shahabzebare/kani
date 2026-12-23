@@ -33,7 +33,7 @@ final readonly class DeleteSection
             $section->update([...$deletion, 'position' => null]);
             Course::query()->whereKey($section->course_id)->where('highlighted_section_id', $section->id)->update(['highlighted_section_id' => null]);
             CourseSection::query()->placeInOrder(CourseSection::query()->ofCourse($section->course_id)->ids());
-            RecycleBinChanged::dispatch($section->course_id);
+            event(new RecycleBinChanged($section->course_id));
         });
     }
 }

@@ -35,7 +35,7 @@ export default function RecycleBin({ course, entries, days }: RecycleBinProps): 
 
     return (
         <CourseFrame course={course} title={t('courses.bin.title')}>
-            <p>{t.plural('courses.bin.text', days)}</p>
+            {entries.length === 0 ? null : <p>{t.plural('courses.bin.text', days)}</p>}
             {entries.length === 0 ? (
                 <EmptyState title={t('courses.bin.empty')}>{t.plural('courses.bin.text', days)}</EmptyState>
             ) : (

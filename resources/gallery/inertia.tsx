@@ -52,7 +52,17 @@ function visit(href: string): void {
     scrollTo({ top: 0 });
 }
 
-export const router = {
+interface GalleryRouter {
+    readonly on: () => () => undefined;
+    readonly visit: (href: string, options?: unknown) => void;
+    readonly post: (url: string, data?: unknown, options?: unknown) => void;
+    readonly delete: (url: string, options?: unknown) => void;
+    readonly put: (url: string, data: Save, options?: unknown) => void;
+    /** No answer ever comes here, so the page stays as it was. */
+    readonly optimistic: (change: unknown) => GalleryRouter;
+}
+
+export const router: GalleryRouter = {
     on: () => () => undefined,
     visit,
     post: (_url: string, _data?: unknown, _options?: unknown): void => undefined,
@@ -60,25 +70,29 @@ export const router = {
     put: (_url: string, choice: Save) => {
         onSave(choice);
     },
+    optimistic: () => router,
 };
 
+type FormData = Record<string, unknown>;
+
 /** Keeps what is typed. Sending goes to the router above, which does nothing here and is watched in tests. */
-export function useForm(initial: Record<string, unknown>): object {
-    const [data, change] = useState(initial);
-    const send = useRef((form: Record<string, unknown>): object => form);
+export function useForm(initial: FormData | (() => FormData)): object {
+    const [start] = useState(initial);
+    const [data, change] = useState(start);
+    const send = useRef((form: FormData): object => form);
 
     return {
         data,
         errors: readPage().props.errors ?? {},
         processing: false,
-        setData: (key: string, value: unknown) => {
-            change((current) => ({ ...current, [key]: value }));
+        setData: (key: string | ((current: FormData) => FormData), value?: unknown) => {
+            change(typeof key === 'string' ? (current) => ({ ...current, [key]: value }) : key);
         },
-        transform: (callback: (form: Record<string, unknown>) => object) => {
+        transform: (callback: (form: FormData) => object) => {
             send.current = callback;
         },
         reset: () => {
-            change(initial);
+            change(start);
         },
         post: (url: string, options?: unknown) => {
             router.post(url, send.current(data), options);

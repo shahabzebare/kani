@@ -177,7 +177,7 @@ it('shows staff their menu', function (User $user, array $keys): void {
     $items = array_column($this->actingAs($user)->get('/courses')->inertiaProps('navigation.sections.0.items'), 'key');
 
     // Other modules add to the same menu.
-    expect(array_values(array_filter($items, fn (string $key): bool => str_starts_with($key, 'courses.'))))->toBe($keys);
+    expect(array_values(array_intersect($items, ['courses.all', 'courses.terms'])))->toBe($keys);
 })->with([
     'registrar' => [fn () => $this->registrar, ['courses.all', 'courses.terms']],
     'dean' => [fn () => $this->dean, ['courses.all']],

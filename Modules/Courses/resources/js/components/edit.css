@@ -107,6 +107,14 @@
     color: var(--ink-muted);
   }
 
+  @media (max-width: 767px) {
+    /* On its own line, so that the menu stays at the end of the row. */
+    :is(.k-edit-section__head, .k-edit-item) > .k-badge {
+      order: 1;
+      margin-inline-start: calc(var(--hit-target) + var(--space-4));
+    }
+  }
+
   .k-handle {
     color: var(--ink-muted);
     cursor: grab;

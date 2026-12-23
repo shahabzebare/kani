@@ -16,7 +16,7 @@ final readonly class DeleteItem
     {
         $this->structure->change($item->course_id, function () use ($item, $userId): void {
             $item->update(['deleted_at' => now(), 'deleted_by' => $userId, 'position' => null]);
-            RecycleBinChanged::dispatch($item->course_id);
+            event(new RecycleBinChanged($item->course_id));
         });
     }
 }

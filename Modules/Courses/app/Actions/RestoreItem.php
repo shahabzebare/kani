@@ -28,7 +28,7 @@ final readonly class RestoreItem
                 'section_id' => $sectionId,
                 'position' => ContentItem::query()->nextPosition($sectionId),
             ]);
-            RecycleBinChanged::dispatch($item->course_id);
+            event(new RecycleBinChanged($item->course_id));
         });
     }
 }
