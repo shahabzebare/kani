@@ -33,6 +33,7 @@ function header(s: Say): CourseHeader {
             { key: 'course', label: s('content'), url: '/course' },
             { key: 'members', label: s('participants'), url: '/members' },
             { key: 'grades', label: s('grades'), url: '/courses/1/grades' },
+            { key: 'settings', label: s('courseSettings'), url: '/course-settings' },
         ],
     };
 }

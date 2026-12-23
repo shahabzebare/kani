@@ -43,7 +43,8 @@ it('shows a student what is visible', function (): void {
         ->where('types.0.description', ''));
 
     expect(titles($response->inertiaProps('sections')))->toBe([[], ['Notes'], []])
-        ->and(array_column($response->inertiaProps('course.tabs'), 'key'))->toBe(['course', 'members']);
+        // Other modules add their own tabs between these.
+        ->and(array_values(array_intersect(array_column($response->inertiaProps('course.tabs'), 'key'), ['course', 'members', 'settings'])))->toBe(['course', 'members']);
 });
 
 it('leaves hidden sections out when the teacher chose that', function (): void {

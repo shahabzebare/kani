@@ -16,7 +16,6 @@ use Modules\Grades\Models\GradeEvent;
 use Modules\Grades\Services\GradeRecords;
 use Modules\Users\Contracts\KeepsAccounts;
 use Modules\Users\Models\User;
-use RuntimeException;
 use Tests\Support\Campus;
 use Tests\Support\Marks;
 

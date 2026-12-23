@@ -8,6 +8,8 @@ import { isItem, type Gradebook, type Part, type ReleaseState } from './types';
 import { partUrl } from './urls';
 import { useGradesT } from './words';
 
+import './gradebook.css';
+
 interface ReleaseDialogProps {
     readonly courseId: number;
     readonly gradebook: Gradebook;

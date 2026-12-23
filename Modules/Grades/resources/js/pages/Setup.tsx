@@ -12,6 +12,8 @@ import { usePartActions } from '../components/usePartActions';
 import { usePercent } from '../components/usePercent';
 import { useGradesT } from '../components/words';
 
+import '../components/gradebook.css';
+
 interface SetupProps {
     readonly course: CourseHeader;
     readonly gradebook: Gradebook;
