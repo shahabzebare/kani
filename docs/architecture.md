@@ -24,7 +24,7 @@ A module may only use modules above it in this table. Each module lists the ones
 | Dashboard | Dashboard and deadlines |
 | Reports | Fixed reports |
 
-Only Core and Users exist so far. Create the next one with `php artisan module:make Files`, then `composer dump-autoload`.
+Core, Users, Files and Courses exist so far. Create the next one with `php artisan module:make Grades`, then `composer dump-autoload`.
 
 ## Inside a module
 
@@ -64,6 +64,16 @@ Other modules may use only `Contracts`, `Data`, `Enums` and `Events`. Everything
 $this->app->tag(CourseNavigation::class, ProvidesNavigation::class);
 ```
 
+**Adding an activity type.** Assignments and quizzes are items on the course page, and Courses doesn't know them. A module adds a type in three steps:
+
+1. A migration adds the row `('assignment', 'Assignments', true)` to `content_types`. The details table uses the content item's id as its own primary key and ends with the item, as `content_pages` shows.
+2. The service provider registers the type: `$this->app->tag(AssignmentActivity::class, ActivityType::class)`. `Modules\Courses\Contracts\ActivityType` describes each method.
+3. The create action calls `CourseContents::add()` inside its own transaction and stores its row under the id it gets back. The update action calls `CourseContents::update()`.
+
+The type then appears in "Add content", on the course page, in the recycle bin and in "Duplicate". Put `ActivityDetailsData` in the form's Data object for the title, description and visibility, use `ContentFiles` for the teacher's files, and ask `CourseAccess::item()` who may open the item. `Modules/Courses/tests/Feature/ActivityTypeTest.php` is a complete small example.
+
+**Adding a page to every course.** Tag an implementation of `ProvidesCourseTabs`, and give the page the result of `CourseHeader::of()` as its `course`.
+
 **In the database.** A foreign key may point to a table of a module above in the table. Code never queries or joins another module's tables, with one exception:
 
 **Reading across modules.** Some screens need one query over the tables of several modules, such as a report or a grading queue sorted by student name. Put that query in a class in `ReadModels/`. It may join tables of the modules it depends on through `DB::table()`, it only reads, and it returns Data objects. It has a test that runs it against real rows, so a changed column in the other module fails there. Try a contract first: when each module can answer its own part with one indexed query, as with deadlines, let each implement an interface and merge the results.
@@ -83,6 +93,8 @@ The tests in `tests/Architecture` enforce these:
 
 By convention:
 
+- HTML from an editor goes through `Modules\Core\Contracts\RichText` before it is stored, and can then be shown as it is.
+- Tests of any module make courses and members with `Tests\Support\Campus`.
 - Input is validated by the Data object the controller receives. There are no form requests.
 - Models are unguarded, so never pass raw request input to a model.
 - Anything that needs several writes runs in `DB::transaction()`. Jobs are sent only after the commit.

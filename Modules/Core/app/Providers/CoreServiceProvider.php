@@ -6,8 +6,10 @@ namespace Modules\Core\Providers;
 
 use Illuminate\Support\ServiceProvider;
 use Illuminate\View\FileViewFinder;
+use Modules\Core\Contracts\RichText;
 use Modules\Core\Contracts\VersionedCache;
 use Modules\Core\Services\RepositoryVersionedCache;
+use Modules\Core\Services\SanitisedRichText;
 use Nwidart\Modules\Facades\Module;
 
 final class CoreServiceProvider extends ServiceProvider
@@ -16,6 +18,7 @@ final class CoreServiceProvider extends ServiceProvider
      * @var array<class-string, class-string>
      */
     public array $bindings = [
+        RichText::class => SanitisedRichText::class,
         VersionedCache::class => RepositoryVersionedCache::class,
     ];
 

@@ -45,6 +45,19 @@ enum Locale: string
         };
     }
 
+    /**
+     * One name out of a set with one entry per language: this language, then the common language in the same script,
+     * then whatever there is.
+     *
+     * @param  array<string, string>  $names
+     */
+    public function pick(array $names): string
+    {
+        $sameScript = $this->direction() === 'rtl' ? self::Arabic : self::English;
+
+        return $names[$this->value] ?? $names[$sameScript->value] ?? array_first($names) ?? '';
+    }
+
     public function direction(): string
     {
         return match ($this) {
