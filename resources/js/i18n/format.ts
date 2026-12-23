@@ -90,11 +90,11 @@ export function createFormat(t: Translate<CalendarKey>, timeZone: string, zoneLa
 
             return zoned(
                 t('calendar.deadline', {
-                weekday: names('calendar.weekdays_short', weekdayIndex),
-                day: Number(day),
-                month: names('calendar.months', monthIndex),
-                time,
-            }),
+                    weekday: names('calendar.weekdays_short', weekdayIndex),
+                    day: Number(day),
+                    month: names('calendar.months', monthIndex),
+                    time,
+                }),
             );
         },
         longDate: (value) => {

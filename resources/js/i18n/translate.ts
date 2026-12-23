@@ -34,9 +34,17 @@ export function pluralIndex(locale: Locale, count: number): number {
     return lastTwo >= 11 ? 4 : 5;
 }
 
-/** Keeps Latin course codes and file names from reordering right-to-left sentences. */
+/**
+ * Keeps Latin course codes and file names from reordering right-to-left sentences. The browser finds the direction of
+ * the value by its first letter, but it doesn't look inside parts that are isolated already. Such a value is a text of
+ * this language, for example a date, so its direction is known.
+ */
 function isolate(value: string | number, locale: Locale): string {
-    return typeof value === 'string' && localeInfo[locale].dir === 'rtl' ? `\u2068${value}\u2069` : String(value);
+    if (typeof value !== 'string' || localeInfo[locale].dir === 'ltr') {
+        return String(value);
+    }
+
+    return `${value.includes('\u2068') ? '\u2067' : '\u2068'}${value}\u2069`;
 }
 
 function fill(message: string, locale: Locale, params: MessageParams): string {

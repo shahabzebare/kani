@@ -90,6 +90,15 @@ describe('format', () => {
     });
 });
 
+describe('right-to-left sentences', () => {
+    it('gives a date inside a sentence the direction of the language, and lets a name keep its own', () => {
+        const t = createTranslate('kmr-Arab', { since: 'ژ :time', by: 'ژ لایێ :name' });
+
+        expect(t('since', { time: formatIn('kmr-Arab').deadline('2026-12-22T20:59:00Z') })).toMatch(/^ژ \u2067.+\u2069$/u);
+        expect(t('by', { name: 'Avin' })).toBe('ژ لایێ \u2068Avin\u2069');
+    });
+});
+
 describe('time zone label', () => {
     it('names the zone only when it is not the one of the university', () => {
         const at = '2026-12-22T20:59:00Z';
