@@ -44,7 +44,7 @@ export function Providers({ children }: { readonly children: ReactNode }): React
     }, [dir, lang]);
 
     return (
-        <I18nProvider locale={props.locale} timeZone={props.timeZone}>
+        <I18nProvider locale={props.locale} timeZone={props.timeZone} timeZoneLabel={props.timeZoneLabel}>
             <AppearanceProvider saved={props.appearance}>
                 <ToastProvider>
                     <VisitMessages />

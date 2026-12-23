@@ -58,7 +58,7 @@ Other modules may use only `Contracts`, `Data`, `Enums` and `Events`. Everything
 
 **Telling a module above.** Dispatch an event. Quizzes announces that an attempt was graded without knowing who listens. Events carry ids and values, not models.
 
-**Being extended from above.** Define an interface in the lower module and let the others implement it. Core does this with `ProvidesNavigation` and `SharesPageProps`; a module registers its implementation in its service provider:
+**Being extended from above.** Define an interface in the lower module and let the others implement it. Core does this with `ProvidesNavigation`, `SharesPageProps` and `KeepsInterfacePreferences`, and Users with `KeepsAccounts` (the account has records, so it can't be deleted) and `KeepsOrgUnitsActive` (the unit is in use, so it can't be archived). A module registers its implementation in its service provider:
 
 ```php
 $this->app->tag(CourseNavigation::class, ProvidesNavigation::class);
@@ -79,6 +79,18 @@ The type then appears in "Add content", on the course page, in the recycle bin a
 **In the database.** A foreign key may point to a table of a module above in the table. Code never queries or joins another module's tables, with one exception:
 
 **Reading across modules.** Some screens need one query over the tables of several modules, such as a report or a grading queue sorted by student name. Put that query in a class in `ReadModels/`. It may join tables of the modules it depends on through `DB::table()`, it only reads, and it returns Data objects. It has a test that runs it against real rows, so a changed column in the other module fails there. Try a contract first: when each module can answer its own part with one indexed query, as with deadlines, let each implement an interface and merge the results.
+
+## Who may do what
+
+- Ask `Modules\Users\Contracts\CurrentUser`, or `StaffAccess` for somebody else. Never compare roles. Staff roles and their abilities are in the `StaffRole` and `Ability` enums, not in the database.
+- A role on an organisation unit counts for every unit under it. For a list, take the person's `Reach` and filter the query with it, so that no row needs its own check.
+- Roles and units are read once per request and cached between requests. The Actions that change them clear the cache, so a change counts from the next page.
+- `GuardAccount` checks on every request that the account may still be used. Suspending, archiving or a new password ends the person's sessions at once.
+- `php artisan kani:setup` creates the university and the first site admin of a new installation.
+
+## Sessions
+
+The session driver is `revocable`. It keeps the contents in the store that `SESSION_DRIVER` names, Redis by default, and lists each signed-in session in `user_sessions`, so that a person can see and end them. Ended ones are pruned every hour. Read that table through the Users module only.
 
 ## Code rules
 
@@ -112,6 +124,8 @@ By convention:
 
 ## Language and direction
 
-`Modules\Core\Enums\Locale` holds the five languages. The visitor's choice wins, then the browser's language, then `APP_LOCALE`. PHP and the browser read the same JSON files: shared texts in `lang/`, module texts in `Modules/{Module}/lang/`, with keys such as `courses.title` and placeholders such as `:name`.
+`Modules\Core\Enums\Locale` holds the five languages. A choice saved on the account wins, then the visitor's choice in this browser, then the browser's language, then `APP_LOCALE`. PHP and the browser read the same JSON files: shared texts in `lang/`, module texts in `Modules/{Module}/lang/`, with keys such as `courses.title` and placeholders such as `:name`.
+
+Validation messages for forms are shared texts under `validation.`. Add a text of your own only when the general one doesn't tell the person what to do.
 
 Laravel's `trans_choice()` has no plural rules for the Kurdish language codes, so don't use it for texts in Kurdish.

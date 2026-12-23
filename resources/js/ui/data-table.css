@@ -1,5 +1,6 @@
 @layer components {
   .k-table-wrap {
+    position: relative;
     border: var(--stroke-hairline) solid var(--line);
     border-radius: var(--radius-lg);
     background: var(--paper-raised);
@@ -68,6 +69,52 @@
   /* Western digits read left to right, so units only line up on the right. */
   [dir="rtl"] .k-table .k-num {
     text-align: start;
+  }
+
+  @media (max-width: 767px) {
+    .k-table-wrap--cards .k-table,
+    .k-table-wrap--cards tbody {
+      display: block;
+    }
+
+    .k-table-wrap--cards caption {
+      display: block;
+    }
+
+    .k-table-wrap--cards thead {
+      display: none;
+    }
+
+    .k-table-wrap--cards tr {
+      display: grid;
+      gap: var(--space-2);
+      padding: var(--space-4);
+      border-block-start: var(--stroke-hairline) solid var(--line);
+    }
+
+    .k-table-wrap--cards tbody tr > * {
+      position: static;
+      padding: 0;
+      border: 0;
+      overflow-wrap: anywhere;
+    }
+
+    .k-table-wrap--cards td {
+      display: flex;
+      gap: var(--space-3);
+      justify-content: space-between;
+    }
+
+    .k-table-wrap--cards td:empty {
+      display: none;
+    }
+
+    .k-table-wrap--cards td[data-label]::before {
+      flex: none;
+      color: var(--ink-muted);
+      font: 400 var(--type-small) var(--font-sans);
+      content: attr(data-label);
+    }
   }
 
   .k-table td.k-id {

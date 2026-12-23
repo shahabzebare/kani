@@ -4,13 +4,18 @@ declare(strict_types=1);
 
 namespace Modules\Core\Http\Controllers;
 
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 use Inertia\Response;
 
 final readonly class HomeController
 {
-    public function __invoke(): Response
+    public function __invoke(Request $request): Response
     {
-        return Inertia::render('Welcome');
+        return $request->user() === null
+            // The Users module has the sign-in page, and Core doesn't depend on it.
+            ? Inertia::render('Welcome', ['signInUrl' => Route::has('login') ? route('login') : null])
+            : Inertia::render('Home');
     }
 }

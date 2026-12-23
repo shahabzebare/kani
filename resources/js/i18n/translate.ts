@@ -1,3 +1,4 @@
+import { number } from './format';
 import { localeInfo, type Locale } from './locales';
 import type { Messages } from './messages';
 
@@ -6,7 +7,7 @@ export type MessageParams = Readonly<Record<string, string | number>>;
 export interface Translate<Key extends string> {
     /** Translates a key, filling `:name` placeholders. */
     (key: Key, params?: MessageParams): string;
-    /** Picks the plural form for `count`, which also fills `:count`. */
+    /** Picks the plural form for `count`, which also fills `:count`, grouped as in 5,000. */
     plural: (key: Key, count: number, params?: MessageParams) => string;
 }
 
@@ -33,9 +34,17 @@ export function pluralIndex(locale: Locale, count: number): number {
     return lastTwo >= 11 ? 4 : 5;
 }
 
-/** Keeps Latin course codes and file names from reordering right-to-left sentences. */
+/**
+ * Keeps Latin course codes and file names from reordering right-to-left sentences. The browser finds the direction of
+ * the value by its first letter, but it doesn't look inside parts that are isolated already. Such a value is a text of
+ * this language, for example a date, so its direction is known.
+ */
 function isolate(value: string | number, locale: Locale): string {
-    return typeof value === 'string' && localeInfo[locale].dir === 'rtl' ? `\u2068${value}\u2069` : String(value);
+    if (typeof value !== 'string' || localeInfo[locale].dir === 'ltr') {
+        return String(value);
+    }
+
+    return `${value.includes('\u2068') ? '\u2067' : '\u2068'}${value}\u2069`;
 }
 
 function fill(message: string, locale: Locale, params: MessageParams): string {
@@ -53,7 +62,7 @@ export function createTranslate(locale: Locale, messages: Messages): Translate<s
         const forms = (messages[key] ?? key).split('|');
         const form = forms[pluralIndex(locale, count)] ?? forms.at(-1) ?? key;
 
-        return fill(form, locale, { ...params, count });
+        return fill(form, locale, { ...params, count: number(count) });
     };
 
     return Object.assign(translate, { plural });

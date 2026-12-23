@@ -10,6 +10,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use Modules\Core\Http\Middleware\HandleInertiaRequests;
 use Modules\Core\Http\Middleware\SetLocale;
+use Modules\Users\Http\Middleware\GuardAccount;
 use Nwidart\Modules\Facades\Module;
 
 return Application::configure(basePath: dirname(__DIR__))
@@ -28,8 +29,11 @@ return Application::configure(basePath: dirname(__DIR__))
         },
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        // Spaces around a password belong to it.
+        $middleware->trimStrings(except: ['password', 'passwordAgain', 'currentPassword']);
         $middleware->web(append: [
             SetLocale::class,
+            GuardAccount::class,
             HandleInertiaRequests::class,
             AddLinkHeadersForPreloadedAssets::class,
         ]);

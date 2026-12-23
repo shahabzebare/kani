@@ -65,6 +65,18 @@ export function ButtonLink({ variant = 'secondary', size = 'md', icon, className
     );
 }
 
+type ButtonAnchorProps = Omit<ComponentProps<'a'>, 'href'> & ButtonLook & { readonly href: string };
+
+/** Looks like a button, but goes to an address that isn't a page of the app, such as a file. */
+export function ButtonAnchor({ variant = 'secondary', size = 'md', icon, className, children, ...props }: ButtonAnchorProps): ReactNode {
+    return (
+        <a {...props} className={buttonClass(variant, size, className)}>
+            {icon === undefined ? null : <Icon name={icon} size={size === 'sm' ? 'sm' : 'md'} />}
+            {children}
+        </a>
+    );
+}
+
 type IconButtonProps = Omit<ComponentProps<'button'>, 'aria-label' | 'children'> & {
     readonly icon: IconName;
     /** Read by screen readers. Include counts: "Notifications, 3 new". */

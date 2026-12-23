@@ -4,8 +4,14 @@ declare(strict_types=1);
 
 return [
 
-    'driver' => env('SESSION_DRIVER', 'redis'),
-    'lifetime' => (int) env('SESSION_LIFETIME', 120),
+    'driver' => 'revocable',
+
+    /*
+     * Where the revocable driver keeps the sessions. See RevocableSessionHandler in the Users module.
+     */
+
+    'inner_driver' => env('SESSION_DRIVER', 'redis'),
+    'lifetime' => (int) env('SESSION_LIFETIME', 480),
     'expire_on_close' => false,
     'encrypt' => env('SESSION_ENCRYPT', false),
     'files' => storage_path('framework/sessions'),

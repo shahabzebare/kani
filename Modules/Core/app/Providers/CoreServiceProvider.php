@@ -25,6 +25,17 @@ final class CoreServiceProvider extends ServiceProvider
     public function boot(): void
     {
         $this->findModulePages();
+        $this->findModuleTexts();
+    }
+
+    /**
+     * Lets __('courses.title') find Modules/Courses/lang/{locale}.json, the file the browser reads too.
+     */
+    private function findModuleTexts(): void
+    {
+        foreach (Module::allEnabled() as $module) {
+            $this->loadJsonTranslationsFrom($module->getExtraPath('lang'));
+        }
     }
 
     /**

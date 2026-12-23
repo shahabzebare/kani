@@ -1,3 +1,4 @@
+import { Head } from '@inertiajs/react';
 import type { ReactNode } from 'react';
 
 import { useT } from '@/i18n';
@@ -43,6 +44,7 @@ export function CourseFrame({ course, actions, meta, children, ...place }: Cours
 
     return (
         <Stack>
+            <Head title={inside ? place.title : course.title} />
             {inside ? <Breadcrumbs trail={[{ label: course.code, href: course.url }]} current={place.title} /> : null}
             <PageHeader
                 title={inside ? place.title : course.title}
