@@ -5,6 +5,8 @@
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
 
+        {{-- The first mention sets the order of the layers, and the built files can arrive in any order. --}}
+        <style>@@layer tokens, base, components, shell;</style>
         @viteReactRefresh
         @vite('resources/js/app.tsx')
         <x-inertia::head>

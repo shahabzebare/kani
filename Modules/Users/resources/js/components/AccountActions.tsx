@@ -33,11 +33,10 @@ export function AccountActions({ url, name, username, actions }: AccountActionsP
     const now = (path: string): void => {
         router.post(url + path, {}, { preserveScroll: true });
     };
-    const ask = (key: Step, icon?: 'key' | 'message'): MenuItem => ({
+    const ask = (key: Step): MenuItem => ({
         key,
         label: t(`users.action.${key}`),
         danger: steps[key].isDanger,
-        ...(icon === undefined ? {} : { icon }),
         onSelect: () => {
             setStep(key);
         },
@@ -45,7 +44,7 @@ export function AccountActions({ url, name, username, actions }: AccountActionsP
 
     const items: MenuItem[] = [
         ...(can('edit') ? [{ key: 'edit', label: t('users.action.edit'), href: `${url}/edit` }] : []),
-        ...(can('reset_password') ? [ask('temporary_password', 'key'), ask('password_link', 'message')] : []),
+        ...(can('reset_password') ? [ask('temporary_password'), ask('password_link')] : []),
         ...(can('unlock')
             ? [
                   {

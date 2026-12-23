@@ -90,6 +90,24 @@ describe('format', () => {
     });
 });
 
+describe('right-to-left sentences', () => {
+    it('gives a date inside a sentence the direction of the language, and lets a name keep its own', () => {
+        const t = createTranslate('kmr-Arab', { since: 'ژ :time', by: 'ژ لایێ :name' });
+
+        expect(t('since', { time: formatIn('kmr-Arab').deadline('2026-12-22T20:59:00Z') })).toMatch(/^ژ \u2067.+\u2069$/u);
+        expect(t('by', { name: 'Avin' })).toBe('ژ لایێ \u2068Avin\u2069');
+    });
+});
+
+describe('time zone label', () => {
+    it('names the zone only when it is not the one of the university', () => {
+        const at = '2026-12-22T20:59:00Z';
+
+        expect(createFormat(createTranslate('en', messagesIn('en')), 'Europe/Berlin', 'Berlin').deadline(at)).toBe('Tue 22 Dec, 21:59 (Berlin)');
+        expect(formatIn('en').deadline(at)).not.toContain('(');
+    });
+});
+
 describe('loadMessages', () => {
     it('downloads a file once, and tries again after a failure', async () => {
         const loader = vi.fn<() => Promise<Messages>>().mockRejectedValueOnce(new Error('offline')).mockResolvedValue({ 'test.word': 'word' });

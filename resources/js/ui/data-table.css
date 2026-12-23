@@ -1,5 +1,6 @@
 @layer components {
   .k-table-wrap {
+    position: relative;
     border: var(--stroke-hairline) solid var(--line);
     border-radius: var(--radius-lg);
     background: var(--paper-raised);
