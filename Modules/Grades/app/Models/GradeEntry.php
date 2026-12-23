@@ -17,6 +17,8 @@ use Modules\Grades\Queries\GradeEntryQuery;
 
 /**
  * Everything one student has in one column. Its key has two columns, so rows are written with the query builder.
+ * PostgreSQL returns decimals as text with all their places, so they need no cast.
+ * Booleans need none either.
  *
  * @property-read int $grade_item_id
  * @property-read int $user_id
@@ -59,17 +61,9 @@ final class GradeEntry extends Model
     public function casts(): array
     {
         return [
-            'activity_points' => 'decimal:3',
             'activity_status' => ActivityMarkStatus::class,
             'activity_released_at' => 'immutable_datetime',
-            'locked_points' => 'decimal:3',
-            'manual_points' => 'decimal:3',
-            'override_points' => 'decimal:3',
             'overridden_at' => 'immutable_datetime',
-            'activity_points_at_override' => 'decimal:3',
-            'is_excluded' => 'boolean',
-            'exclusion_reason_visible' => 'boolean',
-            'is_withheld' => 'boolean',
         ];
     }
 }
