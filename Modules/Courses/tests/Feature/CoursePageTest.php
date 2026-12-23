@@ -60,7 +60,8 @@ it('shows a teacher everything, and the student view on request', function (): v
     expect(titles($edit->inertiaProps('sections')))->toBe([[], ['Notes', 'Draft'], ['Exam']])
         ->and($edit->inertiaProps('mode'))->toBe('edit')
         ->and($edit->inertiaProps('types.0.description'))->not->toBe('')
-        ->and(array_column($edit->inertiaProps('course.tabs'), 'key'))->toBe(['course', 'members', 'settings'])
+        // Other modules add their own tabs between these.
+        ->and(array_values(array_intersect(array_column($edit->inertiaProps('course.tabs'), 'key'), ['course', 'members', 'settings'])))->toBe(['course', 'members', 'settings'])
         ->and(titles($student->inertiaProps('sections')))->toBe([[], ['Notes'], []]);
 });
 
