@@ -1,6 +1,6 @@
 # Front end
 
-React and Inertia, in strict TypeScript, with no other runtime library. Pages use shared parts and rarely need CSS of their own.
+React and Inertia, in strict TypeScript. The only other runtime library is TipTap, for writing formatted text, and it loads only when someone writes. Pages use shared parts and rarely need CSS of their own.
 
 ```
 resources/js/ui/       shared components, one import: import { Button, Card } from '@/ui'
@@ -36,6 +36,9 @@ export default function Index({ dueAt }: { readonly dueAt: string }): ReactNode 
 - `useAppearance().style` says which style the person chose. Most pages don't need to know.
 - Link with `AppLink`. It loads the next page on hover, or on press when the phone saves data. Pass `prefetch={false}` for a page that must be fresh.
 - Show a toast from PHP with `Inertia::flash('toast', $text)`.
+- A page inside a course starts with `CourseFrame`. Give it the `course` prop from the server's `CourseHeader` contract, and either `tab` (the key of the course tab) or `title` (a page one step further in, such as an assignment).
+- Write formatted text with `EditorField` and show it with `Prose`. The server must clean the text with the `RichText` contract before it is saved.
+- Take files with `useUploads` and `UploadField`. Files are sent as soon as they are chosen. Save the ids in `uploads.files` with the form.
 
 ## Rules
 
