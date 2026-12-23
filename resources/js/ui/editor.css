@@ -1,0 +1,73 @@
+@layer components {
+  .k-editor {
+    max-inline-size: var(--reading-max);
+    border: var(--stroke-hairline) solid var(--line-strong);
+    border-radius: var(--radius-md);
+    background: var(--paper-raised);
+  }
+
+  .k-editor:focus-within {
+    border-color: var(--focus);
+  }
+
+  .k-field--error .k-editor {
+    border-color: var(--danger);
+  }
+
+  .k-editor__tools {
+    position: sticky;
+    inset-block-start: 0;
+    z-index: 1;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px;
+    padding: var(--space-1);
+    border-block-end: var(--stroke-hairline) solid var(--line);
+    border-start-start-radius: var(--radius-md);
+    border-start-end-radius: var(--radius-md);
+    background: var(--paper-sunken);
+  }
+
+  .k-editor__tool {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    inline-size: 36px;
+    block-size: 36px;
+    border: 0;
+    border-radius: var(--radius-sm);
+    background: none;
+    color: var(--ink);
+    cursor: pointer;
+  }
+
+  .k-editor__tool:hover {
+    background: var(--paper);
+  }
+
+  .k-editor__tool[aria-pressed="true"] {
+    background: var(--primary-tint);
+    color: var(--primary);
+  }
+
+  .k-editor__text {
+    min-block-size: 96px;
+    padding: var(--space-3) var(--space-4);
+    outline: none;
+  }
+
+  .k-editor__text--tall {
+    min-block-size: 320px;
+  }
+
+  .k-editor__text .ProseMirror-selectednode {
+    outline: 2px solid var(--focus);
+  }
+
+  @media (pointer: coarse) {
+    .k-editor__tool {
+      inline-size: 44px;
+      block-size: 44px;
+    }
+  }
+}

@@ -87,7 +87,7 @@ export function PageHeader({ title, meta, actions }: PageHeaderProps): ReactNode
         <div className="k-page-head">
             <div>
                 <h1 className="k-page-head__title">{title}</h1>
-                {meta === undefined ? null : <p className="k-page-head__meta">{meta}</p>}
+                {meta === undefined ? null : <div className="k-page-head__meta">{meta}</div>}
             </div>
             {actions}
         </div>

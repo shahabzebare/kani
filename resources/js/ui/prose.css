@@ -1,0 +1,79 @@
+@layer components {
+  .k-prose {
+    max-inline-size: var(--reading-max);
+    overflow-wrap: break-word;
+  }
+
+  .k-prose > * + * {
+    margin-block-start: var(--space-3);
+  }
+
+  .k-prose h2 {
+    margin-block-start: var(--space-5);
+    font: 600 var(--type-heading-3) var(--font-sans);
+  }
+
+  .k-prose h3,
+  .k-prose h4 {
+    margin-block-start: var(--space-4);
+    font: 600 var(--type-title) var(--font-sans);
+  }
+
+  .k-prose > :first-child {
+    margin-block-start: 0;
+  }
+
+  .k-prose ul,
+  .k-prose ol {
+    padding-inline-start: var(--space-5);
+  }
+
+  .k-prose ul {
+    list-style: disc;
+  }
+
+  .k-prose ol {
+    list-style: decimal;
+  }
+
+  .k-prose blockquote {
+    padding-inline-start: var(--space-4);
+    border-inline-start: 3px solid var(--line-strong);
+    color: var(--ink-muted);
+  }
+
+  .k-prose img {
+    block-size: auto;
+    max-inline-size: 100%;
+    border-radius: var(--radius-md);
+  }
+
+  .k-prose pre {
+    padding: var(--space-3);
+    border-radius: var(--radius-md);
+    background: var(--paper-sunken);
+    direction: ltr;
+    overflow-x: auto;
+  }
+
+  .k-prose table {
+    display: block;
+    max-inline-size: 100%;
+    border-collapse: collapse;
+    overflow-x: auto;
+  }
+
+  .k-prose th,
+  .k-prose td {
+    min-inline-size: 80px;
+    padding: var(--space-2) var(--space-3);
+    border: var(--stroke-hairline) solid var(--line-strong);
+    text-align: start;
+    vertical-align: top;
+  }
+
+  .k-prose th {
+    background: var(--paper-sunken);
+    font-weight: 600;
+  }
+}
