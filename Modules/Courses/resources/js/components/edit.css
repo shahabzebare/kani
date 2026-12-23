@@ -110,6 +110,7 @@
   .k-handle {
     color: var(--ink-muted);
     cursor: grab;
+
     /* A finger on the handle drags. Anywhere else it scrolls. */
     touch-action: none;
   }
