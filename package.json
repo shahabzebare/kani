@@ -6,8 +6,8 @@
         "build": "vite build",
         "gallery": "vite --config vite.gallery.config.ts",
         "build:gallery": "vite build --config vite.gallery.config.ts",
-        "lint": "oxlint --fix && stylelint --fix \"resources/**/*.css\"",
-        "test:lint": "oxlint && stylelint \"resources/**/*.css\"",
+        "lint": "oxlint --fix && stylelint --fix \"{resources,Modules}/**/*.css\"",
+        "test:lint": "oxlint && stylelint \"{resources,Modules}/**/*.css\"",
         "test:types": "tsc --noEmit",
         "test:unit": "vitest run",
         "test:size": "node scripts/check-size.mjs"

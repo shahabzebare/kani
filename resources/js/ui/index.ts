@@ -8,7 +8,7 @@ export { AppLink } from './AppLink';
 export { Avatar, AvatarStack } from './Avatar';
 export { Badge, StatusBadge, type BadgeTone, type Status } from './Badge';
 export { Breadcrumbs, type Crumb } from './Breadcrumbs';
-export { Button, ButtonLink, IconButton, IconLink } from './Button';
+export { Button, ButtonAnchor, ButtonLink, IconButton, IconLink } from './Button';
 export { Checkbox, ChoiceGroup, FilterChips, Radio, RadioCard, Switch } from './Choice';
 export { ActivityText, CourseCard, CourseOutline, CourseRow, type Activity, type CourseSection, type CourseSummary } from './Course';
 export { CourseFrame, type CourseHeader } from './CourseFrame';

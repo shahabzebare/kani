@@ -22,9 +22,8 @@ use Modules\Courses\Models\CourseMember;
 use Modules\Courses\Services\CourseVisit;
 use Modules\Courses\Services\CourseVisits;
 use Modules\Courses\Services\MemberList;
+use Modules\Courses\Services\PeopleSearch;
 use Modules\Users\Contracts\CurrentUser;
-use Modules\Users\Contracts\UserDirectory;
-use Modules\Users\Data\UserSummaryData;
 use Modules\Users\Enums\Ability;
 
 final readonly class MemberController
@@ -55,22 +54,11 @@ final readonly class MemberController
     /**
      * People to choose from while a name is typed.
      */
-    public function candidates(int $course, Request $request, UserDirectory $users): JsonResponse
+    public function candidates(int $course, Request $request, PeopleSearch $people): JsonResponse
     {
         $this->visits->openFor(Ability::ManageMembers, $course, $this->user->id());
 
-        $found = $users->search(mb_substr($request->string('search')->trim()->value(), 0, 100));
-        $present = CourseMember::query()->inCourse($course)->enrolled()
-            ->whereIn('user_id', array_map(fn (UserSummaryData $user): int => $user->id, $found))
-            ->userIds();
-
-        return response()->json(array_map(fn (UserSummaryData $user): array => [
-            'id' => $user->id,
-            'name' => $user->name,
-            'initials' => $user->initials,
-            'detail' => $user->studentNumber ?? $user->username,
-            'isMember' => in_array($user->id, $present, true),
-        ], $found));
+        return response()->json($people->find($request->string('search')->value(), $course));
     }
 
     public function store(int $course, AddMembersData $form, AddMembers $addMembers): RedirectResponse
