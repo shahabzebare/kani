@@ -27,7 +27,7 @@ final readonly class Sheet
     public static function encode(array $questions): string
     {
         return json_encode(array_map(
-            fn (SheetQuestion $question): array => [$question->position, $question->page, $question->versionId, $question->kind->value, $question->optionIds],
+            fn (SheetQuestion $question): array => [$question->position, $question->page, $question->versionId, $question->kind->value, $question->optionIds, $question->maxMark],
             array_values($questions),
         ), JSON_THROW_ON_ERROR);
     }
@@ -36,11 +36,11 @@ final readonly class Sheet
     {
         $decoded = [];
 
-        /** @var list<array{int, int, int, string, list<string>}> $rows */
+        /** @var list<array{int, int, int, string, list<string>, float|int}> $rows */
         $rows = json_decode($questions, true, flags: JSON_THROW_ON_ERROR);
 
-        foreach ($rows as [$position, $page, $versionId, $kind, $optionIds]) {
-            $decoded[$position] = new SheetQuestion($position, $page, $versionId, QuestionKind::from($kind), $optionIds);
+        foreach ($rows as [$position, $page, $versionId, $kind, $optionIds, $maxMark]) {
+            $decoded[$position] = new SheetQuestion($position, $page, $versionId, QuestionKind::from($kind), $optionIds, (float) $maxMark);
         }
 
         return new self($tokenHash, $decoded, array_values(array_filter(explode(',', $networks))));

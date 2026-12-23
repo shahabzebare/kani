@@ -25,4 +25,12 @@ final class AnswerKeyData extends Data
         public readonly ?string $generalFeedback,
         public readonly ?string $graderInfo,
     ) {}
+
+    /**
+     * Without what is only for staff.
+     */
+    public function forStudent(): self
+    {
+        return new self($this->versionId, $this->kind, '', $this->correctOptions, $this->acceptedTexts, $this->generalFeedback, null);
+    }
 }

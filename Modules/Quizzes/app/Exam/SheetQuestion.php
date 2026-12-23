@@ -12,7 +12,7 @@ use Modules\Questions\Enums\QuestionKind;
 final readonly class SheetQuestion
 {
     /**
-     * @param  list<string>  $optionIds
+     * @param  list<string>  $optionIds  in the order this student sees
      */
     public function __construct(
         public int $position,
@@ -20,5 +20,6 @@ final readonly class SheetQuestion
         public int $versionId,
         public QuestionKind $kind,
         public array $optionIds,
+        public float $maxMark,
     ) {}
 }

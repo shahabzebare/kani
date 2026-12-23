@@ -76,12 +76,12 @@ final readonly class ExamScripts
      */
     public const string OPEN = self::CLOCK.<<<'LUA'
 
-        local meta = redis.call('HMGET', KEYS[1], 'state', 'seq')
+        local meta = redis.call('HMGET', KEYS[1], 'state', 'seq', 'page')
         if not meta[1] then return {'missing'} end
         local seq = tonumber(meta[2])
         if ARGV[2] == '1' then seq = math.max(seq + 1, now) end
         redis.call('HSET', KEYS[1], 'token', ARGV[1], 'seq', whole(seq))
-        return {meta[1], whole(seq), whole(now)}
+        return {meta[1], whole(seq), whole(now), meta[3]}
     LUA;
 
     /**
@@ -221,11 +221,11 @@ final readonly class ExamScripts
     LUA;
 
     /**
-     * KEYS meta exam:deadlines   ARGV id, deadline or 0, allowance
+     * KEYS meta exam:deadlines   ARGV id, deadline or 0, allowance, networks
      */
     public const string RESCHEDULE = <<<'LUA'
         if redis.call('HGET', KEYS[1], 'state') ~= 'in_progress' then return 0 end
-        redis.call('HSET', KEYS[1], 'deadline', ARGV[2], 'allowance', ARGV[3])
+        redis.call('HSET', KEYS[1], 'deadline', ARGV[2], 'allowance', ARGV[3], 'networks', ARGV[4])
         if ARGV[2] == '0' then
             redis.call('ZREM', KEYS[2], ARGV[1])
         else

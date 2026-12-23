@@ -25,4 +25,12 @@ final class ReviewOptionsData extends Data
     {
         return new self(true, true, MarksShown::Shown, true, true);
     }
+
+    /**
+     * For a mark that the gradebook hides: right and wrong would give it away.
+     */
+    public function withoutMarks(): self
+    {
+        return new self($this->attempt);
+    }
 }

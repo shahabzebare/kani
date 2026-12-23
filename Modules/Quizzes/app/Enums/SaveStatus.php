@@ -13,5 +13,6 @@ enum SaveStatus: string
     case Closed = 'closed';
     case StaleSession = 'stale';
     case Slow = 'slow';
+    case WrongNetwork = 'network';
     case Missing = 'missing';
 }

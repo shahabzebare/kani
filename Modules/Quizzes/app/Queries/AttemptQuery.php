@@ -40,6 +40,14 @@ final class AttemptQuery extends Builder
     }
 
     /**
+     * The attempt, if this is the page that may save it.
+     */
+    public function ofSession(int $attemptId, string $tokenHash): self
+    {
+        return $this->with('quiz')->whereKey($attemptId)->whereRaw("session_token_hash = decode(?, 'hex')", [$tokenHash]);
+    }
+
+    /**
      * @return list<int>
      */
     public function ids(): array

@@ -29,4 +29,12 @@ final class AttemptQuestionQuery extends Builder
     {
         return array_values($this->orderBy('position')->get()->all());
     }
+
+    /**
+     * @return list<int>
+     */
+    public function versionIds(): array
+    {
+        return array_values(array_map(fn (AttemptQuestion $row): int => $row->question_version_id, $this->get(['question_version_id'])->all()));
+    }
 }

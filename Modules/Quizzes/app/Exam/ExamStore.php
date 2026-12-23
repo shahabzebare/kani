@@ -69,13 +69,13 @@ final readonly class ExamStore
      * Makes this the only page that can save.
      *
      * @param  bool  $isNew  false to repair a session that Redis forgot
-     * @return array{seq: int, now: int}|null null when the attempt is not in Redis
+     * @return array{seq: int, now: int, page: int}|null null when the attempt is not in Redis
      */
     public function open(int $attemptId, string $tokenHash, bool $isNew = true): ?array
     {
         $reply = $this->run(ExamScripts::OPEN, [$this->keys($attemptId)[0]], [$tokenHash, (int) $isNew]);
 
-        return $this->text($reply, 0) === 'missing' ? null : ['seq' => $this->number($reply, 1), 'now' => $this->number($reply, 2)];
+        return $this->text($reply, 0) === 'missing' ? null : ['seq' => $this->number($reply, 1), 'now' => $this->number($reply, 2), 'page' => $this->number($reply, 3)];
     }
 
     /**
@@ -188,10 +188,15 @@ final readonly class ExamStore
         return array_map(intval(...), array_values($this->strings($this->run(ExamScripts::DUE, [self::DEADLINES], [$limit]))));
     }
 
-    public function reschedule(Attempt $attempt, int $allowance): void
+    /**
+     * Gives a running attempt another deadline, and other places to take it from.
+     *
+     * @param  list<string>  $networks
+     */
+    public function reschedule(Attempt $attempt, int $allowance, array $networks): void
     {
         $this->run(ExamScripts::RESCHEDULE, [$this->keys($attempt->id)[0], self::DEADLINES], [
-            $attempt->id, $attempt->deadline_at === null ? 0 : $attempt->deadline_at->getTimestampMs(), $allowance * 1000,
+            $attempt->id, $attempt->deadline_at === null ? 0 : $attempt->deadline_at->getTimestampMs(), $allowance * 1000, implode(',', $networks),
         ]);
     }
 
