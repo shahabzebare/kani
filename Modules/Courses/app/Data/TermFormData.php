@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace Modules\Courses\Data;
 
 use Modules\Core\Enums\Locale;
+use Spatie\LaravelData\Attributes\Validation\AfterOrEqual;
 use Spatie\LaravelData\Data;
+use Spatie\LaravelData\Support\Validation\References\FieldReference;
 
 final class TermFormData extends Data
 {
@@ -31,7 +33,7 @@ final class TermFormData extends Data
             // One name is enough. The other languages fall back to it.
             'name.'.app()->getLocale() => ['required'],
             'startsOn' => ['required', 'date_format:Y-m-d'],
-            'endsOn' => ['required', 'date_format:Y-m-d', 'after_or_equal:startsOn'],
+            'endsOn' => ['required', 'date_format:Y-m-d', new AfterOrEqual(new FieldReference('startsOn'))],
         ];
     }
 

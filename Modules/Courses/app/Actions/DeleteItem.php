@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\Courses\Actions;
 
+use Modules\Courses\Events\RecycleBinChanged;
 use Modules\Courses\Models\ContentItem;
 use Modules\Courses\Services\CourseStructure;
 
@@ -13,6 +14,9 @@ final readonly class DeleteItem
 
     public function handle(ContentItem $item, int $userId): void
     {
-        $this->structure->change($item->course_id, fn (): bool => $item->update(['deleted_at' => now(), 'deleted_by' => $userId, 'position' => null]));
+        $this->structure->change($item->course_id, function () use ($item, $userId): void {
+            $item->update(['deleted_at' => now(), 'deleted_by' => $userId, 'position' => null]);
+            RecycleBinChanged::dispatch($item->course_id);
+        });
     }
 }

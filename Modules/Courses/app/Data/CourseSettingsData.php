@@ -6,7 +6,9 @@ namespace Modules\Courses\Data;
 
 use Illuminate\Validation\Rule;
 use Modules\Courses\Enums\HiddenSections;
+use Spatie\LaravelData\Attributes\Validation\AfterOrEqual;
 use Spatie\LaravelData\Data;
+use Spatie\LaravelData\Support\Validation\References\FieldReference;
 
 /**
  * The settings form of a course.
@@ -42,7 +44,7 @@ final class CourseSettingsData extends Data
             'termId' => ['nullable', 'integer', 'exists:academic_terms,id'],
             'summary' => ['nullable', 'string', 'max:50000'],
             'startsOn' => ['required', 'date_format:Y-m-d'],
-            'endsOn' => ['nullable', 'date_format:Y-m-d', 'after_or_equal:startsOn'],
+            'endsOn' => ['nullable', 'date_format:Y-m-d', new AfterOrEqual(new FieldReference('startsOn'))],
         ];
     }
 

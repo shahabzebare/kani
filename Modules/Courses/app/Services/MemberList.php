@@ -32,19 +32,18 @@ final readonly class MemberList
         $members = CourseMember::query()->inCourse($access->courseId)
             ->when($filter->role instanceof CourseRole, fn (CourseMemberQuery $query): CourseMemberQuery => $query->where('role', $filter->role))
             ->when($identified, fn (CourseMemberQuery $query): CourseMemberQuery => $query->enrolled(), fn (CourseMemberQuery $query): CourseMemberQuery => $query->active())
-            ->get()
-            ->keyBy('user_id');
+            ->get();
+        $byUser = [];
 
-        $page = $this->users->page(array_values(array_map(fn (CourseMember $member): int => $member->user_id, $members->all())), $filter->search ?? '', $filter->page, self::PER_PAGE);
+        foreach ($members as $member) {
+            $byUser[$member->user_id] = $member;
+        }
+
+        $page = $this->users->page(array_keys($byUser), $filter->search ?? '', $filter->page, self::PER_PAGE);
         $rows = [];
 
         foreach ($page->people as $person) {
-            $member = $members->get($person->id);
-
-            if (! $member instanceof CourseMember) {
-                continue;
-            }
-
+            $member = $byUser[$person->id];
             $rows[] = new MemberRowData(
                 id: $member->id,
                 name: $person->name,

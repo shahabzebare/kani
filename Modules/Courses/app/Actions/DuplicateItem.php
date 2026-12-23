@@ -50,7 +50,7 @@ final readonly class DuplicateItem
 
             $order = [];
 
-            foreach (ContentItem::query()->notDeleted()->idsInSection($item->section_id) as $id) {
+            foreach (ContentItem::query()->notDeleted()->whereKeyNot($copy->id)->idsInSection($item->section_id) as $id) {
                 $order[] = $id;
 
                 if ($id === $item->id) {

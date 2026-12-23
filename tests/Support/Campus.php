@@ -17,13 +17,21 @@ use Modules\Users\Models\User;
 final class Campus
 {
     /**
-     * A visible course with its general section, in a unit of its own unless you name one.
+     * A visible course with its general section, in the university itself unless you name a unit.
      *
      * @param  array<string, mixed>  $attributes
      */
     public static function course(array $attributes = []): Course
     {
-        return Course::factory()->createOne(['org_unit_id' => OrgUnit::factory(), ...$attributes]);
+        return Course::factory()->createOne(['org_unit_id' => self::university()->id, ...$attributes]);
+    }
+
+    /**
+     * There is only one, so this takes the one your test has made already.
+     */
+    public static function university(): OrgUnit
+    {
+        return OrgUnit::query()->whereNull('parent_id')->first() ?? OrgUnit::factory()->createOne();
     }
 
     /**

@@ -33,6 +33,7 @@ final readonly class AllCoursesController
         abort_if($reach->isNowhere(), 403);
 
         $courses = Course::query()
+            ->withMembershipOf($this->user->id())
             ->inReach($reach)
             ->withStatus($filter->status)
             ->matching($filter->search ?? '')

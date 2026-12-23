@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\Courses\Actions;
 
+use Modules\Courses\Events\RecycleBinChanged;
 use Modules\Courses\Models\ContentItem;
 use Modules\Courses\Models\CourseSection;
 use Modules\Courses\Services\CourseStructure;
@@ -27,6 +28,7 @@ final readonly class RestoreItem
                 'section_id' => $sectionId,
                 'position' => ContentItem::query()->nextPosition($sectionId),
             ]);
+            RecycleBinChanged::dispatch($item->course_id);
         });
     }
 }

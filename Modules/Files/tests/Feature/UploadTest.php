@@ -6,6 +6,7 @@ use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Modules\Files\Models\File;
 use Modules\Files\Models\FileBlob;
+use Modules\Files\Rules\SafeUpload;
 use Modules\Users\Models\User;
 use Tests\Support\Uploads;
 
@@ -89,3 +90,12 @@ it('stops when the disk is full', function (): void {
     $this->withoutExceptionHandling();
     $this->postJson('/files', ['file' => pdf()]);
 })->throws(RuntimeException::class, 'could not be written to the local disk');
+
+it('leaves anything that is not an upload to the other rules', function (): void {
+    $failed = false;
+    new SafeUpload()->validate('file', 'text', function () use (&$failed): void {
+        $failed = true;
+    });
+
+    expect($failed)->toBeFalse();
+});

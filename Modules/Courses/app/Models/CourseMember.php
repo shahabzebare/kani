@@ -9,7 +9,6 @@ use Illuminate\Database\Eloquent\Attributes\UseEloquentBuilder;
 use Illuminate\Database\Eloquent\Attributes\UseFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Relations\HasMany;
 use Modules\Courses\Database\Factories\CourseMemberFactory;
 use Modules\Courses\Enums\CourseRole;
 use Modules\Courses\Enums\MemberStatus;
@@ -36,14 +35,6 @@ final class CourseMember extends Model
 {
     /** @use HasFactory<CourseMemberFactory> */
     use HasFactory;
-
-    /**
-     * @return HasMany<CourseMemberSource, $this>
-     */
-    public function sources(): HasMany
-    {
-        return $this->hasMany(CourseMemberSource::class);
-    }
 
     /**
      * @return array<string, string>

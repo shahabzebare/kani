@@ -6,6 +6,7 @@ namespace Modules\Courses\Actions;
 
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
+use Modules\Courses\Events\RecycleBinChanged;
 use Modules\Courses\Models\ContentItem;
 use Modules\Courses\Models\Course;
 use Modules\Courses\Models\CourseSection;
@@ -32,6 +33,7 @@ final readonly class DeleteSection
             $section->update([...$deletion, 'position' => null]);
             Course::query()->whereKey($section->course_id)->where('highlighted_section_id', $section->id)->update(['highlighted_section_id' => null]);
             CourseSection::query()->placeInOrder(CourseSection::query()->ofCourse($section->course_id)->ids());
+            RecycleBinChanged::dispatch($section->course_id);
         });
     }
 }

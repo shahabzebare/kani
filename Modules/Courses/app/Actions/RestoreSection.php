@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\Courses\Actions;
 
+use Modules\Courses\Events\RecycleBinChanged;
 use Modules\Courses\Models\ContentItem;
 use Modules\Courses\Models\CourseSection;
 use Modules\Courses\Services\CourseStructure;
@@ -19,6 +20,7 @@ final readonly class RestoreSection
 
             ContentItem::query()->where('delete_batch_id', $section->delete_batch_id)->update($restored);
             $section->update([...$restored, 'position' => CourseSection::query()->nextPosition($section->course_id)]);
+            RecycleBinChanged::dispatch($section->course_id);
         });
     }
 }
