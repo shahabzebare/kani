@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Bus;
 use Modules\Assignments\Jobs\RunRecalculatePenalties;
 use Modules\Assignments\Models\Assignment;
@@ -157,7 +158,8 @@ it('lists the assignments of a course with what waits', function (): void {
         ->where('assignments.1.id', $later->id)
         ->where('assignments.1.submitted', 0)
         ->where('pages.total', 2)
-        ->where('course.tabs.2.key', 'assignments')
+        // Other modules add tabs too, so the position isn't fixed.
+        ->where('course.tabs', fn (Collection $tabs): bool => $tabs->where('key', 'assignments')->pluck('url')->all() === [$path])
         ->where('lateRulesUrl', "/late-rules/course/{$this->course->id}"));
 });
 
