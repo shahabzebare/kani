@@ -11,7 +11,24 @@ import { Controls } from './Controls';
 import { onSaved, setPage, usePage } from './inertia';
 import { AdminAccess, AdminAccount, AdminAccountForm, AdminAccounts, AdminRoles, AdminUnits, OwnPassword, OwnProfile, OwnSettings, SignInPage } from './pages/Accounts';
 import { Components } from './pages/Components';
-import { Course } from './pages/Course';
+import {
+    AddFiles,
+    AddLink,
+    AddVideo,
+    Course,
+    CourseBin,
+    CourseEditing,
+    CourseMembers,
+    EditCourseSettings,
+    EveryCourse,
+    NewCourse,
+    OpenFile,
+    OwnCourses,
+    ReadPage,
+    TermList,
+    WatchVideo,
+    WritePage,
+} from './pages/Courses';
 import { Dashboard } from './pages/Dashboard';
 import { Grades } from './pages/Grades';
 import { Quiz } from './pages/Quiz';
@@ -27,6 +44,21 @@ const pages: Readonly<Record<string, ComponentType>> = {
     quiz: Quiz,
     grades: Grades,
     components: Components,
+    courses: OwnCourses,
+    'edit-course': CourseEditing,
+    'all-courses': EveryCourse,
+    'new-course': NewCourse,
+    'course-settings': EditCourseSettings,
+    members: CourseMembers,
+    'recycle-bin': CourseBin,
+    terms: TermList,
+    page: ReadPage,
+    'page-form': WritePage,
+    file: OpenFile,
+    'file-form': AddFiles,
+    'link-form': AddLink,
+    video: WatchVideo,
+    'video-form': AddVideo,
     'sign-in': SignInPage,
     users: AdminAccounts,
     'new-user': AdminAccountForm,

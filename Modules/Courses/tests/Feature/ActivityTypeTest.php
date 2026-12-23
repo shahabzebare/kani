@@ -102,9 +102,8 @@ it('puts an activity of another module on the course page', function (): void {
         ->where('sections.1.items.0.title', 'Lunch?')
         ->where('sections.1.items.0.url', "/polls/{$this->id}")
         ->where('sections.1.items.0.facts.points', 5)
-        ->where('types.4.key', 'poll')
-        ->where('types.4.group', 'activity')
-        ->where('types.4.description', 'Ask the class one question.'));
+        ->where('types', fn ($types): bool => $types->firstWhere('key', 'poll')['group'] === 'activity'
+            && $types->firstWhere('key', 'poll')['description'] === 'Ask the class one question.'));
 
     expect($this->contents->findMany([$this->id, 999])[$this->id]->description)->toBe('<p>Vote</p>');
 });

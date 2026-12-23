@@ -5,7 +5,7 @@ import { AppShell } from '@/shell/AppShell';
 import { AISuggestion, ConfirmDialog, FileDrop, Menu, QuizQuestion, QuizTimer, StatusBadge, Tabs, TextField } from '@/ui';
 
 import { Components } from '../../resources/gallery/pages/Components';
-import { Course } from '../../resources/gallery/pages/Course';
+import { Course } from '../../resources/gallery/pages/Courses';
 import { Dashboard } from '../../resources/gallery/pages/Dashboard';
 import { Grades } from '../../resources/gallery/pages/Grades';
 import { Quiz } from '../../resources/gallery/pages/Quiz';
@@ -208,6 +208,6 @@ describe('sample pages', () => {
         const { container } = await renderPage(page, { locale: 'kmr-Arab' });
 
         expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
-        expect(container.textContent).not.toMatch(/(ui|status|calendar)\.[a-z_]+/);
+        expect(container.textContent).not.toMatch(/(ui|status|calendar|courses)\.[a-z_]+/);
     });
 });

@@ -182,7 +182,7 @@
     "courses.type.page": "Page",
     "courses.type.page_about": "Text, images and tables that open inside Kani.",
     "courses.type.video": "YouTube video",
-    "courses.type.video_about": "Plays on the course page, without leaving Kani.",
+    "courses.type.video_about": "Plays inside the course, without leaving Kani.",
     "courses.unarchived": "The course is active again.",
     "courses.unhighlight": "Remove highlight",
     "courses.unit_has_course": "Archive or move its active course first.",
