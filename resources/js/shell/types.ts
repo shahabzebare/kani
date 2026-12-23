@@ -31,6 +31,8 @@ export interface ShellUser {
 export interface SharedProps {
     readonly locale: Locale;
     readonly timeZone: string;
+    /** Set when a person's own zone differs from the university's. */
+    readonly timeZoneLabel: string | null;
     readonly appearance: {
         readonly style: ShellStyle;
         readonly theme: Theme;

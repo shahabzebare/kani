@@ -1,4 +1,4 @@
-import { useId, type CSSProperties, type ReactNode } from 'react';
+import { Fragment, useId, type CSSProperties, type ReactNode } from 'react';
 
 import { cx } from '@/lib/cx';
 
@@ -73,6 +73,48 @@ export function Card({ title, action, flush = false, children }: CardProps): Rea
             </div>
             {flush ? children : <div className="k-card__body">{children}</div>}
         </section>
+    );
+}
+
+/** A form that Inertia sends. Fields are stacked; the button comes last. */
+export function Form({ onSubmit, children }: { readonly onSubmit: () => void; readonly children: ReactNode }): ReactNode {
+    return (
+        <form
+            className="k-stack"
+            style={cssVars({ '--k-gap': 'var(--space-4)' })}
+            noValidate
+            onSubmit={(event) => {
+                event.preventDefault();
+                onSubmit();
+            }}
+        >
+            {children}
+        </form>
+    );
+}
+
+/** One narrow column in the middle, for a page with a single small form. */
+export function Narrow({ children }: { readonly children: ReactNode }): ReactNode {
+    return <div className="k-narrow">{children}</div>;
+}
+
+interface Detail {
+    readonly key: string;
+    readonly label: string;
+    readonly value: ReactNode;
+}
+
+/** Facts about one thing: a label and its value on each line. */
+export function Details({ items }: { readonly items: readonly Detail[] }): ReactNode {
+    return (
+        <dl className="k-details">
+            {items.map((item) => (
+                <Fragment key={item.key}>
+                    <dt>{item.label}</dt>
+                    <dd>{item.value}</dd>
+                </Fragment>
+            ))}
+        </dl>
     );
 }
 

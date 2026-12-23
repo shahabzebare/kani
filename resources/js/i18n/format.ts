@@ -43,7 +43,7 @@ function number(value: number, maximumFractionDigits = 2): string {
     return new Intl.NumberFormat('en', { maximumFractionDigits }).format(value);
 }
 
-export function createFormat(t: Translate<CalendarKey>, timeZone: string): Format {
+export function createFormat(t: Translate<CalendarKey>, timeZone: string, zoneLabel: string | null = null): Format {
     const clock = new Intl.DateTimeFormat('en-GB', {
         timeZone,
         year: 'numeric',
@@ -54,6 +54,9 @@ export function createFormat(t: Translate<CalendarKey>, timeZone: string): Forma
         minute: '2-digit',
         hourCycle: 'h23',
     });
+
+    /** Says which zone a time is in when it isn't the university's own. */
+    const zoned = (text: string): string => (zoneLabel === null ? text : `${text} (${zoneLabel})`);
 
     const names = (key: CalendarKey, index: number): string => t(key).split('|')[index] ?? '';
 
@@ -76,7 +79,7 @@ export function createFormat(t: Translate<CalendarKey>, timeZone: string): Forma
     return {
         number,
         percent: (ratio) => `${number(ratio * 100, 0)}%`,
-        time: (value) => parts(value).time,
+        time: (value) => zoned(parts(value).time),
         date: (value) => {
             const { day, monthIndex, year } = parts(value);
 
@@ -85,12 +88,14 @@ export function createFormat(t: Translate<CalendarKey>, timeZone: string): Forma
         deadline: (value) => {
             const { day, monthIndex, time, weekdayIndex } = parts(value);
 
-            return t('calendar.deadline', {
+            return zoned(
+                t('calendar.deadline', {
                 weekday: names('calendar.weekdays_short', weekdayIndex),
                 day: Number(day),
                 month: names('calendar.months', monthIndex),
                 time,
-            });
+            }),
+            );
         },
         longDate: (value) => {
             const { day, monthIndex, weekdayIndex, year } = parts(value);

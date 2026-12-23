@@ -11,6 +11,7 @@ export function sharedProps(locale: Locale, appearance: Pick<SharedProps['appear
     return {
         locale,
         timeZone,
+        timeZoneLabel: null,
         appearance: { ...appearance, updateUrl: '/preferences' },
         university: { name: 'Kani', logoUrl: null },
         user: { name: sample(locale, 'avin'), initials: localeInfo[locale].dir === 'ltr' ? 'AM' : 'ئم', profileUrl: '/components', settingsUrl: '/components', logoutUrl: '/' },

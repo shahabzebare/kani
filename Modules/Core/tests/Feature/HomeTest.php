@@ -13,6 +13,7 @@ it('shows the home page with the shared props', function (): void {
             ->component('Welcome')
             ->where('locale', 'ckb')
             ->where('timeZone', 'Asia/Baghdad')
+            ->where('timeZoneLabel', null)
             ->where('appearance', ['style' => 'classic', 'theme' => 'system', 'updateUrl' => route('preferences.update')])
             ->where('university', ['name' => 'Test University', 'logoUrl' => null])
             ->where('user', null)
