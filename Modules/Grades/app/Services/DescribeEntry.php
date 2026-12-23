@@ -28,6 +28,8 @@ final readonly class DescribeEntry
 
         return new EntryDetailsData(
             cell: $entry instanceof GradeEntry ? $this->rows->cell($item, $entry, false) : new CellData(null, 0, []),
+            isManual: $item->content_item_id === null,
+            isLocked: $item->locked_at !== null,
             activityPoints: $entry?->activity_points === null ? null : Decimal::short($entry->activity_points),
             overrideReason: $entry?->override_reason,
             overriddenBy: $author === null ? null : $this->users->findMany([$author])[$author]->name ?? null,

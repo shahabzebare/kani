@@ -30,7 +30,7 @@ import {
     WritePage,
 } from './pages/Courses';
 import { Dashboard } from './pages/Dashboard';
-import { Grades } from './pages/Grades';
+import { GradebookSetup, GradeColumn, GradeHistory, Grades, OwnCourseGrades, OwnGrades, StudentGrades } from './pages/Grades';
 import { Quiz } from './pages/Quiz';
 import { sharedProps } from './samples';
 
@@ -42,7 +42,13 @@ const pages: Readonly<Record<string, ComponentType>> = {
     dashboard: Dashboard,
     course: Course,
     quiz: Quiz,
-    grades: Grades,
+    gradebook: Grades,
+    'grade-column': GradeColumn,
+    'gradebook-setup': GradebookSetup,
+    'grade-history': GradeHistory,
+    'student-grades': StudentGrades,
+    grades: OwnGrades,
+    'own-course-grades': OwnCourseGrades,
     components: Components,
     courses: OwnCourses,
     'edit-course': CourseEditing,
@@ -71,6 +77,19 @@ const pages: Readonly<Record<string, ComponentType>> = {
     'change-password': OwnPassword,
 };
 
+/** Pages whose links are made in the browser keep their real addresses. */
+const addresses: readonly (readonly [pattern: RegExp, name: string])[] = [
+    [/^\/courses\/\d+\/grades\/columns/, 'grade-column'],
+    [/^\/courses\/\d+\/grades\/students/, 'student-grades'],
+    [/^\/courses\/\d+\/grades\/setup/, 'gradebook-setup'],
+    [/^\/courses\/\d+\/grades\/history/, 'grade-history'],
+    [/^\/courses\/\d+\/grades/, 'gradebook'],
+];
+
+function pageName(url: string): string {
+    return addresses.find(([pattern]) => pattern.test(url))?.[1] ?? url.split('/')[1] ?? '';
+}
+
 const focusPages: ReadonlySet<string> = new Set(['quiz', 'sign-in', 'change-password']);
 
 interface Choice {
@@ -98,7 +117,7 @@ async function show(next: Choice): Promise<void> {
 function Gallery(): ReactNode {
     const { props, url } = usePage();
     const [name, setName] = useState('dashboard');
-    const asked = url.split('/')[1] ?? '';
+    const asked = pageName(url);
 
     // Anchors such as the skip link also change the hash. Only page names change the page.
     if (asked !== name && asked in pages) {

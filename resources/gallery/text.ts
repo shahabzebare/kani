@@ -175,6 +175,33 @@ const text = {
     mathematics: ['بیرکاری', 'بیرکاری', 'Matematîk', 'الرياضيات', 'Mathematics'],
     reason: ['پارێن خواندنێ نەهاتینە دان', 'کرێی خوێندن نەدراوە', 'Heqê xwendinê nehatiye dayîn', 'لم تُدفع الرسوم', 'Fees not paid'],
     leave: ['دەرکەڤە', 'دەرچوون', 'Derkeve', 'خروج', 'Leave'],
+    courseTotal: ['کۆما کۆرسی', 'کۆی کۆرس', 'Tevahiya kursê', 'مجموع المقرر', 'Course total'],
+    midtermExam: ['ئەزموونا ناڤەڕاست', 'تاقیکردنەوەی ناوەڕاست', 'Ezmûna navîn', 'امتحان منتصف الفصل', 'Midterm exam'],
+    finalExam: ['ئەزموونا دوماهیێ', 'تاقیکردنەوەی کۆتایی', 'Ezmûna dawî', 'الامتحان النهائي', 'Final exam'],
+    coursework: ['کارێ وەرزی', 'کاری وەرز', 'Karê demsalê', 'أعمال الفصل', 'Coursework'],
+    exams: ['ئەزموون', 'تاقیکردنەوەکان', 'Ezmûn', 'الامتحانات', 'Exams'],
+    participation: ['بەشداری', 'بەشداریکردن', 'Beşdarî', 'المشاركة', 'Participation'],
+    letterExcellent: ['ناوازە', 'نایاب', 'Pir baş', 'امتياز', 'Excellent'],
+    letterVeryGood: ['گەلەک باش', 'زۆر باش', 'Gelek baş', 'جيد جداً', 'Very good'],
+    letterGood: ['باش', 'باش', 'Baş', 'جيد', 'Good'],
+    letterMedium: ['ناڤنجی', 'مامناوەند', 'Navîn', 'متوسط', 'Medium'],
+    letterPass: ['پەسەند', 'پەسەند', 'Têr dike', 'مقبول', 'Pass'],
+    letterFail: ['کەڤتی', 'کەوتوو', 'Derbas nebû', 'راسب', 'Fail'],
+    recount: [
+        'خالا 4 ب خەلەتی هاتبوو هژمارتن.',
+        'خاڵی 4 بە هەڵە ژمێردرابوو.',
+        'Xala 4 bi şaşî hatibû hejmartin.',
+        'احتُسبت النقطة 4 خطأً.',
+        'Question 4 was counted wrong.',
+    ],
+    medicalLeave: ['مۆلەتا نەخۆشیێ', 'مۆڵەتی نەخۆشی', 'Destûra nexweşiyê', 'إجازة مرضية', 'Medical leave'],
+    goodWork: [
+        'کارەکێ باشە. ئەگەرێ 3NF هویرتر بنڤیسە.',
+        'کارێکی باشە. هۆکاری 3NF وردتر بنووسە.',
+        'Karekî baş e. Sedema 3NF zelaltir binivîse.',
+        'عمل جيد. اشرح سبب 3NF بدقة أكثر.',
+        'Good work. Explain why it is in 3NF in more detail.',
+    ],
 } as const satisfies Record<string, Words>;
 
 export type TextKey = keyof typeof text;

@@ -17,6 +17,8 @@ final class EntryDetailsData extends Data
      */
     public function __construct(
         public readonly CellData $cell,
+        public readonly bool $isManual,
+        public readonly bool $isLocked,
         public readonly ?string $activityPoints,
         public readonly ?string $overrideReason,
         public readonly ?string $overriddenBy,
