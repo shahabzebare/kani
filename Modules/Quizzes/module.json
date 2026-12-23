@@ -1,0 +1,18 @@
+{
+    "name": "Quizzes",
+    "alias": "quizzes",
+    "description": "Quizzes, timed attempts, answers and marking.",
+    "priority": 80,
+    "dependencies": [
+        "Core",
+        "Users",
+        "Files",
+        "Courses",
+        "Grades",
+        "Questions"
+    ],
+    "providers": [
+        "Modules\\Quizzes\\Providers\\QuizzesServiceProvider"
+    ],
+    "files": []
+}

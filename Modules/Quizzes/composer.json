@@ -1,0 +1,15 @@
+{
+    "name": "kani/quizzes",
+    "description": "Quizzes, timed attempts, answers and marking.",
+    "autoload": {
+        "psr-4": {
+            "Modules\\Quizzes\\": "app/",
+            "Modules\\Quizzes\\Database\\Factories\\": "database/factories/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Modules\\Quizzes\\Tests\\": "tests/"
+        }
+    }
+}

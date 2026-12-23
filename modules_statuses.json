@@ -3,5 +3,7 @@
     "Users": true,
     "Files": true,
     "Courses": true,
-    "Grades": true
+    "Grades": true,
+    "Questions": true,
+    "Quizzes": true
 }

@@ -1,0 +1,14 @@
+{
+    "name": "kani/questions",
+    "description": "Question banks, questions and their versions, and how answers are marked.",
+    "autoload": {
+        "psr-4": {
+            "Modules\\Questions\\": "app/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Modules\\Questions\\Tests\\": "tests/"
+        }
+    }
+}

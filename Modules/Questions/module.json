@@ -1,0 +1,16 @@
+{
+    "name": "Questions",
+    "alias": "questions",
+    "description": "Question banks, questions and their versions, and how answers are marked.",
+    "priority": 70,
+    "dependencies": [
+        "Core",
+        "Users",
+        "Files",
+        "Courses"
+    ],
+    "providers": [
+        "Modules\\Questions\\Providers\\QuestionsServiceProvider"
+    ],
+    "files": []
+}
