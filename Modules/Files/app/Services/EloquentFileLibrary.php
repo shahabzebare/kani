@@ -4,10 +4,13 @@ declare(strict_types=1);
 
 namespace Modules\Files\Services;
 
+use Illuminate\Support\Facades\Storage;
 use Modules\Files\Actions\AttachUploads;
 use Modules\Files\Actions\DuplicateFiles;
 use Modules\Files\Contracts\FileLibrary;
+use Modules\Files\Enums\ScanStatus;
 use Modules\Files\Models\File;
+use Modules\Files\Models\FileBlob;
 
 final readonly class EloquentFileLibrary implements FileLibrary
 {
@@ -53,6 +56,24 @@ final readonly class EloquentFileLibrary implements FileLibrary
     {
         if ($ids !== []) {
             File::query()->whereKey($ids)->delete();
+        }
+    }
+
+    public function streams(array $ids): iterable
+    {
+        foreach (array_chunk($ids, 200) as $chunk) {
+            $files = File::query()->whereKey($chunk)->with('blob')->get()->keyBy('id');
+
+            foreach ($chunk as $id) {
+                $blob = $files->get($id)?->blob;
+                $stream = $blob instanceof FileBlob && $blob->scan_status !== ScanStatus::Infected
+                    ? Storage::disk($blob->disk)->readStream(FileBlob::pathFor($blob->sha256))
+                    : null;
+
+                if ($stream !== null) {
+                    yield $id => $stream;
+                }
+            }
         }
     }
 

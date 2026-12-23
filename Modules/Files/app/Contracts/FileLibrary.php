@@ -51,6 +51,15 @@ interface FileLibrary
     public function delete(array $ids): void;
 
     /**
+     * Opens files one after another, for an archive of many. Files that can't be read, or that a scan found infected, are
+     * left out. Close each stream before you ask for the next one.
+     *
+     * @param  list<string>  $ids
+     * @return iterable<string, resource> keyed by file id, in the order of $ids
+     */
+    public function streams(array $ids): iterable;
+
+    /**
      * The largest upload of the site, in bytes.
      */
     public function maxBytes(): int;

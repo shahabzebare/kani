@@ -1,0 +1,15 @@
+{
+    "name": "kani/assignments",
+    "description": "Assignments, submissions, late rules and grading.",
+    "autoload": {
+        "psr-4": {
+            "Modules\\Assignments\\": "app/",
+            "Modules\\Assignments\\Database\\Factories\\": "database/factories/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Modules\\Assignments\\Tests\\": "tests/"
+        }
+    }
+}
