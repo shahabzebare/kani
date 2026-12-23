@@ -34,6 +34,7 @@ final class HandleInertiaRequests extends Middleware
             ...parent::share($request),
             'locale' => app()->getLocale(),
             'timeZone' => config()->string('kani.time_zone'),
+            'timeZoneLabel' => null,
             'appearance' => $this->resolveAppearance->handle($request)->toArray(),
             'university' => new UniversityData(config()->string('kani.university.name'), null)->toArray(),
             'user' => null,

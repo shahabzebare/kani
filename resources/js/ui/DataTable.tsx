@@ -20,19 +20,21 @@ interface DataTableProps<Row> {
     readonly columns: readonly [Column<Row>, ...Column<Row>[]];
     readonly rows: readonly Row[];
     readonly rowKey: (row: Row) => string | number;
+    /** On phones each row becomes a card, so nothing scrolls sideways. For lists of things, not for grades. */
+    readonly cards?: boolean;
 }
 
 function cellClass(kind: Column<never>['kind']): string | undefined {
     return cx(kind === 'number' && 'k-num', kind === 'id' && 'k-id') || undefined;
 }
 
-export function DataTable<Row>({ caption, columns, rows, rowKey }: DataTableProps<Row>): ReactNode {
+export function DataTable<Row>({ caption, columns, rows, rowKey, cards = false }: DataTableProps<Row>): ReactNode {
     const [first, ...rest] = columns;
 
     return (
         // Focusable so that keyboard users can scroll it.
         // oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex
-        <section className="k-table-wrap" aria-label={caption} tabIndex={0}>
+        <section className={cx('k-table-wrap', cards && 'k-table-wrap--cards')} aria-label={caption} tabIndex={0}>
             <table className="k-table">
                 <caption>{caption}</caption>
                 <thead>
@@ -49,7 +51,7 @@ export function DataTable<Row>({ caption, columns, rows, rowKey }: DataTableProp
                         <tr key={rowKey(row)}>
                             <th scope="row">{first.cell(row)}</th>
                             {rest.map((column) => (
-                                <td key={column.key} className={cellClass(column.kind)}>
+                                <td key={column.key} className={cellClass(column.kind)} data-label={typeof column.header === 'string' ? column.header : undefined}>
                                     {column.cell(row)}
                                 </td>
                             ))}

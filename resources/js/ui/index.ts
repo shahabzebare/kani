@@ -20,7 +20,7 @@ export { EditorField } from './EditorField';
 export { Field, Select, TextArea, TextField, type SelectOption } from './Field';
 export { FileDrop, FileRow } from './FileUpload';
 export { Icon, isIconName, type IconName } from './Icon';
-export { Card, Code, Columns, Grid, PageHeader, Row, Stack } from './Layout';
+export { Card, Code, Columns, Details, Form, Grid, Narrow, PageHeader, Row, Stack } from './Layout';
 export { Brand, LogoMark } from './Logo';
 export { Menu, type MenuItem } from './Menu';
 export { Pagination } from './Pagination';
