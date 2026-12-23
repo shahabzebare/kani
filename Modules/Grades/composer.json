@@ -1,0 +1,15 @@
+{
+    "name": "kani/grades",
+    "description": "Gradebook, grade history and letter schemes.",
+    "autoload": {
+        "psr-4": {
+            "Modules\\Grades\\": "app/",
+            "Modules\\Grades\\Database\\Factories\\": "database/factories/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Modules\\Grades\\Tests\\": "tests/"
+        }
+    }
+}
