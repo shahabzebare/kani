@@ -11,14 +11,15 @@ use Modules\Core\Enums\Theme;
 
 final readonly class ResolveAppearance
 {
+    public function __construct(private ReadInterfacePreferences $readPreferences) {}
+
     public function handle(Request $request): AppearanceData
     {
-        $style = $request->cookie(SaveInterfacePreferences::STYLE_COOKIE);
-        $theme = $request->cookie(SaveInterfacePreferences::THEME_COOKIE);
+        $preferences = $this->readPreferences->handle($request);
 
         return new AppearanceData(
-            style: (is_string($style) ? InterfaceStyle::tryFrom($style) : null) ?? InterfaceStyle::Classic,
-            theme: (is_string($theme) ? Theme::tryFrom($theme) : null) ?? Theme::System,
+            style: $preferences->style ?? InterfaceStyle::Classic,
+            theme: $preferences->theme ?? Theme::System,
             updateUrl: route('preferences.update'),
         );
     }

@@ -41,6 +41,13 @@ it('creates a course with its sections and teachers', function (): void {
         ->and(CourseMember::query()->sole()->only('user_id', 'role'))->toBe(['user_id' => $teacher->id, 'role' => CourseRole::Teacher]);
 });
 
+it('finds teachers for a new course', function (): void {
+    $teacher = User::factory()->createOne(['username' => 'zilan']);
+
+    $this->getJson('/courses/teachers?search=zilan')->assertJsonCount(1)->assertJsonPath('0.id', $teacher->id)->assertJsonPath('0.isMember', false);
+    $this->actingAs($teacher)->getJson('/courses/teachers?search=zilan')->assertForbidden();
+});
+
 it('uses fewer sections without a term, or the number asked for', function (): void {
     $this->post('/courses', ['settings' => [...$this->settings, 'termId' => null, 'endsOn' => null]]);
     $this->post('/courses', ['settings' => [...$this->settings, 'code' => 'CS-302'], 'sectionCount' => 0]);
@@ -167,7 +174,10 @@ it('manages terms', function (): void {
 });
 
 it('shows staff their menu', function (User $user, array $keys): void {
-    expect(array_column($this->actingAs($user)->get('/courses')->inertiaProps('navigation.sections.0.items'), 'key'))->toBe($keys);
+    $items = array_column($this->actingAs($user)->get('/courses')->inertiaProps('navigation.sections.0.items'), 'key');
+
+    // Other modules add to the same menu.
+    expect(array_values(array_intersect($items, ['courses.all', 'courses.terms'])))->toBe($keys);
 })->with([
     'registrar' => [fn () => $this->registrar, ['courses.all', 'courses.terms']],
     'dean' => [fn () => $this->dean, ['courses.all']],

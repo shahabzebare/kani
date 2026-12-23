@@ -27,5 +27,5 @@
         "allowUnreachableCode": false,
         "allowUnusedLabels": false
     },
-    "include": ["resources/js", "resources/gallery", "Modules/*/resources/js", "tests/js", "*.config.ts"]
+    "include": ["resources/js", "resources/gallery", "Modules/*/resources/js", "Modules/*/tests/js", "tests/js", "*.config.ts"]
 }

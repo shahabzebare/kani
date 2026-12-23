@@ -19,6 +19,7 @@ use Modules\Courses\Http\Controllers\VideoItemController;
 Route::middleware('auth')->group(function (): void {
     Route::get('courses', MyCoursesController::class)->name('courses.index');
     Route::get('courses/create', [CourseController::class, 'create'])->name('courses.create');
+    Route::get('courses/teachers', [CourseController::class, 'teachers'])->name('courses.teachers');
     Route::post('courses', [CourseController::class, 'store'])->name('courses.store');
 
     Route::prefix('courses/{course}')->name('courses.')->whereNumber('course')->group(function (): void {

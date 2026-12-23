@@ -25,10 +25,25 @@ final readonly class ShareCurrentUser implements SharesPageProps
             'user' => new CurrentUserData(
                 name: $this->formatName->full($user),
                 initials: $this->formatName->initials($user),
-                profileUrl: null,
-                settingsUrl: null,
-                logoutUrl: null,
+                profileUrl: route('profile'),
+                settingsUrl: route('settings'),
+                logoutUrl: route('logout'),
             )->toArray(),
+            ...$this->timeZone($user->timezone),
         ];
+    }
+
+    /**
+     * Names the zone beside every time, but only when it isn't the one everybody around expects.
+     *
+     * @return array<string, string>
+     */
+    private function timeZone(?string $own): array
+    {
+        if ($own === null || $own === config()->string('kani.time_zone')) {
+            return [];
+        }
+
+        return ['timeZone' => $own, 'timeZoneLabel' => str_replace('_', ' ', basename($own))];
     }
 }

@@ -33,4 +33,12 @@ final class OrgUnitQuery extends Builder
     {
         return $this->whereRaw('path <@ ?::ltree', [$path]);
     }
+
+    /**
+     * Rewrites the paths of a unit and everything under it, in one statement.
+     */
+    public function moveSubtree(string $path, string $newParentPath): void
+    {
+        DB::update('update org_units set path = ?::ltree || subpath(path, nlevel(?::ltree) - 1) where path <@ ?::ltree', [$newParentPath, $path, $path]);
+    }
 }

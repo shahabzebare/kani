@@ -116,6 +116,9 @@ it('redirects to a signed address on a remote disk', function (): void {
 it('needs two queries', function (): void {
     $id = uploadBy($this->owner, 'a.pdf', '%PDF-1.4');
 
+    // The first request also notes that the person was here.
+    $this->actingAs($this->owner)->get("/files/{$id}");
+
     $this->expectsDatabaseQueryCount(2);
-    $this->actingAs($this->owner)->get("/files/{$id}")->assertOk();
+    $this->get("/files/{$id}")->assertOk();
 });

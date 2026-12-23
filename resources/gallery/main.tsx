@@ -9,8 +9,26 @@ import { Providers } from '@/shell/Providers';
 
 import { Controls } from './Controls';
 import { onSaved, setPage, usePage } from './inertia';
+import { AdminAccess, AdminAccount, AdminAccountForm, AdminAccounts, AdminRoles, AdminUnits, OwnPassword, OwnProfile, OwnSettings, SignInPage } from './pages/Accounts';
 import { Components } from './pages/Components';
-import { Course } from './pages/Course';
+import {
+    AddFiles,
+    AddLink,
+    AddVideo,
+    Course,
+    CourseBin,
+    CourseEditing,
+    CourseMembers,
+    EditCourseSettings,
+    EveryCourse,
+    NewCourse,
+    OpenFile,
+    OwnCourses,
+    ReadPage,
+    TermList,
+    WatchVideo,
+    WritePage,
+} from './pages/Courses';
 import { Dashboard } from './pages/Dashboard';
 import { Grades } from './pages/Grades';
 import { Quiz } from './pages/Quiz';
@@ -18,7 +36,7 @@ import { sharedProps } from './samples';
 
 import '../css/app.css';
 
-const files = import.meta.glob<Messages>('../../lang/*.json', { import: 'default' });
+const files = import.meta.glob<Messages>(['../../lang/*.json', '../../Modules/*/lang/*.json'], { import: 'default' });
 
 const pages: Readonly<Record<string, ComponentType>> = {
     dashboard: Dashboard,
@@ -26,7 +44,34 @@ const pages: Readonly<Record<string, ComponentType>> = {
     quiz: Quiz,
     grades: Grades,
     components: Components,
+    courses: OwnCourses,
+    'edit-course': CourseEditing,
+    'all-courses': EveryCourse,
+    'new-course': NewCourse,
+    'course-settings': EditCourseSettings,
+    members: CourseMembers,
+    'recycle-bin': CourseBin,
+    terms: TermList,
+    page: ReadPage,
+    'page-form': WritePage,
+    file: OpenFile,
+    'file-form': AddFiles,
+    'link-form': AddLink,
+    video: WatchVideo,
+    'video-form': AddVideo,
+    'sign-in': SignInPage,
+    users: AdminAccounts,
+    'new-user': AdminAccountForm,
+    user: AdminAccount,
+    access: AdminAccess,
+    roles: AdminRoles,
+    units: AdminUnits,
+    profile: OwnProfile,
+    settings: OwnSettings,
+    'change-password': OwnPassword,
 };
+
+const focusPages: ReadonlySet<string> = new Set(['quiz', 'sign-in', 'change-password']);
 
 interface Choice {
     readonly locale: Locale;
@@ -43,11 +88,8 @@ function startTheme(): Choice['theme'] {
 let choice: Choice = { locale: 'kmr-Arab', style: 'modern', theme: startTheme() };
 
 async function show(next: Choice): Promise<void> {
-    const loader = files[`../../lang/${next.locale}.json`];
-
-    if (loader !== undefined) {
-        await loadMessages(next.locale, 'shared', loader);
-    }
+    const wanted = Object.entries(files).filter(([path]) => path.endsWith(`/${next.locale}.json`));
+    await Promise.all(wanted.map(([path, loader]) => loadMessages(next.locale, path, loader)));
 
     choice = next;
     setPage({ props: sharedProps(next.locale, next), url: `/${location.hash.slice(1)}` });
@@ -76,7 +118,7 @@ function Gallery(): ReactNode {
     }, []);
 
     const Page = pages[name] ?? Dashboard;
-    const Shell = name === 'quiz' ? FocusShell : AppShell;
+    const Shell = focusPages.has(name) ? FocusShell : AppShell;
 
     return (
         <Providers>

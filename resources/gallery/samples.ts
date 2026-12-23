@@ -11,13 +11,14 @@ export function sharedProps(locale: Locale, appearance: Pick<SharedProps['appear
     return {
         locale,
         timeZone,
+        timeZoneLabel: null,
         appearance: { ...appearance, updateUrl: '/preferences' },
         university: { name: 'Kani', logoUrl: null },
-        user: { name: sample(locale, 'avin'), initials: localeInfo[locale].dir === 'ltr' ? 'AM' : 'ئم', profileUrl: '/components', settingsUrl: '/components', logoutUrl: '/' },
+        user: { name: sample(locale, 'avin'), initials: localeInfo[locale].dir === 'ltr' ? 'AM' : 'ئم', profileUrl: '/profile', settingsUrl: '/settings', logoutUrl: '/' },
         navigation: {
             primary: [
                 { key: 'dashboard', label: sample(locale, 'dashboard'), href: '/dashboard', icon: 'home', badge: null },
-                { key: 'course', label: sample(locale, 'courses'), href: '/course', icon: 'courses', badge: null },
+                { key: 'course', label: sample(locale, 'courses'), href: '/courses', icon: 'courses', badge: null },
                 { key: 'quiz', label: sample(locale, 'quizzes'), href: '/quiz', icon: 'clock', badge: 1 },
                 { key: 'grades', label: sample(locale, 'grades'), href: '/grades', icon: 'grades', badge: null },
                 { key: 'components', label: sample(locale, 'components'), href: '/components', icon: 'settings', badge: null },
@@ -27,8 +28,20 @@ export function sharedProps(locale: Locale, appearance: Pick<SharedProps['appear
                     key: 'cs301',
                     label: 'CS 301',
                     items: [
-                        { key: 'participants', label: sample(locale, 'participants'), href: '/grades/people', icon: 'users', badge: null },
+                        { key: 'participants', label: sample(locale, 'participants'), href: '/members', icon: 'users', badge: null },
                         { key: 'discussions', label: sample(locale, 'discussions'), href: '/components/people', icon: 'message', badge: 3 },
+                    ],
+                },
+                {
+                    key: 'admin',
+                    label: sample(locale, 'administration'),
+                    items: [
+                        { key: 'users', label: sample(locale, 'users'), href: '/users', icon: 'users', badge: null },
+                        { key: 'roles', label: sample(locale, 'roles'), href: '/roles', icon: 'key', badge: null },
+                        { key: 'units', label: sample(locale, 'units'), href: '/units', icon: 'building', badge: null },
+                        { key: 'all-courses', label: sample(locale, 'everyCourse'), href: '/all-courses', icon: 'courses', badge: null },
+                        { key: 'terms', label: sample(locale, 'terms'), href: '/terms', icon: 'calendar', badge: null },
+                        { key: 'sign-in', label: sample(locale, 'signIn'), href: '/sign-in', icon: 'settings', badge: null },
                     ],
                 },
             ],

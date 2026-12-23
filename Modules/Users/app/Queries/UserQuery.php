@@ -6,6 +6,7 @@ namespace Modules\Users\Queries;
 
 use Illuminate\Database\Eloquent\Builder;
 use Modules\Users\Data\Reach;
+use Modules\Users\Enums\AccountFilter;
 use Modules\Users\Enums\AccountStatus;
 use Modules\Users\Models\User;
 use Modules\Users\Services\NormaliseText;
@@ -36,6 +37,50 @@ final class UserQuery extends Builder
     }
 
     /**
+     * Finds the account behind a normalised sign-in identifier. If it fits several accounts in different ways, the
+     * username wins, then the student number, the staff number and the email.
+     */
+    public function findByIdentifier(string $identifier): ?User
+    {
+        // Numbers keep the case they were issued in, so try the usual spellings against the index.
+        $numbers = [$identifier, mb_strtoupper($identifier)];
+
+        return $this
+            ->where('username', $identifier)
+            ->orWhereIn('student_number', $numbers)
+            ->orWhereIn('staff_number', $numbers)
+            ->orWhere(fn (self $query): self => $query->hasEmail($identifier))
+            ->orderByRaw('case when username = ? then 1 when student_number in (?, ?) then 2 when staff_number in (?, ?) then 3 else 4 end', [$identifier, ...$numbers, ...$numbers])
+            ->first();
+    }
+
+    public function hasEmail(string $email): self
+    {
+        return $this->where('email', $email)->whereNull('anonymised_at');
+    }
+
+    /**
+     * One of the quick filters above the list of accounts. Archived accounts only show up when asked for.
+     */
+    public function filtered(AccountFilter $filter): self
+    {
+        if ($filter === AccountFilter::Archived) {
+            return $this->where('status', AccountStatus::Archived);
+        }
+
+        $this->where('status', '<>', AccountStatus::Archived);
+
+        return match ($filter) {
+            AccountFilter::All => $this,
+            AccountFilter::Students => $this->whereNotNull('student_number'),
+            AccountFilter::Staff => $this->whereNotNull('staff_number'),
+            AccountFilter::Pending => $this->where('status', AccountStatus::Pending),
+            AccountFilter::Suspended => $this->where('status', AccountStatus::Suspended),
+            AccountFilter::NeverSignedIn => $this->whereNull('last_login_at'),
+        };
+    }
+
+    /**
      * Matches every word anywhere in the names, numbers, username, email or phone, using the trigram index.
      */
     public function matching(string $text): self
@@ -47,6 +92,21 @@ final class UserQuery extends Builder
         }
 
         return $this;
+    }
+
+    /**
+     * @return array<int, int> the number of accounts that are not archived, by home unit
+     */
+    public function countPerUnit(): array
+    {
+        $counts = $this->toBase()
+            ->where('status', '<>', AccountStatus::Archived->value)
+            ->whereNotNull('home_org_unit_id')
+            ->groupBy('home_org_unit_id')
+            ->selectRaw('home_org_unit_id, count(*) as people')
+            ->pluck('people', 'home_org_unit_id');
+
+        return $counts->mapWithKeys(fn (mixed $people, mixed $unit): array => is_int($people) && is_int($unit) ? [$unit => $people] : [])->all();
     }
 
     public function within(Reach $reach): self

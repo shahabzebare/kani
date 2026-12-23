@@ -20,7 +20,7 @@ final readonly class RestoreSection
 
             ContentItem::query()->where('delete_batch_id', $section->delete_batch_id)->update($restored);
             $section->update([...$restored, 'position' => CourseSection::query()->nextPosition($section->course_id)]);
-            RecycleBinChanged::dispatch($section->course_id);
+            event(new RecycleBinChanged($section->course_id));
         });
     }
 }

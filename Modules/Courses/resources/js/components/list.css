@@ -1,0 +1,19 @@
+@layer components {
+  .k-filters {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+  }
+
+  .k-filters__search {
+    display: flex;
+    align-items: flex-end;
+    gap: var(--space-2);
+  }
+
+  @media (min-width: 768px) {
+    .k-filters .k-row > .k-field {
+      inline-size: 220px;
+    }
+  }
+}

@@ -8,17 +8,18 @@ use Illuminate\Http\Request;
 use Modules\Core\Enums\Locale;
 
 /**
- * Picks the language of a request: the visitor's choice, then the browser's languages, then the site default.
+ * Picks the language of a request: the person's choice, then the browser's languages, then the site default.
  */
 final readonly class ResolveLocale
 {
+    public function __construct(private ReadInterfacePreferences $readPreferences) {}
+
     public function handle(Request $request): Locale
     {
-        $chosen = $request->cookie(SaveInterfacePreferences::LOCALE_COOKIE);
-        $locale = is_string($chosen) ? Locale::tryFrom($chosen) : null;
+        $chosen = $this->readPreferences->handle($request)->locale;
 
-        if ($locale instanceof Locale) {
-            return $locale;
+        if ($chosen instanceof Locale) {
+            return $chosen;
         }
 
         foreach ($request->getLanguages() as $tag) {
