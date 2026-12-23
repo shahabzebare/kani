@@ -15,10 +15,12 @@ x-kani: &kani
     DB_PASSWORD: ${DB_PASSWORD:-kani}
     REDIS_HOST: redis
     REDIS_CACHE_HOST: redis-cache
+    REDIS_EXAM_HOST: redis-exam
   depends_on:
     postgres: { condition: service_healthy }
     redis: { condition: service_healthy }
     redis-cache: { condition: service_healthy }
+    redis-exam: { condition: service_healthy }
 
 services:
   app:
@@ -62,6 +64,16 @@ services:
       test: redis-cli ping
       interval: 5s
 
+  # Answers of running quizzes. "always" writes each one to the disk before the student sees "Saved".
+  redis-exam:
+    image: redis:8
+    command: redis-server --appendonly yes --appendfsync always --maxmemory-policy noeviction
+    ports: ['127.0.0.1:6381:6379']
+    volumes: ['redis-exam:/data']
+    healthcheck:
+      test: redis-cli ping
+      interval: 5s
+
   # Everything here can be rebuilt, so the oldest keys make room for new ones.
   redis-cache:
     image: redis:8
@@ -74,3 +86,4 @@ services:
 volumes:
   postgres:
   redis:
+  redis-exam:

@@ -24,7 +24,7 @@ A module may only use modules above it in this table. Each module lists the ones
 | Dashboard | Dashboard and deadlines |
 | Reports | Fixed reports |
 
-Core, Users, Files, Courses and Grades exist so far. Create the next one with `php artisan module:make Assignments`, then `composer dump-autoload`.
+Core, Users, Files, Courses, Grades, Questions and Quizzes exist so far. Create the next one with `php artisan module:make Assignments`, then `composer dump-autoload`.
 
 ## Inside a module
 
@@ -74,6 +74,8 @@ The type then appears in "Add content", on the course page, in the recycle bin a
 
 **Giving an activity a mark.** An activity's maximum and pass mark live only in the gradebook. Save them with `Modules\Grades\Contracts\ActivityColumns` in the transaction that saves your form, call its `copy()` and `purge()` from the methods of the same purpose in your `ActivityType`, and send marks with `ActivityMarks`. Both take a whole class at once. Totals are calculated by a queued job a few seconds later. `Modules/Grades/tests/Feature/ActivityContractsTest.php` shows every call.
 
+**Using questions.** `Modules\Questions\Contracts\QuestionBank` finds questions and `QuestionEngine` shows, checks and marks them. Both work with version ids, because a question that a student has met never changes: an edit makes a new version. A module that gives questions to students implements `UsesQuestions`, so that the bank deletes nothing that is still needed.
+
 **Adding a page to every course.** Tag an implementation of `ProvidesCourseTabs`, and give the page the result of `CourseHeader::of()` as its `course`.
 
 **In the database.** A foreign key may point to a table of a module above in the table. Code never queries or joins another module's tables, with one exception:
@@ -117,10 +119,10 @@ By convention:
 
 - Every list is paginated and every page has a test with `expectsDatabaseQueryCount()`.
 - Lazy loading throws an error in tests and development unless Laravel can load the relation for the whole list at once.
-- Work that a person doesn't wait for goes to a queue from `Modules\Core\Enums\Queue`. The `exam` queue has its own workers.
+- Work that a person doesn't wait for goes to a queue from `Modules\Core\Enums\Queue`. The `exam` queue has its own workers. [Quizzes and exams](exams.md) explains how answers survive a crash.
 - Redis has three connections: `default` (sessions, queues, locks), `cache` (may evict) and `exam` (answers, never evicts). Each can move to its own server through the environment.
 - Cache arrays and plain values, not objects. The cache refuses to restore objects.
-- `tests/Load/baseline.js` measures an empty page at 600 requests per second with k6. Feature load tests go beside it.
+- `tests/Load/baseline.js` measures an empty page at 600 requests per second with k6. Feature load tests go beside it. `tests/Load/exam.sh` lets thousands of students take a quiz while something breaks, and checks that no answer is missing.
 
 ## Language and direction
 

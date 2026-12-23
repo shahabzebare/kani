@@ -45,4 +45,5 @@ Kani also runs on an ordinary PHP-FPM server with `public/` as the web root. It 
 ## Documentation
 
 - [Architecture](docs/architecture.md): modules, how they talk to each other, performance rules
+- [Quizzes and exams](docs/exams.md): how answers are kept safe, server setup, load test
 - [Feature specs](docs/specs/README.md)
