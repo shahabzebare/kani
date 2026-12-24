@@ -24,7 +24,7 @@ A module may only use modules above it in this table. Each module lists the ones
 | Dashboard | Dashboard and deadlines |
 | Reports | Fixed reports |
 
-Core, Users, Files, Courses, Grades, Assignments, Questions and Quizzes exist so far. Create the next one with `php artisan module:make Notifications`, then `composer dump-autoload`.
+Core, Users, Files, Courses, Grades, Assignments, Questions, Quizzes and Notifications exist so far. Create the next one with `php artisan module:make Audit`, then `composer dump-autoload`.
 
 ## Inside a module
 
@@ -78,6 +78,8 @@ The type then appears in "Add content", on the course page, in the recycle bin a
 
 **Adding a page to every course.** Tag an implementation of `ProvidesCourseTabs`, and give the page the result of `CourseHeader::of()` as its `course`.
 
+**Telling people something.** Declare the type by tagging an implementation of `ProvidesNotificationTypes`, with the texts `{texts}.name`, `.title` and `.text` in your own language files, then call `Notifier::send()` with a list of user ids of any length. It costs one trip to Redis. Kani chooses the ways, waits for quiet hours, writes in each person's language and never tells a person the same type and key twice. Titles and texts reach lock screens, so never put a mark into `params`. The modules above this one send their own types. What the modules below it announce is in `OwnNotifications` and the listeners of Notifications. Tests of any module use `Tests\Support\Outbox`, which stands in for the mail server, the push services and WAHA. [Notifications](notifications.md) explains the setup and the delivery rules.
+
 **In the database.** A foreign key may point to a table of a module above in the table. Code never queries or joins another module's tables, with one exception:
 
 **Reading across modules.** Some screens need one query over the tables of several modules, such as a report or a grading queue sorted by student name. Put that query in a class in `ReadModels/`. It may join tables of the modules it depends on through `DB::table()`, it only reads, and it returns Data objects. It has a test that runs it against real rows, so a changed column in the other module fails there. Try a contract first: when each module can answer its own part with one indexed query, as with deadlines, let each implement an interface and merge the results.
@@ -111,6 +113,7 @@ By convention:
 
 - HTML from an editor goes through `Modules\Core\Contracts\RichText` before it is stored, and can then be shown as it is.
 - Tests of any module make courses and members with `Tests\Support\Campus`.
+- `tests/Feature/CourseWalkTest.php` walks one course through all modules. Extend it when your module touches what others show.
 - Input is validated by the Data object the controller receives. There are no form requests.
 - Models are unguarded, so never pass raw request input to a model.
 - Anything that needs several writes runs in `DB::transaction()`. Jobs are sent only after the commit.

@@ -91,6 +91,14 @@ final readonly class CategoryTree
     }
 
     /**
+     * The category with this name key right below another, or at the top.
+     */
+    public function childNamed(?int $parentId, string $key): ?int
+    {
+        return array_find($this->childrenOf($parentId), fn (Category $category): bool => $category->name_key === $key)?->id;
+    }
+
+    /**
      * @return list<Category>
      */
     private function childrenOf(?int $parentId): array

@@ -9,6 +9,7 @@ use Modules\Courses\Contracts\CourseAccess;
 use Modules\Courses\Data\CourseAccessData;
 use Modules\Files\Contracts\FileLibrary;
 use Modules\Files\Contracts\GrantsFileAccess;
+use Modules\Questions\Models\ImportFile;
 use Modules\Questions\Models\Question;
 use Modules\Questions\Models\VersionFile;
 use Modules\Users\Enums\Ability;
@@ -18,7 +19,7 @@ use Modules\Users\Enums\Ability;
  */
 final readonly class QuestionFiles implements GrantsFileAccess
 {
-    private const string TABLE = 'question_version_files';
+    public const string TABLE = 'question_version_files';
 
     public function __construct(
         private FileLibrary $files,
@@ -88,6 +89,11 @@ final readonly class QuestionFiles implements GrantsFileAccess
         foreach ($links as $link) {
             $versionIds[] = $link->question_version_id;
             $courseIds[] = $link->version->question->bank->course_id;
+        }
+
+        // An image of an import that a teacher is looking through.
+        foreach (ImportFile::query()->where('file_id', $fileId)->with('batch.bank')->get() as $staged) {
+            $courseIds[] = $staged->batch->bank->course_id;
         }
 
         foreach (array_unique(array_filter($courseIds)) as $courseId) {

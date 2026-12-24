@@ -89,4 +89,51 @@
     gap: var(--space-1) var(--space-3);
     min-block-size: 44px;
   }
+
+  .k-import {
+    display: grid;
+    gap: var(--space-4);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .k-import__item {
+    display: grid;
+    gap: var(--space-2);
+    padding-block-end: var(--space-4);
+    border-block-end: var(--stroke-hairline) solid var(--line);
+    overflow-wrap: anywhere;
+  }
+
+  .k-import__notes {
+    display: grid;
+    gap: var(--space-1);
+    margin: 0;
+    padding-inline-start: var(--space-5);
+  }
+
+  .k-import__question > summary {
+    display: flex;
+    align-items: center;
+    min-block-size: 44px;
+    color: var(--primary);
+    cursor: pointer;
+  }
+
+  .k-import__category {
+    padding-inline-start: calc((var(--k-depth, 1) - 1) * var(--space-4));
+    margin-block-start: var(--space-3);
+  }
+
+  .k-import__sample {
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .k-import__bar {
+    display: grid;
+    justify-items: start;
+    gap: var(--space-3);
+  }
 }

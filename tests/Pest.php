@@ -14,6 +14,6 @@ pest()->extend(TestCase::class)
         $this->withoutVite();
         $this->freezeSecond();
     })
-    ->in('../Modules/*/tests/Feature', '../Modules/*/tests/Unit');
+    ->in('../Modules/*/tests/Feature', '../Modules/*/tests/Unit', 'Feature');
 
 pest()->extend(TestCase::class)->in('Architecture');

@@ -14,7 +14,7 @@ final readonly class QuestionTab implements ProvidesCourseTabs
     public function tabs(CourseAccessData $course): array
     {
         return $course->can(Ability::PreviewQuizzes)
-            ? [new CourseTabData('questions', __('questions.title'), route('questions.index', $course->courseId, false), 40)]
+            ? [new CourseTabData('questions', __('questions.title'), route('questions.index', $course->courseId, false), 50)]
             : [];
     }
 }

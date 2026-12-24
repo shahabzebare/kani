@@ -6,6 +6,7 @@ import {
     AppLink,
     Badge,
     Button,
+    ButtonLink,
     Card,
     Columns,
     ConfirmDialog,
@@ -126,15 +127,20 @@ export default function Index({ course, categories, questions, pages, filter, ca
             tab="questions"
             actions={
                 canChange ? (
-                    <Button
-                        icon="plus"
-                        variant="primary"
-                        onClick={() => {
-                            setOpen({ name: 'new' });
-                        }}
-                    >
-                        {t('questions.form.new')}
-                    </Button>
+                    <Row>
+                        <ButtonLink icon="upload" href={listUrl(`${address}/import`, { category: filter.category })}>
+                            {t('questions.import.open')}
+                        </ButtonLink>
+                        <Button
+                            icon="plus"
+                            variant="primary"
+                            onClick={() => {
+                                setOpen({ name: 'new' });
+                            }}
+                        >
+                            {t('questions.form.new')}
+                        </Button>
+                    </Row>
                 ) : null
             }
         >

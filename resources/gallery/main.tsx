@@ -43,7 +43,7 @@ import {
 } from './pages/Courses';
 import { Dashboard } from './pages/Dashboard';
 import { Inbox, NotificationLog, NotificationRules, NotificationSettings } from './pages/Notifications';
-import { BankQuestion, EditQuestion, NewQuestion, QuestionBank } from './pages/Questions';
+import { BankQuestion, EditQuestion, ImportCheck, ImportDone, ImportLetters, ImportQuestions, NewQuestion, QuestionBank } from './pages/Questions';
 import { ExamPage, MarkingQueue, NewQuiz, QuizForStaff, QuizLayout, QuizReceipt, QuizResults, QuizReview, QuizStart } from './pages/Quizzes';
 import { GradebookSetup, GradeColumn, GradeHistory, Grades, OwnCourseGrades, OwnGrades, StudentGrades } from './pages/Grades';
 import { sharedProps } from './samples';
@@ -67,6 +67,10 @@ const pages: Readonly<Record<string, ComponentType>> = {
     'quiz-marking': MarkingQueue,
     questions: QuestionBank,
     question: BankQuestion,
+    import: ImportQuestions,
+    'import-preview': ImportCheck,
+    'import-letters': ImportLetters,
+    'import-done': ImportDone,
     'new-question': NewQuestion,
     'edit-question': EditQuestion,
     gradebook: Grades,

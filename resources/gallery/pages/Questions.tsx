@@ -5,6 +5,9 @@ import type { CourseHeader } from '@/ui';
 
 import type { Choice } from '../../../Modules/Questions/resources/js/components/content';
 import type { BankCategory, QuestionRow } from '../../../Modules/Questions/resources/js/components/types';
+import type { ImportItem, ImportSummary } from '../../../Modules/Questions/resources/js/components/importTypes';
+import Import from '../../../Modules/Questions/resources/js/pages/Import';
+import ImportPreview, { type ImportPreviewProps } from '../../../Modules/Questions/resources/js/pages/ImportPreview';
 import Index from '../../../Modules/Questions/resources/js/pages/Index';
 import Question from '../../../Modules/Questions/resources/js/pages/Question';
 import QuestionForm from '../../../Modules/Questions/resources/js/pages/QuestionForm';
@@ -125,6 +128,127 @@ export function EditQuestion(): ReactNode {
             }}
             uses={[{ title: s('quiz4'), url: '/quiz-staff', attempts: 38 }]}
             action="/questions/2"
+        />
+    );
+}
+
+function importSummary(values: Partial<ImportSummary> = {}): ImportSummary {
+    return {
+        id: 7,
+        fileName: 'questions-CS301-top-20261224.xml',
+        status: 'preview_ready',
+        samples: [],
+        counts: { ok: 41, warning: 3, duplicate: 1, error: 1, unsupported: 12 },
+        failure: null,
+        failureDetail: null,
+        createdAt: '2026-12-24T09:10:00Z',
+        expiresAt: '2027-01-23T09:10:00Z',
+        ...values,
+    };
+}
+
+function importItem(position: number, values: Pick<ImportItem, 'name' | 'status'> & Partial<ImportItem>): ImportItem {
+    return {
+        id: position,
+        position,
+        line: position * 24,
+        sourceType: 'multichoice',
+        kind: 'single_choice',
+        category: null,
+        isWanted: values.status === 'ok' || values.status === 'warning',
+        notes: [],
+        question: null,
+        answerKey: null,
+        duplicateOf: null,
+        questionId: null,
+        ...values,
+    };
+}
+
+export function importPreview(locale: Locale, summary: Partial<ImportSummary> = {}): ImportPreviewProps {
+    const s = (key: Parameters<typeof sample>[1]): string => sample(locale, key);
+
+    return {
+        course: courseWithBank(locale),
+        import: importSummary(summary),
+        items: [
+            importItem(1, {
+                name: s('question'),
+                status: 'ok',
+                category: s('normalization'),
+                question: {
+                    versionId: 0,
+                    kind: 'single_choice',
+                    text: `<p>${s('question')}</p>`,
+                    options: [
+                        { id: 'aaaaaaaa', text: `<p>${s('firstForm')}</p>` },
+                        { id: 'bbbbbbbb', text: `<p>${s('secondForm')}</p>` },
+                    ],
+                    minWords: null,
+                    maxWords: null,
+                    lines: null,
+                    template: null,
+                },
+                answerKey: { correctOptions: ['bbbbbbbb'], acceptedTexts: [], generalFeedback: `<p>${s('thirdFormHint')}</p>`, graderInfo: null },
+            }),
+            importItem(2, { name: s('keysRight'), status: 'warning', kind: 'multi_choice', category: s('normalization'), notes: [{ code: 'image_missing', params: { name: 'er-diagram.png' } }] }),
+            importItem(3, { name: s('dependencies'), status: 'unsupported', sourceType: 'matching', kind: null, notes: [{ code: 'unsupported', params: {} }] }),
+            importItem(4, { name: s('howManyRows'), status: 'error', sourceType: 'numerical', kind: 'numerical', notes: [{ code: 'no_answers', params: {} }] }),
+            importItem(5, { name: s('explainIndex'), status: 'duplicate', kind: 'essay', duplicateOf: 6 }),
+        ],
+        pages: { page: 1, perPage: 50, total: 58 },
+        status: null,
+        wanted: 44,
+        unsupported: { cloze: 8, matching: 3, coderunner: 1 },
+        fileCategories: [
+            { id: 1, name: s('normalization'), depth: 1, questions: 40, categoryId: 2 },
+            { id: 2, name: s('dependencies'), depth: 2, questions: 4, categoryId: null },
+        ],
+        categories: bankCategories(locale),
+    };
+}
+
+export function ImportQuestions(): ReactNode {
+    const { locale } = useLocale();
+
+    return (
+        <Import
+            course={courseWithBank(locale)}
+            categories={bankCategories(locale)}
+            categoryId={2}
+            maxBytes={50 * 1024 * 1024}
+            recent={[importSummary({ status: 'completed' }), importSummary({ id: 6, fileName: 'midterm-2019.gift', status: 'awaiting_encoding', createdAt: '2026-12-22T09:10:00Z' })]}
+        />
+    );
+}
+
+export function ImportCheck(): ReactNode {
+    return <ImportPreview {...importPreview(useLocale().locale)} />;
+}
+
+export function ImportLetters(): ReactNode {
+    return (
+        <ImportPreview
+            {...importPreview(useLocale().locale, {
+                status: 'awaiting_encoding',
+                fileName: 'midterm-2019.gift',
+                samples: [
+                    { encoding: 'windows-1256', lines: ['ما هي عاصمة العراق؟'] },
+                    { encoding: 'windows-1252', lines: ['ãÇ åí ÚÇÕãÉ ÇáÚÑÇÞ¿'] },
+                    { encoding: 'ISO-8859-6', lines: ['ك… هو ظ…صكة …ظظ…'] },
+                ],
+            })}
+        />
+    );
+}
+
+export function ImportDone(): ReactNode {
+    const preview = importPreview(useLocale().locale, { status: 'completed', counts: { imported: 44, skipped: 1, error: 1, unsupported: 12 } });
+
+    return (
+        <ImportPreview
+            {...preview}
+            items={preview.items.map((item) => (item.isWanted ? { ...item, status: 'imported', question: null, questionId: item.id } : item))}
         />
     );
 }

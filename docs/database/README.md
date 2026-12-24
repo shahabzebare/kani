@@ -11,6 +11,7 @@ The reference schema for Kani v1 on PostgreSQL 16 or newer. It is plain SQL, so 
 The module's own migrations are then the truth, and this folder is the design they started from. Known differences:
 
 - **Quizzes** adds `quiz_attempts.marks_sent`, `quizzes.marks_released_at` and four partial indexes, so that marking, sending marks to the gradebook and releasing them can all continue after a crash. It leaves out columns that no feature uses yet: `overdue_handling`, `decimal_places`, `question_decimal_places`, `names_revealed_at`, `structure_locked_at`, `password_verified_at` and the pinned question version on a slot.
+- **Notifications** adds the state `sending` to `email_digests`, stores the activity as `content_item_id`, always requires `dedupe_key`, and has partial indexes for the daily summary, the WhatsApp limits and messages that got stuck.
 
 ## Loading it
 
