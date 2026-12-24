@@ -20,6 +20,7 @@ use Modules\Courses\Queries\CourseQuery;
  * @property-read int $org_unit_id
  * @property-read int|null $term_id
  * @property-read string $code
+ * @property-read string|null $sis_code the course's code in the student system, when it comes from there
  * @property-read string $title
  * @property-read string|null $alt_title the title in another language
  * @property-read string|null $summary

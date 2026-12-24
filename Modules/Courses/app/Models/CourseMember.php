@@ -11,6 +11,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Modules\Courses\Database\Factories\CourseMemberFactory;
 use Modules\Courses\Enums\CourseRole;
+use Modules\Courses\Enums\MemberSource;
 use Modules\Courses\Enums\MemberStatus;
 use Modules\Courses\Queries\CourseMemberQuery;
 
@@ -19,6 +20,7 @@ use Modules\Courses\Queries\CourseMemberQuery;
  * @property-read int $course_id
  * @property-read int $user_id
  * @property-read CourseRole $role
+ * @property-read MemberSource $role_managed_by who decides the role: staff, or the student system
  * @property-read MemberStatus $status
  * @property-read string|null $status_reason
  * @property-read CarbonImmutable|null $starts_at
@@ -36,6 +38,9 @@ final class CourseMember extends Model
     /** @use HasFactory<CourseMemberFactory> */
     use HasFactory;
 
+    /** The status reason of a member whom the student system no longer lists. */
+    public const string REMOVED_BY_STUDENT_SYSTEM = 'sis_removed';
+
     /**
      * @return array<string, string>
      */
@@ -43,6 +48,7 @@ final class CourseMember extends Model
     {
         return [
             'role' => CourseRole::class,
+            'role_managed_by' => MemberSource::class,
             'status' => MemberStatus::class,
             'starts_at' => 'immutable_datetime',
             'ends_at' => 'immutable_datetime',

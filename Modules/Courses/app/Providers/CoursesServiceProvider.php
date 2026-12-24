@@ -18,6 +18,7 @@ use Modules\Courses\Contracts\CourseContents;
 use Modules\Courses\Contracts\CourseHeader;
 use Modules\Courses\Contracts\CourseMembers;
 use Modules\Courses\Contracts\ProvidesCourseTabs;
+use Modules\Courses\Contracts\SyncsCourses;
 use Modules\Courses\Jobs\RunEmptyOldBins;
 use Modules\Courses\Services\CourseNeedsUnit;
 use Modules\Courses\Services\CourseRecords;
@@ -27,6 +28,7 @@ use Modules\Courses\Services\EloquentCourseAccess;
 use Modules\Courses\Services\EloquentCourseContents;
 use Modules\Courses\Services\EloquentCourseMembers;
 use Modules\Courses\Services\LinkedContentFiles;
+use Modules\Courses\Services\StudentSystemCourses;
 use Modules\Courses\Services\TabbedCourseHeader;
 use Modules\Files\Contracts\GrantsFileAccess;
 use Modules\Users\Contracts\KeepsAccounts;
@@ -43,6 +45,7 @@ final class CoursesServiceProvider extends ServiceProvider
         CourseContents::class => EloquentCourseContents::class,
         CourseHeader::class => TabbedCourseHeader::class,
         CourseMembers::class => EloquentCourseMembers::class,
+        SyncsCourses::class => StudentSystemCourses::class,
     ];
 
     public function register(): void

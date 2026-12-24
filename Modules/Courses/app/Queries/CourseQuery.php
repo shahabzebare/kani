@@ -9,6 +9,7 @@ use Illuminate\Database\Query\JoinClause;
 use Modules\Courses\Enums\CourseListStatus;
 use Modules\Courses\Enums\CourseRole;
 use Modules\Courses\Enums\MemberStatus;
+use Modules\Courses\Models\AcademicTerm;
 use Modules\Courses\Models\Course;
 use Modules\Users\Data\Reach;
 use Modules\Users\Enums\Ability;
@@ -21,6 +22,17 @@ final class CourseQuery extends Builder
     public function notDeleted(): self
     {
         return $this->whereNull('courses.deleted_at');
+    }
+
+    /**
+     * The courses of one term that the student system may change.
+     */
+    public function fromStudentSystem(string $termCode): self
+    {
+        return $this->notDeleted()
+            ->whereNotNull('sis_code')
+            ->whereNull('archived_at')
+            ->whereIn('term_id', AcademicTerm::query()->where('sis_code', $termCode)->select('id'));
     }
 
     /**

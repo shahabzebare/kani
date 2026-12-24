@@ -32,6 +32,7 @@ import {
 import { Dashboard } from './pages/Dashboard';
 import { Grades } from './pages/Grades';
 import { Quiz } from './pages/Quiz';
+import { SyncConnection, SyncOverview, SyncProblems, SyncRun, SyncStart } from './pages/StudentSystem';
 import { sharedProps } from './samples';
 
 import '../css/app.css';
@@ -69,6 +70,11 @@ const pages: Readonly<Record<string, ComponentType>> = {
     profile: OwnProfile,
     settings: OwnSettings,
     'change-password': OwnPassword,
+    'student-system': SyncOverview,
+    'student-system-start': SyncStart,
+    sync: SyncRun,
+    'sync-problems': SyncProblems,
+    'sync-connection': SyncConnection,
 };
 
 const focusPages: ReadonlySet<string> = new Set(['quiz', 'sign-in', 'change-password']);

@@ -1,0 +1,15 @@
+{
+    "name": "kani/sis",
+    "description": "Reads people, structure, courses and enrolments from the student system.",
+    "autoload": {
+        "psr-4": {
+            "Modules\\Sis\\": "app/",
+            "Modules\\Sis\\Database\\Factories\\": "database/factories/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Modules\\Sis\\Tests\\": "tests/"
+        }
+    }
+}

@@ -102,7 +102,7 @@ final readonly class AccountController
                 'staffNumber' => $user->staff_number,
                 'phone' => $user->phone,
                 'isEmailConfirmed' => $user->email_verified_at !== null,
-                'statusReason' => $user->status_reason,
+                'statusReason' => $user->status_reason === User::CLOSED_BY_STUDENT_SYSTEM ? __('users.closed_by_sis') : $user->status_reason,
                 'statusChangedAt' => $user->status_changed_at?->toIso8601String(),
                 'lockedUntil' => $user->locked_until?->isFuture() === true ? $user->locked_until->toIso8601String() : null,
                 'temporaryPasswordExpiresAt' => $user->temp_password_expires_at?->toIso8601String(),

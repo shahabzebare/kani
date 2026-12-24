@@ -15,4 +15,6 @@ enum Queue: string
     case Notifications = 'notifications';
     case Default = 'default';
     case Imports = 'imports';
+    /** The student system sync, on the "long" connection. */
+    case Sis = 'sis';
 }

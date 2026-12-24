@@ -2,5 +2,6 @@
     "Core": true,
     "Users": true,
     "Files": true,
-    "Courses": true
+    "Courses": true,
+    "Sis": true
 }

@@ -51,6 +51,7 @@ const text = {
     opens: ['ڤەدبیت', 'دەکرێتەوە', 'Vedibe', 'يُفتح', 'Opens'],
     wasDue: ['دوماهیک بوو', 'کۆتایی بوو', 'Dawî bû', 'كان الموعد', 'Was due'],
     week13: ['حەفتیا 13: ترانزاکشن', 'هەفتەی 13: ترانزاکشن', 'Hefteya 13: Transaksiyon', 'الأسبوع 13: المعاملات', 'Week 13: Transactions'],
+    studentSystem: ['سیستەمێ قوتابیان', 'سیستەمی خوێندکاران', 'Sîstema xwendekaran', 'نظام الطلاب', 'Student system'],
     everyCourse: ['هەمی کۆرس', 'هەموو کۆرسەکان', 'Hemû kurs', 'جميع المقررات', 'All courses'],
     terms: ['وەرز', 'وەرزەکان', 'Demsal', 'الفصول', 'Terms'],
     dependencies: ['گرێدانێن کاری', 'پەیوەستی کرداری', 'Girêdanên fonksiyonî', 'الاعتماديات الوظيفية', 'Functional dependencies'],
