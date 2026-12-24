@@ -20,6 +20,7 @@ export function sharedProps(locale: Locale, appearance: Pick<SharedProps['appear
                 { key: 'dashboard', label: sample(locale, 'dashboard'), href: '/dashboard', icon: 'home', badge: null },
                 { key: 'course', label: sample(locale, 'courses'), href: '/courses', icon: 'courses', badge: null },
                 { key: 'quiz', label: sample(locale, 'quizzes'), href: '/quiz', icon: 'clock', badge: 1 },
+                { key: 'announcements', label: sample(locale, 'announcements'), href: '/announcements', icon: 'megaphone', badge: null },
                 { key: 'grades', label: sample(locale, 'grades'), href: '/grades', icon: 'grades', badge: null },
                 { key: 'components', label: sample(locale, 'components'), href: '/components', icon: 'settings', badge: null },
             ],
@@ -32,7 +33,7 @@ export function sharedProps(locale: Locale, appearance: Pick<SharedProps['appear
                         { key: 'assignment', label: sample(locale, 'assignment4'), href: '/assignment', icon: 'file', badge: null },
                         { key: 'submissions', label: sample(locale, 'toGrade'), href: '/submissions', icon: 'check', badge: 4 },
                         { key: 'assignments', label: sample(locale, 'homework'), href: '/assignments', icon: 'page', badge: null },
-                        { key: 'discussions', label: sample(locale, 'discussions'), href: '/components/people', icon: 'message', badge: 3 },
+                        { key: 'discussions', label: sample(locale, 'discussions'), href: '/discussions', icon: 'message', badge: 3 },
                     ],
                 },
                 {

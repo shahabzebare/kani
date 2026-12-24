@@ -31,32 +31,6 @@
     font: 400 var(--type-small) var(--font-sans);
   }
 
-  .k-work-files {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-2);
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-
-  .k-work-files > li {
-    display: flex;
-    align-items: center;
-    gap: var(--space-2);
-    padding-inline-start: var(--space-3);
-    border: var(--stroke-hairline) solid var(--line);
-    border-radius: var(--radius-md);
-    background: var(--paper-raised);
-  }
-
-  .k-work-files__name {
-    flex: 1;
-    min-inline-size: 0;
-    overflow-wrap: anywhere;
-  }
-
-  .k-work-files__size,
   .k-saved,
   .k-words,
   .k-grade__note,

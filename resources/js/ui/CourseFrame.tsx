@@ -5,7 +5,7 @@ import { useT } from '@/i18n';
 
 import { Alert } from './Alert';
 import { Badge } from './Badge';
-import { Breadcrumbs } from './Breadcrumbs';
+import { Breadcrumbs, type Crumb } from './Breadcrumbs';
 import { Code, PageHeader, Row, Stack } from './Layout';
 import { TabNav } from './Tabs';
 
@@ -35,6 +35,8 @@ type Place =
     | {
           /** The title of a page one step inside the course, such as an assignment. */
           readonly title: string;
+          /** The pages between the course and this one, such as the discussion of a topic. */
+          readonly trail?: readonly Crumb[];
       };
 
 /** The top of every page inside a course. */
@@ -45,7 +47,7 @@ export function CourseFrame({ course, actions, meta, children, ...place }: Cours
     return (
         <Stack>
             <Head title={inside ? place.title : course.title} />
-            {inside ? <Breadcrumbs trail={[{ label: course.code, href: course.url }]} current={place.title} /> : null}
+            {inside ? <Breadcrumbs trail={[{ label: course.code, href: course.url }, ...(place.trail ?? [])]} current={place.title} /> : null}
             <PageHeader
                 title={inside ? place.title : course.title}
                 meta={

@@ -1,6 +1,7 @@
 {
     "users.ability": "يستطيع",
     "users.ability.access.check": "التحقق من الصلاحيات",
+    "users.ability.announcements.broadcast": "نشر الإعلانات لوحدة أو للجامعة كلها",
     "users.ability.announcements.post": "نشر الإعلانات",
     "users.ability.assignment.grade": "تقييم الواجبات",
     "users.ability.assignment.release_grades": "إعلان درجات الواجبات",

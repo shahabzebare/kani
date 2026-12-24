@@ -1,0 +1,17 @@
+{
+    "name": "Communication",
+    "alias": "communication",
+    "description": "Announcements and discussions.",
+    "priority": 100,
+    "dependencies": [
+        "Core",
+        "Users",
+        "Files",
+        "Courses",
+        "Notifications"
+    ],
+    "providers": [
+        "Modules\\Communication\\Providers\\CommunicationServiceProvider"
+    ],
+    "files": []
+}

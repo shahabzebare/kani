@@ -22,6 +22,7 @@ import {
     SubmittedWork,
     TeacherAssignment,
 } from './pages/Assignments';
+import { DiscussionBoard, DiscussionList, DiscussionTopic, EveryAnnouncement, NewDiscussion, NewTopic, NewsOfCourse, ReadAnnouncement, WriteAnnouncement } from './pages/Communication';
 import { Components } from './pages/Components';
 import {
     AddFiles,
@@ -106,6 +107,15 @@ const pages: Readonly<Record<string, ComponentType>> = {
     grader: GradeStudent,
     'late-rules': LateRulesOfUniversity,
     'late-rules-assignment': LateRulesOfAssignment,
+    announcements: EveryAnnouncement,
+    'course-announcements': NewsOfCourse,
+    announcement: ReadAnnouncement,
+    'announcement-form': WriteAnnouncement,
+    'course-discussions': DiscussionList,
+    discussions: DiscussionBoard,
+    'discussion-form': NewDiscussion,
+    topics: DiscussionTopic,
+    'new-topic': NewTopic,
     'sign-in': SignInPage,
     users: AdminAccounts,
     'new-user': AdminAccountForm,
@@ -126,6 +136,9 @@ const pages: Readonly<Record<string, ComponentType>> = {
 const focusPages: ReadonlySet<string> = new Set(['quiz', 'quiz-receipt', 'sign-in', 'change-password']);
 /** Pages whose links are made in the browser keep their real addresses. */
 const addresses: readonly (readonly [pattern: RegExp, name: string])[] = [
+    [/^\/discussions\/\d+\/topics\/create/, 'new-topic'],
+    [/^\/courses\/\d+\/announcements/, 'course-announcements'],
+    [/^\/courses\/\d+\/discussions/, 'course-discussions'],
     [/^\/courses\/\d+\/grades\/columns/, 'grade-column'],
     [/^\/courses\/\d+\/grades\/students/, 'student-grades'],
     [/^\/courses\/\d+\/grades\/setup/, 'gradebook-setup'],

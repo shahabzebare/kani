@@ -70,6 +70,7 @@
     "ui.course_parts": "صفحات المقرر",
     "ui.course_progress": "التقدم في :course",
     "ui.dismiss": "تجاهل",
+    "ui.download_file": "تنزيل :file",
     "ui.drop_file": "أفلت ملفك هنا أو اختر ملفاً",
     "ui.edit": "تعديل",
     "ui.file_too_big": "حجم :file هو :size. يجب ألا يتجاوز الملف :max.",

@@ -1,11 +1,10 @@
 import type { ReactNode } from 'react';
 
 import { useFormat } from '@/i18n';
-import { Alert, Button, Card, Code, Prose, Row, Stack, useToast } from '@/ui';
+import { Alert, Button, Card, Code, FileList, Prose, Row, Stack, useToast } from '@/ui';
 
 import { useLateWords } from './lateWords';
 import type { Grade, Submission } from './types';
-import { WorkFiles } from './WorkFiles';
 import { useAssignmentT } from './words';
 
 import './assignment.css';
@@ -53,7 +52,7 @@ export function WorkContent({ submission }: { readonly submission: Submission })
 
     return (
         <Stack gap={4}>
-            {submission.files.length === 0 ? null : <WorkFiles files={submission.files} />}
+            {submission.files.length === 0 ? null : <FileList files={submission.files} />}
             {submission.text === null || submission.text === '' ? null : (
                 <div>
                     <Prose html={submission.text} />
@@ -90,7 +89,7 @@ export function OwnGrade({ grade, maxPoints }: { readonly grade: Grade; readonly
                     </div>
                 )}
                 {feedback === null || feedback === '' ? null : <Prose html={feedback} />}
-                {files.length === 0 ? null : <WorkFiles files={files} />}
+                {files.length === 0 ? null : <FileList files={files} />}
                 <p className="k-grade__note">{[gradedBy, releasedAt === null ? null : date(releasedAt)].filter((part) => part !== null).join(' · ')}</p>
             </Stack>
         </Card>

@@ -14,7 +14,6 @@
     "assignments.facts.text": "نووسین",
     "assignments.facts.text_any": "هەر درێژییەک",
     "assignments.facts.text_limit": "تا :count وشە|تا :count وشە",
-    "assignments.files.download": "داگرتنی :file",
     "assignments.files.rule": ":types، تا :size",
     "assignments.files.too_big": ":name لە :max گەورەترە.",
     "assignments.files.too_many": "دەتوانیت زۆرترین :max فایل بنێریت.",

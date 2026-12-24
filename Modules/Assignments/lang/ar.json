@@ -14,7 +14,6 @@
     "assignments.facts.text": "نص مكتوب",
     "assignments.facts.text_any": "أي طول",
     "assignments.facts.text_limit": "بلا كلمات|حتى كلمة واحدة|حتى كلمتين|حتى :count كلمات|حتى :count كلمة|حتى :count كلمة",
-    "assignments.files.download": "تنزيل :file",
     "assignments.files.rule": ":types، حتى :size",
     "assignments.files.too_big": "حجم :name أكبر من :max.",
     "assignments.files.too_many": "الحد الأقصى لعدد الملفات هو :max.",

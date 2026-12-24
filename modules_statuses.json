@@ -7,5 +7,7 @@
     "Assignments": true,
     "Questions": true,
     "Quizzes": true,
+    "Notifications": true,
+    "Communication": true,
     "Sis": true
 }

@@ -1,0 +1,15 @@
+{
+    "name": "kani/communication",
+    "description": "Announcements and discussions.",
+    "autoload": {
+        "psr-4": {
+            "Modules\\Communication\\": "app/",
+            "Modules\\Communication\\Database\\Factories\\": "database/factories/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Modules\\Communication\\Tests\\": "tests/"
+        }
+    }
+}

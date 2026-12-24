@@ -2,12 +2,11 @@ import { useForm } from '@inertiajs/react';
 import { useState, type ReactNode } from 'react';
 
 import { useFormat } from '@/i18n';
-import { Alert, Button, Checkbox, Details, EditorField, Form, Prose, Stack, TextField, UploadField, useUploads } from '@/ui';
+import { Alert, Button, Checkbox, Details, EditorField, FileList, Form, Prose, Stack, TextField, UploadField, useUploads } from '@/ui';
 
 import { readPoints } from '../readPoints';
 import { useLateWords } from './lateWords';
 import type { Assignment, Grade } from './types';
-import { WorkFiles } from './WorkFiles';
 import { useAssignmentT } from './words';
 
 import './assignment.css';
@@ -55,7 +54,7 @@ export function GradeForm({ assignment, grade, penalty, overridePoints, canGrade
                     <Details items={[{ key: 'grade', label: t('assignments.grader.grade'), value: grade === null || grade.finalPoints === null ? '—' : <bdi dir="ltr">{`${number(grade.finalPoints)} / ${number(maxPoints)}`}</bdi> }]} />
                 )}
                 {grade === null || grade.feedback === null ? null : <Prose html={grade.feedback} />}
-                {grade === null || grade.files.length === 0 ? null : <WorkFiles files={grade.files} />}
+                {grade === null || grade.files.length === 0 ? null : <FileList files={grade.files} />}
             </Stack>
         );
     }

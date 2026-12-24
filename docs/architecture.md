@@ -24,7 +24,7 @@ A module may only use modules above it in this table. Each module lists the ones
 | Dashboard | Dashboard and deadlines |
 | Reports | Fixed reports |
 
-Core, Users, Files, Courses, Grades, Assignments, Questions, Quizzes and Sis exist so far. Create the next one with `php artisan module:make Notifications`, then `composer dump-autoload`.
+Core, Users, Files, Courses, Grades, Assignments, Questions, Quizzes, Communication and Sis exist so far, and the contract of Notifications. Create the next one with `php artisan module:make Audit`, then `composer dump-autoload`.
 
 ## Inside a module
 
@@ -77,6 +77,8 @@ The type then appears in "Add content", on the course page, in the recycle bin a
 **Using questions.** `Modules\Questions\Contracts\QuestionBank` finds questions and `QuestionEngine` shows, checks and marks them. Both work with version ids, because a question that a student has met never changes: an edit makes a new version. A module that gives questions to students implements `UsesQuestions`, so that the bank deletes nothing that is still needed.
 
 **Adding a page to every course.** Tag an implementation of `ProvidesCourseTabs`, and give the page the result of `CourseHeader::of()` as its `course`.
+
+**Telling something at the top of a course.** Tag an implementation of `ProvidesCourseNotices`. It is asked on every visit of the course page, so one query at most. Communication shows new and pinned announcements there. For the latest announcements of one person, from all courses, use its `LatestAnnouncements` contract.
 
 **In the database.** A foreign key may point to a table of a module above in the table. Code never queries or joins another module's tables, with one exception:
 

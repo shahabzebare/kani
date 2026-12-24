@@ -18,6 +18,7 @@ export { DiscussionPost } from './DiscussionPost';
 export { EmptyState } from './EmptyState';
 export { EditorField } from './EditorField';
 export { Field, Select, TextArea, TextField, type SelectOption } from './Field';
+export { FileList } from './FileList';
 export { FileDrop, FileRow } from './FileUpload';
 export { Icon, isIconName, type IconName } from './Icon';
 export { Card, Code, Columns, cssVars, Details, Form, Grid, Narrow, PageHeader, Row, Stack } from './Layout';

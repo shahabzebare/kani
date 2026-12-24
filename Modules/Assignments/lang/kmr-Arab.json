@@ -14,7 +14,6 @@
     "assignments.facts.text": "نڤیسین",
     "assignments.facts.text_any": "هەر درێژاهیەک",
     "assignments.facts.text_limit": "هەتا :count پەیڤێ|هەتا :count پەیڤان",
-    "assignments.files.download": "داگرتنا :file",
     "assignments.files.rule": ":types، هەتا :size",
     "assignments.files.too_big": ":name ژ :max مەزنترە.",
     "assignments.files.too_many": "تو دشێی هەتا :max فایلان بهنێری.",
