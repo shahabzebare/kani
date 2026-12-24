@@ -134,6 +134,6 @@ it('finds one of my courses by code or title', function (): void {
 it('puts courses in the menu', function (): void {
     $this->get('/')->assertInertia(fn ($page) => $page->where('navigation.primary', []));
     $this->actingAs($this->student)->get('/courses')->assertInertia(fn ($page) => $page
-        ->where('navigation.primary.0.key', 'courses')
+        ->where('navigation.primary.1.key', 'courses')
         ->where('navigation.sections', []));
 });

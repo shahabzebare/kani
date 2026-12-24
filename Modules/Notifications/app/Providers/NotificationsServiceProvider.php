@@ -15,6 +15,7 @@ use Modules\Assignments\Events\DueDateMovedEarlier;
 use Modules\Assignments\Events\GradesReleased;
 use Modules\Assignments\Events\WorkReturned;
 use Modules\Assignments\Events\WorkSubmitted;
+use Modules\Core\Contracts\ProvidesAttention;
 use Modules\Core\Contracts\ProvidesNavigation;
 use Modules\Core\Contracts\SharesPageProps;
 use Modules\Courses\Events\CourseMembersAdded;
@@ -37,6 +38,7 @@ use Modules\Notifications\Listeners\SyncTypesAfterMigrating;
 use Modules\Notifications\Services\NotificationLinks;
 use Modules\Notifications\Services\OwnNotifications;
 use Modules\Notifications\Services\QueuedNotifier;
+use Modules\Notifications\Services\SendingAttention;
 use Modules\Quizzes\Events\AttemptSubmitted;
 use Modules\Quizzes\Events\QuizRescheduled;
 use Modules\Users\Events\AccountAnonymised;
@@ -55,6 +57,7 @@ final class NotificationsServiceProvider extends ServiceProvider
 
     public function register(): void
     {
+        $this->app->tag(SendingAttention::class, ProvidesAttention::class);
         $this->app->tag(OwnNotifications::class, ProvidesNotificationTypes::class);
         $this->app->tag(NotificationLinks::class, [ProvidesNavigation::class, SharesPageProps::class]);
 

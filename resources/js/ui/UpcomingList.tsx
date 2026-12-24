@@ -17,6 +17,8 @@ export interface UpcomingItem {
     /** "Due 23:59" */
     readonly detail: string;
     readonly status?: Status;
+    /** Such as "Hidden". */
+    readonly badge?: ReactNode;
 }
 
 interface UpcomingListProps {
@@ -25,7 +27,7 @@ interface UpcomingListProps {
     readonly action?: ReactNode;
 }
 
-/** The next three to five deadlines, soonest first, overdue ones on top. */
+/** Deadlines, soonest first, overdue ones on top. */
 export function UpcomingList({ title, items, action }: UpcomingListProps): ReactNode {
     const { dayTile } = useFormat();
 
@@ -44,6 +46,7 @@ export function UpcomingList({ title, items, action }: UpcomingListProps): React
                             <span className="k-due__line">
                                 <span className="k-due__title">{item.title}</span>
                                 {item.status === undefined ? null : <StatusBadge status={item.status} />}
+                                {item.badge}
                             </span>
                             <span className="k-due__meta">
                                 <Code>{item.courseCode}</Code> · {item.detail}

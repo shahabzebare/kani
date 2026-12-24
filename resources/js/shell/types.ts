@@ -21,6 +21,8 @@ export interface NavSection {
 
 export interface ShellUser {
     readonly name: string;
+    /** For a greeting. */
+    readonly givenName: string;
     readonly initials: string;
     readonly profileUrl: string | null;
     readonly settingsUrl: string | null;

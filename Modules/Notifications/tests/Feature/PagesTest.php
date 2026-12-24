@@ -14,6 +14,7 @@ use Modules\Notifications\Models\Delivery;
 use Modules\Notifications\Models\Notification;
 use Modules\Notifications\Models\NotificationSettings;
 use Modules\Notifications\Models\PushSubscription;
+use Modules\Notifications\Services\WhatsAppStatus;
 use Modules\Users\Enums\StaffRole;
 use Modules\Users\Models\User;
 use Tests\Support\Campus;
@@ -356,4 +357,23 @@ describe('the administration', function (): void {
             ->and($down->refresh()->status)->toBe(DeliveryStatus::Sent)
             ->and($unsure->refresh()->status)->toBe(DeliveryStatus::Failed);
     });
+});
+
+it('tells the site admin on the home page when messages do not arrive', function (): void {
+    $admin = User::factory()->staff(StaffRole::SiteAdmin)->createOne();
+    $attention = fn (User $user): array => array_column(json_decode((string) json_encode($this->actingAs($user)->get('/')->assertOk()->inertiaProps('attention')), true), 'url', 'key');
+    $id = DB::table('notifications')->insertGetId(['user_id' => $admin->id, 'type_key' => 'enrolment.added', 'params' => '{}', 'dedupe_key' => 'x', 'priority' => 'normal', 'link_route' => 'home']);
+    $fail = fn (int $count, string $when): bool => DB::statement("insert into notification_deliveries (notification_id, channel, status, updated_at) select ?, 'email', 'failed', ? from generate_series(1, ?)", [$id, $when, $count]);
+    $fail(20, (string) now()->subDays(2));
+    $fail(9, (string) now());
+
+    expect($attention($admin))->toBe([]);
+
+    $fail(1, (string) now());
+    foreach (range(1, 3) as $ignored) {
+        resolve(WhatsAppStatus::class)->record(false);
+    }
+
+    expect($attention($admin))->toBe(['notifications.whatsapp' => '/admin/notifications', 'notifications.failed' => '/admin/notifications/log?status=failed'])
+        ->and($attention(User::factory()->staff(StaffRole::Registrar)->createOne()))->toBe([]);
 });

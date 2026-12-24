@@ -8,6 +8,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 use Inertia\Response;
+use Modules\Core\Contracts\ShowsHome;
 
 final readonly class HomeController
 {
@@ -16,6 +17,6 @@ final readonly class HomeController
         return $request->user() === null
             // The Users module has the sign-in page, and Core doesn't depend on it.
             ? Inertia::render('Welcome', ['signInUrl' => Route::has('login') ? route('login') : null])
-            : Inertia::render('Home');
+            : resolve(ShowsHome::class)->show($request);
     }
 }

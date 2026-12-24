@@ -34,9 +34,17 @@
     align-items: start;
   }
 
+  .k-columns--side-first > :last-child {
+    order: -1;
+  }
+
   @media (min-width: 1024px) {
     .k-columns {
       grid-template-columns: minmax(0, 1fr) 340px;
+    }
+
+    .k-columns--side-first > :last-child {
+      order: 0;
     }
   }
 

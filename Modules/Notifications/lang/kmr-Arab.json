@@ -1,6 +1,12 @@
 {
     "notifications.actions": "کریار بۆ «:title»",
     "notifications.all": "هەمی",
+    "notifications.attention.failed_action": "تۆمارێ ڤەکە",
+    "notifications.attention.failed_text": "ل تۆمارێ بنێڕە کا بۆچی، و دووبارە بهنێرە.",
+    "notifications.attention.failed_title": "پەیامێن سەرنەکەفتین د 24 دەمژمێرێن بۆری دا: :count",
+    "notifications.attention.whatsapp_action": "ڕێکخستنان ڤەکە",
+    "notifications.attention.whatsapp_text": "پەیام ل جهێ وێ ب ئیمەیل و مۆبایلێ دچن.",
+    "notifications.attention.whatsapp_title": "واتساپ کار ناکەت",
     "notifications.category.account": "هەژمارا تە",
     "notifications.category.administration": "ڕێڤەبەری",
     "notifications.category.announcements": "ڕاگەهاندن",

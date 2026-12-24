@@ -31,6 +31,7 @@ use Modules\Sis\Models\SyncProblemRecord;
 use Modules\Sis\Models\SyncRun;
 use Modules\Users\Data\SyncedPerson;
 use Modules\Users\Enums\AccountStatus;
+use Modules\Users\Enums\StaffRole;
 use Modules\Users\Events\AccountAnonymised;
 use Modules\Users\Models\User;
 use Tests\Support\FakeStudentSystem;
@@ -213,4 +214,25 @@ it('removes personal data from the log with the account', function (): void {
     expect($about->clone()->whereNotNull('after')->count())->toBe(0)
         ->and($about->count())->toBe(2)
         ->and(SyncProblemRecord::query()->count())->toBe(0);
+});
+
+it('tells on the home page what waits for a person, and only those who run the sync', function (): void {
+    $attention = fn (User $user): array => array_column(json_decode((string) json_encode($this->actingAs($user)->get('/')->assertOk()->inertiaProps('attention')), true), 'url', 'key');
+    $registrar = User::factory()->staff(StaffRole::Registrar)->createOne();
+
+    expect($attention($registrar))->toBe([]);
+
+    $run = halveEnrolments($this->sis);
+    SyncProblemRecord::query()->toBase()->insert(['code' => 'course_missing', 'entity' => 'course', 'external_id' => 'X1', 'details' => '{}', 'details_hash' => 'x', 'last_seen_run_id' => $run->id]);
+    SisConnection::query()->update(['consecutive_failures' => 2]);
+
+    expect($attention($registrar))->toBe(['sis.failing' => '/admin/student-system', 'sis.held' => "/admin/student-system/runs/{$run->id}", 'sis.problems' => '/admin/student-system/problems'])
+        ->and($attention($this->admin))->toBe([]);
+
+    // Whoever paused the sync knows that it doesn't run.
+    SisConnection::query()->update(['paused' => true]);
+    expect($attention($registrar))->not->toHaveKey('sis.failing');
+
+    SisConnection::query()->delete();
+    expect($attention($registrar))->toBe([]);
 });

@@ -8,6 +8,8 @@ use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Support\ServiceProvider;
 use Modules\Assignments\Activities\AssignmentActivity;
 use Modules\Assignments\Jobs\RunSendDeadlineReminders;
+use Modules\Assignments\ReadModels\AssignmentDeadlines;
+use Modules\Assignments\ReadModels\WaitingSubmissions;
 use Modules\Assignments\Services\AssignmentRecords;
 use Modules\Assignments\Services\AssignmentsNavigation;
 use Modules\Assignments\Services\AssignmentTabs;
@@ -16,6 +18,8 @@ use Modules\Assignments\Services\SubmissionFiles;
 use Modules\Core\Contracts\ProvidesNavigation;
 use Modules\Courses\Contracts\ActivityType;
 use Modules\Courses\Contracts\ProvidesCourseTabs;
+use Modules\Courses\Contracts\ProvidesDeadlines;
+use Modules\Courses\Contracts\ProvidesWaitingWork;
 use Modules\Files\Contracts\GrantsFileAccess;
 use Modules\Users\Contracts\KeepsAccounts;
 
@@ -23,6 +27,8 @@ final class AssignmentsServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
+        $this->app->tag(AssignmentDeadlines::class, ProvidesDeadlines::class);
+        $this->app->tag(WaitingSubmissions::class, ProvidesWaitingWork::class);
         $this->app->tag(AssignmentActivity::class, ActivityType::class);
         $this->app->tag([SubmissionFiles::class, FeedbackFiles::class], GrantsFileAccess::class);
         $this->app->tag(AssignmentTabs::class, ProvidesCourseTabs::class);

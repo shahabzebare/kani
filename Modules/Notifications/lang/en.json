@@ -1,6 +1,12 @@
 {
     "notifications.actions": "Actions for “:title”",
     "notifications.all": "All",
+    "notifications.attention.failed_action": "Open the log",
+    "notifications.attention.failed_text": "Look in the log for the reason, then send them again.",
+    "notifications.attention.failed_title": "Messages that failed in the last 24 hours: :count",
+    "notifications.attention.whatsapp_action": "Open the settings",
+    "notifications.attention.whatsapp_text": "Messages go by email and push instead.",
+    "notifications.attention.whatsapp_title": "WhatsApp is not working",
     "notifications.category.account": "Your account",
     "notifications.category.administration": "Administration",
     "notifications.category.announcements": "Announcements",
