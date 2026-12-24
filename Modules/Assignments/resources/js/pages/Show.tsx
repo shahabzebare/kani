@@ -1,13 +1,12 @@
 import type { ReactNode } from 'react';
 
-import { Alert, Badge, ButtonLink, Card, CourseFrame, Prose, Stack, type CourseHeader, type UploadedFile } from '@/ui';
+import { Alert, Badge, ButtonLink, Card, CourseFrame, FileList, Prose, Stack, type CourseHeader, type UploadedFile } from '@/ui';
 
 import { AssignmentFacts } from '../components/AssignmentFacts';
 import { OwnGrade, Receipt, WorkContent } from '../components/OwnWork';
 import { QueueSummary } from '../components/QueueSummary';
 import { SubmissionForm } from '../components/SubmissionForm';
 import type { Assignment, Grade, QueueCounts, Submission } from '../components/types';
-import { WorkFiles } from '../components/WorkFiles';
 import { useAssignmentT } from '../components/words';
 
 interface ShowProps {
@@ -59,7 +58,7 @@ export default function Show({ course, assignment, showsInstructions, instructio
                 </Alert>
             )}
             {instructions === null || instructions === '' ? null : <Prose html={instructions} />}
-            {files.length === 0 ? null : <WorkFiles files={files} />}
+            {files.length === 0 ? null : <FileList files={files} />}
             {grading === null ? null : <QueueSummary {...grading} />}
             {own === null || !collects ? null : <OwnWork assignment={assignment} own={own} />}
         </CourseFrame>

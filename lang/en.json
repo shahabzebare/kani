@@ -70,6 +70,7 @@
     "ui.course_parts": "Course pages",
     "ui.course_progress": ":course progress",
     "ui.dismiss": "Dismiss",
+    "ui.download_file": "Download :file",
     "ui.drop_file": "Drop your file here or choose a file",
     "ui.edit": "Edit",
     "ui.file_too_big": ":file is :size. Files must be :max or smaller.",

@@ -14,7 +14,6 @@
     "assignments.facts.text": "Written text",
     "assignments.facts.text_any": "Any length",
     "assignments.facts.text_limit": "Up to :count word|Up to :count words",
-    "assignments.files.download": "Download :file",
     "assignments.files.rule": ":types, up to :size",
     "assignments.files.too_big": ":name is larger than :max.",
     "assignments.files.too_many": "You can hand in at most :max files.",

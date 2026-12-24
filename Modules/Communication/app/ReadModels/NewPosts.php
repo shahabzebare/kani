@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Modules\Communication\ReadModels;
 
 use Illuminate\Database\Query\Builder;
+use Illuminate\Database\Query\JoinClause;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -31,6 +32,7 @@ final readonly class NewPosts
     }
 
     /**
+     * @param  literal-string  $key
      * @param  callable(Builder): Builder  $filter
      * @return array<int, int>
      */
@@ -38,9 +40,9 @@ final readonly class NewPosts
     {
         $since = now()->subDays(config()->integer('communication.new_for_days'));
 
-        $counts = $filter(DB::table('discussion_threads as t'))
+        $rows = $filter(DB::table('discussion_threads as t'))
             ->join('discussion_posts as p', 'p.thread_id', '=', 't.id')
-            ->leftJoin('discussion_thread_states as s', fn ($join) => $join->on('s.thread_id', '=', 't.id')->where('s.user_id', $userId))
+            ->leftJoin('discussion_thread_states as s', fn (JoinClause $join): JoinClause => $join->on('s.thread_id', '=', 't.id')->where('s.user_id', $userId))
             ->whereNull('t.deleted_at')
             ->where('t.last_post_at', '>', $since)
             ->whereRaw('p.deleted_at is null and p.removed_at is null')
@@ -49,8 +51,15 @@ final readonly class NewPosts
             ->whereRaw('p.created_at > greatest(s.last_read_at, ?)', [$since])
             ->groupBy($key)
             ->selectRaw("{$key} as id, count(*) as new")
-            ->pluck('new', 'id');
+            ->get();
 
-        return array_filter(array_map(fn (mixed $new): int => is_int($new) ? $new : 0, $counts->all()));
+        $counts = [];
+
+        /** @var object{id: int, new: int} $row */
+        foreach ($rows as $row) {
+            $counts[$row->id] = $row->new;
+        }
+
+        return $counts;
     }
 }

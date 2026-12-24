@@ -1,7 +1,8 @@
 {
     "users.ability": "دەتوانێت",
     "users.ability.access.check": "پشکنینی مۆڵەت",
-    "users.ability.announcements.post": "بڵاوکردنەوەی ئاگاداری",
+    "users.ability.announcements.broadcast": "بڵاوکردنەوەی ڕاگەیاندن بۆ یەکەیەک یان هەموو زانکۆ",
+    "users.ability.announcements.post": "بڵاوکردنەوەی ڕاگەیاندن",
     "users.ability.assignment.grade": "نمرەدان بە ئەرکەکان",
     "users.ability.assignment.release_grades": "بڵاوکردنەوەی نمرەی ئەرکەکان",
     "users.ability.assignment.submit": "ناردنی ئەرک",

@@ -67,7 +67,7 @@ const text = {
     assignment4: ['ئەرکێ 4: نەخشێ پەرتووکخانێ', 'ئەرکی 4: نەخشەی کتێبخانە', 'Erka 4: Şemaya pirtûkxaneyê', 'الواجب 4: مخطط المكتبة', 'Assignment 4: Library schema'],
     college: ['کۆلێژا ئەندازیاریێ · 46 قوتابی', 'کۆلێژی ئەندازیاری · 46 خوێندکار', 'Koleja Endezyariyê · 46 xwendekar', 'كلية الهندسة · 46 طالبًا', 'College of Engineering · 46 students'],
     content: ['ناڤەڕۆک', 'ناوەڕۆک', 'Naverok', 'المحتوى', 'Content'],
-    discussions: ['گەنگەشە', 'گفتوگۆ', 'Gotûbêj', 'النقاشات', 'Discussions'],
+    discussions: ['گفتوگۆ', 'گفتوگۆ', 'Nîqaş', 'النقاشات', 'Discussions'],
     participants: ['بەشدار', 'بەشداربووان', 'Beşdar', 'المشاركون', 'Participants'],
     postText: [
         'کەنگی باشترە کو خشتە نەهێنە نۆرمالکرن؟ ل پڕۆژەیێ من لەزاتی گرنگە.',
@@ -254,6 +254,32 @@ const text = {
         'مخطط جيد جداً. كان مفتاح جدول الإعارة ناقصاً.',
         'A very good schema. The key of the loans table was missing.',
     ],
+    announcements: ['ڕاگەهاندن', 'ڕاگەیاندنەکان', 'Daxuyanî', 'الإعلانات', 'Announcements'],
+    closedTitle: [
+        'زانکۆ دوشەمبیێ یا گرتیە ژ بەر بەفرێ',
+        'زانکۆ دووشەممە بەهۆی بەفرەوە داخراوە',
+        'Zanîngeh duşemê ji ber berfê girtî ye',
+        'الجامعة مغلقة يوم الاثنين بسبب الثلوج',
+        'The university is closed on Monday because of snow',
+    ],
+    closedText: [
+        'تاقیکرنێن دوشەمبیێ دێ چنە چارشەمبیێ، ل هەمان دەم.',
+        'تاقیکردنەوەکانی دووشەممە دەچنە چوارشەممە، لە هەمان کاتدا.',
+        'Ezmûnên duşemê diçin çarşemê, di heman demê de.',
+        'تُنقل اختبارات الاثنين إلى الأربعاء في الوقت نفسه.',
+        'Exams planned for Monday move to Wednesday at the same time.',
+    ],
+    questionsBoard: ['پرسیارێن کۆرسی', 'پرسیارەکانی کۆرس', 'Pirsên kursê', 'أسئلة المقرر', 'Questions about the course'],
+    projectBoard: ['هزرێن پڕۆژەیان', 'بیرۆکەی پڕۆژەکان', 'Ramanên projeyan', 'أفكار المشاريع', 'Project ideas'],
+    speedTopic: ['نۆرمالکرن یان لەزاتی؟', 'نۆرماڵکردن یان خێرایی؟', 'Normalîzekirin an lez?', 'التطبيع أم السرعة؟', 'Normalize, or keep it fast?'],
+    reportTopic: [
+        'ڕاپۆرت ئێکشەمبیێ یە یان دوشەمبیێ؟',
+        'ڕاپۆرتەکە یەکشەممەیە یان دووشەممە؟',
+        'Rapor yekşemê ye an duşemê?',
+        'هل موعد التقرير الأحد أم الاثنين؟',
+        'Is the report due Sunday or Monday?',
+    ],
+    thanksText: ['سوپاس، نوکە ڕوونە.', 'سوپاس، ئێستا ڕوونە.', 'Spas, niha zelal e.', 'شكرًا، أصبح الأمر واضحًا.', 'Thank you, that is clear now.'],
     homework: ['ئەرک', 'ئەرک', 'Erk', 'الواجبات', 'Coursework'],
 } as const satisfies Record<string, Words>;
 

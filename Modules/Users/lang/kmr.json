@@ -1,7 +1,8 @@
 {
     "users.ability": "Dikare",
     "users.ability.access.check": "Kontrolkirina destûrê",
-    "users.ability.announcements.post": "Weşandina agahdariyan",
+    "users.ability.announcements.broadcast": "Weşandina daxuyaniyan ji bo yekeyekê an hemû zanîngehê",
+    "users.ability.announcements.post": "Weşandina daxuyaniyan",
     "users.ability.assignment.grade": "Notdayîna erkan",
     "users.ability.assignment.release_grades": "Weşandina notên erkan",
     "users.ability.assignment.submit": "Şandina erkan",

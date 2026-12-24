@@ -22,6 +22,7 @@ use Modules\Communication\Queries\DiscussionThreadQuery;
  * @property-read int|null $last_post_user_id
  * @property-read CarbonImmutable|null $pinned_at
  * @property-read CarbonImmutable|null $locked_at
+ * @property-read CarbonImmutable|null $deleted_at
  * @property-read CarbonImmutable $created_at
  *
  * @method static DiscussionThreadQuery query()
@@ -42,6 +43,7 @@ final class DiscussionThread extends Model
             'last_post_at' => 'immutable_datetime',
             'pinned_at' => 'immutable_datetime',
             'locked_at' => 'immutable_datetime',
+            'deleted_at' => 'immutable_datetime',
         ];
     }
 }

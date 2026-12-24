@@ -36,6 +36,8 @@ enum Ability: string
     case ManageMembers = 'members.manage';
 
     case PostAnnouncements = 'announcements.post';
+    /** Announcements for a whole unit or the university, outside courses. */
+    case BroadcastAnnouncements = 'announcements.broadcast';
     case ParticipateInDiscussions = 'discussions.participate';
     case ModerateDiscussions = 'discussions.moderate';
 

@@ -75,8 +75,8 @@ it('answers from the cache with few queries, however long the course is', functi
     $this->actingAs($this->student)->get("/courses/{$this->course->id}")
         ->assertInertia(fn ($page) => $page->where('sections.1.items.30.facts.host', 'example.org'));
 
-    // The course with the membership, and the teacher's name.
-    $this->expectsDatabaseQueryCount(2);
+    // The course with the membership, the teacher's name, and the announcements at the top.
+    $this->expectsDatabaseQueryCount(3);
     $this->get("/courses/{$this->course->id}")->assertOk();
 });
 

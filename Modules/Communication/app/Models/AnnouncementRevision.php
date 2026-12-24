@@ -20,7 +20,4 @@ use Modules\Communication\Queries\AnnouncementRevisionQuery;
  */
 #[UseEloquentBuilder(AnnouncementRevisionQuery::class)]
 #[WithoutTimestamps]
-final class AnnouncementRevision extends Model
-{
-
-}
+final class AnnouncementRevision extends Model {}

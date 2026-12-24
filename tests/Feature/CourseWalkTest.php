@@ -110,8 +110,8 @@ it('gives everyone the course tabs of their role, always in the same order', fun
     $this->actingAs(Campus::member($this->course, $role))->get("/courses/{$this->course->id}")->assertOk()->assertInertia(fn (AssertableInertia $page): AssertableInertia => $page
         ->where('course.tabs', fn (Collection $found): bool => $found->pluck('key')->all() === $tabs && $found->pluck('order')->duplicates()->isEmpty()));
 })->with([
-    [CourseRole::Teacher, ['course', 'members', 'grades', 'assignments', 'questions', 'settings']],
-    [CourseRole::Student, ['course', 'members', 'grades']],
+    [CourseRole::Teacher, ['course', 'announcements', 'discussions', 'members', 'grades', 'assignments', 'questions', 'settings']],
+    [CourseRole::Student, ['course', 'announcements', 'discussions', 'members', 'grades']],
 ]);
 
 it('keeps the pages of teachers from students and strangers', function (): void {

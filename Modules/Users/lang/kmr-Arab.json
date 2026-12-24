@@ -1,7 +1,8 @@
 {
     "users.ability": "دشێت",
     "users.ability.access.check": "پشکنینا دەستهەلاتێ",
-    "users.ability.announcements.post": "بەلاڤکرنا ئاگەهداریان",
+    "users.ability.announcements.broadcast": "بەلاڤکرنا ڕاگەهاندنان بۆ یەکەیەکێ یان هەمی زانکۆیێ",
+    "users.ability.announcements.post": "بەلاڤکرنا ڕاگەهاندنان",
     "users.ability.assignment.grade": "نمرەدانا ئەرکان",
     "users.ability.assignment.release_grades": "بەلاڤکرنا نمرێن ئەرکان",
     "users.ability.assignment.submit": "فرێکرنا ئەرکان",

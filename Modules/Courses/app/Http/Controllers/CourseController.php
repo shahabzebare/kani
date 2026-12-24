@@ -23,6 +23,7 @@ use Modules\Courses\Enums\CourseMode;
 use Modules\Courses\Models\Course;
 use Modules\Courses\Services\ActivityTypes;
 use Modules\Courses\Services\CampusDates;
+use Modules\Courses\Services\CourseNotices;
 use Modules\Courses\Services\CourseOutline;
 use Modules\Courses\Services\CoursePeople;
 use Modules\Courses\Services\CourseVisits;
@@ -43,7 +44,7 @@ final readonly class CourseController
         private DescribeTerm $describeTerm,
     ) {}
 
-    public function show(int $course, Request $request, CourseOutline $outline, CoursePeople $people, ActivityTypes $types, RecordCourseVisit $record): Response
+    public function show(int $course, Request $request, CourseOutline $outline, CoursePeople $people, ActivityTypes $types, CourseNotices $notices, RecordCourseVisit $record): Response
     {
         $visit = $this->visits->open($course, $this->user->id());
         $record->handle($visit);
@@ -61,6 +62,7 @@ final readonly class CourseController
             'altTitle' => $visit->course->alt_title,
             'summary' => $visit->course->summary,
             'sections' => $outline->sections($visit->course, $seesHidden && $mode !== CourseMode::Student),
+            'notices' => $mode === CourseMode::Edit ? [] : $notices->of($visit),
             'highlightedSectionId' => $visit->course->highlighted_section_id,
             // Without week dates the sections are only numbered.
             'startsOn' => $visit->course->show_week_dates ? $this->dates->day($visit->course->starts_at) : null,

@@ -46,12 +46,23 @@ export interface ItemType {
     readonly description: string;
 }
 
+/** CourseNoticeData */
+export interface CourseNotice {
+    readonly title: string;
+    readonly text: string;
+    readonly url: string;
+    readonly isNew: boolean;
+    readonly isUrgent: boolean;
+}
+
 /** The page Courses::Course. */
 export interface CoursePageProps {
     readonly course: CourseHeader;
     readonly altTitle: string | null;
     readonly summary: string | null;
     readonly sections: readonly OutlineSection[];
+    /** What other modules put at the top, such as new announcements. */
+    readonly notices: readonly CourseNotice[];
     readonly highlightedSectionId: number | null;
     /** The first day, only when sections are named by week. */
     readonly startsOn: string | null;

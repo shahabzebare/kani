@@ -1,6 +1,7 @@
 {
     "users.ability": "Can",
     "users.ability.access.check": "Check access",
+    "users.ability.announcements.broadcast": "Post announcements to a unit or the university",
     "users.ability.announcements.post": "Post announcements",
     "users.ability.assignment.grade": "Grade assignments",
     "users.ability.assignment.release_grades": "Release assignment grades",

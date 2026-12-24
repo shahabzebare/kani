@@ -13,7 +13,7 @@ import { useCourseT } from '../components/words';
 const EditOutline = lazy(() => import('../components/EditOutline').then((module) => ({ default: module.EditOutline })));
 
 export default function Course(props: CoursePageProps): ReactNode {
-    const { course, altTitle, summary, people, mode, canEdit, seesHidden, sections } = props;
+    const { course, altTitle, summary, notices, people, mode, canEdit, seesHidden, sections } = props;
     const t = useCourseT();
     const editUrl = `${course.url}?mode=edit`;
     const isEmpty = sections.every((section) => section.items.length === 0 && section.summary === null && section.isVisible);
@@ -54,6 +54,14 @@ export default function Course(props: CoursePageProps): ReactNode {
                     <AppLink href={course.url}>{t('courses.student_view_end')}</AppLink>
                 </Alert>
             ) : null}
+            {notices.map((notice) => (
+                <Alert key={notice.url} tone={notice.isUrgent ? 'danger' : 'info'} icon="megaphone" title={notice.title}>
+                    <p>{notice.text}</p>
+                    <AppLink href={notice.url} prefetch={false}>
+                        {t('courses.read_notice')}
+                    </AppLink>
+                </Alert>
+            ))}
             {summary === null || mode === 'edit' ? null : <Prose html={summary} />}
             {mode === 'edit' ? (
                 <Suspense

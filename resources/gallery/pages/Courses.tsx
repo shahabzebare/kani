@@ -61,6 +61,7 @@ export function coursePage(locale: Locale): Omit<CoursePageProps, 'mode'> {
         course: header(locale),
         altTitle: null,
         summary: null,
+        notices: [{ title: s('movedTitle'), text: s('movedText'), url: '/announcement', isNew: true, isUrgent: false }],
         highlightedSectionId: null,
         startsOn: '2026-10-04',
         today,

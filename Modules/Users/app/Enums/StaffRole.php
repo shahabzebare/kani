@@ -35,6 +35,7 @@ enum StaffRole: string
         Ability::EditCourseSettings,
         Ability::ArchiveCourses,
         Ability::ManageMembers,
+        Ability::BroadcastAnnouncements,
     ];
 
     public function isSiteWide(): bool

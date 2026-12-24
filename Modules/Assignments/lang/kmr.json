@@ -14,7 +14,6 @@
     "assignments.facts.text": "Nivîs",
     "assignments.facts.text_any": "Her dirêjahî",
     "assignments.facts.text_limit": "Heta :count peyvê|Heta :count peyvan",
-    "assignments.files.download": ":file daxîne",
     "assignments.files.rule": ":types, heta :size",
     "assignments.files.too_big": ":name ji :max mezintir e.",
     "assignments.files.too_many": "Tu dikarî herî zêde :max pelan bişînî.",

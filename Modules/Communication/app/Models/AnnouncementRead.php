@@ -19,7 +19,4 @@ use Modules\Communication\Queries\AnnouncementReadQuery;
 #[UseEloquentBuilder(AnnouncementReadQuery::class)]
 #[WithoutIncrementing]
 #[WithoutTimestamps]
-final class AnnouncementRead extends Model
-{
-
-}
+final class AnnouncementRead extends Model {}

@@ -70,6 +70,7 @@
     "ui.course_parts": "پەڕەکانی کۆرس",
     "ui.course_progress": "پێشکەوتنی :course",
     "ui.dismiss": "پشتگوێخستن",
+    "ui.download_file": "داگرتنی :file",
     "ui.drop_file": "فایلەکەت لێرە دابنێ یان فایلێک هەڵبژێرە",
     "ui.edit": "دەستکاری",
     "ui.file_too_big": "قەبارەی :file بریتییە لە :size. فایل دەبێت :max یان کەمتر بێت.",

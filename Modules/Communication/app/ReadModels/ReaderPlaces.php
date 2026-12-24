@@ -22,7 +22,11 @@ final readonly class ReaderPlaces
     public function of(int $userId): Readership
     {
         $units = $this->units();
-        $codes = $studentCourses = $staffCourses = $studentUnits = $staffUnits = [];
+        $codes = [];
+        $studentCourses = [];
+        $staffCourses = [];
+        $studentUnits = [];
+        $staffUnits = [];
 
         $courses = DB::table('course_members as m')
             ->join('courses as c', 'c.id', '=', 'm.course_id')
@@ -75,7 +79,7 @@ final readonly class ReaderPlaces
         $found = [];
 
         foreach ($ids as $id) {
-            for ($unit = $units[$id] ?? null; $unit !== null && ! isset($found[$unit->id]); $unit = $units[$unit->parentId] ?? null) {
+            for ($unit = $units[$id] ?? null; $unit !== null && ! isset($found[$unit->id]); $unit = $units[$unit->parentId ?? 0] ?? null) {
                 $found[$unit->id] = $unit->id;
             }
         }

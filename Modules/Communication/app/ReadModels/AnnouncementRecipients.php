@@ -54,6 +54,16 @@ final readonly class AnnouncementRecipients
     }
 
     /**
+     * The code of the course, for the text of a notification. Null outside courses.
+     */
+    public function courseCode(Announcement $announcement): ?string
+    {
+        $code = $announcement->course_id === null ? null : DB::table('courses')->where('id', $announcement->course_id)->value('code');
+
+        return is_string($code) ? $code : null;
+    }
+
+    /**
      * @param  list<int>|null  $unitIds
      */
     private function members(Announcement $announcement, ?array $unitIds): Builder
@@ -76,7 +86,7 @@ final readonly class AnnouncementRecipients
                 ->where('m.role', '<>', $student)
                 ->orWhere(fn (Builder $query): Builder => $query
                     ->whereRaw('c.is_visible')
-                    ->whereIntegerNotInRaw('c.org_unit_id', $this->hiddenUnitIds())));
+                    ->whereNotIn('c.org_unit_id', $this->hiddenUnitIds())));
     }
 
     /**
