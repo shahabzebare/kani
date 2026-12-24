@@ -24,7 +24,7 @@ A module may only use modules above it in this table. Each module lists the ones
 | Dashboard | Dashboard and deadlines |
 | Reports | Fixed reports |
 
-Core, Users, Files, Courses, Grades, Assignments, Questions and Quizzes exist so far. Create the next one with `php artisan module:make Notifications`, then `composer dump-autoload`.
+Core, Users, Files, Courses, Grades, Assignments, Questions, Quizzes and Sis exist so far. Create the next one with `php artisan module:make Notifications`, then `composer dump-autoload`.
 
 ## Inside a module
 
@@ -120,7 +120,7 @@ By convention:
 
 - Every list is paginated and every page has a test with `expectsDatabaseQueryCount()`.
 - Lazy loading throws an error in tests and development unless Laravel can load the relation for the whole list at once.
-- Work that a person doesn't wait for goes to a queue from `Modules\Core\Enums\Queue`. The `exam` queue has its own workers. [Quizzes and exams](exams.md) explains how answers survive a crash.
+- Work that a person doesn't wait for goes to a queue from `Modules\Core\Enums\Queue`. The `exam` queue has its own workers, and [Quizzes and exams](exams.md) explains how answers survive a crash. `sis` has its own too, on the `long` connection, because a [student system sync](student-system.md) runs for minutes.
 - Redis has three connections: `default` (sessions, queues, locks), `cache` (may evict) and `exam` (answers, never evicts). Each can move to its own server through the environment.
 - Cache arrays and plain values, not objects. The cache refuses to restore objects.
 - `tests/Load/baseline.js` measures an empty page at 600 requests per second with k6. Feature load tests go beside it. `tests/Load/exam.sh` lets thousands of students take a quiz while something breaks, and checks that no answer is missing.

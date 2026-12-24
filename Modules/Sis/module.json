@@ -1,0 +1,15 @@
+{
+    "name": "Sis",
+    "alias": "sis",
+    "description": "Reads people, structure, courses and enrolments from the student system.",
+    "priority": 130,
+    "dependencies": [
+        "Core",
+        "Users",
+        "Courses"
+    ],
+    "providers": [
+        "Modules\\Sis\\Providers\\SisServiceProvider"
+    ],
+    "files": []
+}

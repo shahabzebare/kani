@@ -4,9 +4,12 @@ declare(strict_types=1);
 
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\DB;
 use Inertia\Testing\AssertableInertia;
 use Modules\Courses\Enums\CourseRole;
 use Modules\Courses\Models\ContentItem;
+use Modules\Courses\Models\Course;
+use Modules\Courses\Models\CourseSection;
 use Modules\Questions\Enums\QuestionKind;
 use Modules\Questions\Models\Question;
 use Modules\Quizzes\Actions\ReleaseMarks;
@@ -18,6 +21,7 @@ use Tests\Support\Campus;
 use Tests\Support\Exam;
 use Tests\Support\MoodleFile;
 use Tests\Support\Student;
+use Tests\Support\Sync;
 
 /*
  * All modules together, through the same addresses that the browser uses. The details belong to the modules' own tests.
@@ -175,4 +179,34 @@ it('keeps the account of a person who only tried a quiz', function (): void {
     $this->actingAs($admin())->delete("/admin/users/{$tried->id}")->assertSessionHasErrors(['account' => __('users.has_records')]);
 
     expect(User::query()->whereKey($tried->id)->exists())->toBeTrue();
+});
+
+it('keeps the grades of a student who leaves and comes back through the student system', function (): void {
+    $sis = Sync::connect();
+    Sync::run();
+    // The rest of the walk happens in the synced course, with a synced student.
+    $this->course = Course::query()->where('sis_code', 'CS101')->sole();
+    $this->course->update(['is_visible' => true, 'starts_at' => now()->subDay()]);
+
+    $this->section = CourseSection::query()->where('course_id', $this->course->id)->where('position', 1)->sole();
+    $this->teacher = User::query()->where('sis_person_id', 'P0')->sole();
+    $this->student = User::query()->where('sis_person_id', 'S1')->sole();
+    User::query()->whereKey([$this->teacher->id, $this->student->id])->update(['status' => 'active']);
+    $this->student->refresh();
+    $this->teacher->refresh();
+
+    $assignment = ($this->addAssignment)();
+    $this->actingAs($this->student)->put("/assignments/{$assignment}/submission", ['version' => 0, 'text' => '<p>book, loan</p>', 'submit' => true, 'acceptStatement' => true])->assertSessionHasNoErrors();
+    ($this->gradeAssignment)($assignment, '18');
+    $grades = DB::table('grade_entries')->where('user_id', $this->student->id)->get();
+    expect($grades)->toHaveCount(1);
+
+    $sis->leave('S1');
+    Sync::run();
+    $this->actingAs($this->student)->get("/courses/{$this->course->id}/grades")->assertNotFound();
+    expect(DB::table('grade_entries')->where('user_id', $this->student->id)->get())->toEqual($grades);
+
+    $sis->enrol('S1', 'CS101');
+    Sync::run();
+    expect(($this->ownGrades)())->running->toBe('90')->counted->toBe(1);
 });

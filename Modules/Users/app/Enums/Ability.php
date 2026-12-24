@@ -22,6 +22,8 @@ enum Ability: string
     case EraseUsers = 'users.erase';
 
     case ManageSis = 'sis.manage';
+    /** The address and key of the student system. */
+    case ConfigureSis = 'sis.configure';
     case ViewReports = 'reports.view';
 
     case CreateCourses = 'course.create';

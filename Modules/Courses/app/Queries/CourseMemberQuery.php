@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Modules\Courses\Enums\CourseRole;
 use Modules\Courses\Enums\MemberStatus;
 use Modules\Courses\Models\CourseMember;
+use Modules\Courses\Models\CourseMemberSource;
 
 /**
  * @extends Builder<CourseMember>
@@ -31,6 +32,14 @@ final class CourseMemberQuery extends Builder
     public function enrolled(): self
     {
         return $this->where('status', '<>', MemberStatus::Removed);
+    }
+
+    /**
+     * Members whom the student system lists, whoever else added them.
+     */
+    public function fromStudentSystem(): self
+    {
+        return $this->whereIn('id', CourseMemberSource::query()->fromStudentSystem()->select('course_member_id'));
     }
 
     public function inCourse(int $courseId): self

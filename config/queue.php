@@ -22,6 +22,16 @@ return [
             'after_commit' => true,
         ],
 
+        // For jobs that may take up to an hour. The same Redis, only the time until a job counts as lost differs.
+        'long' => [
+            'driver' => env('QUEUE_CONNECTION', 'redis'),
+            'connection' => 'default',
+            'queue' => 'sis',
+            'retry_after' => 3660,
+            'block_for' => null,
+            'after_commit' => true,
+        ],
+
     ],
 
     'batching' => [

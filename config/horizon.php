@@ -33,6 +33,7 @@ return [
         'redis:'.Queue::Notifications->value => 120,
         'redis:'.Queue::Default->value => 60,
         'redis:'.Queue::Imports->value => 900,
+        'long:'.Queue::Sis->value => 900,
     ],
 
     'trim' => [
@@ -71,6 +72,8 @@ return [
             'timeout' => 60,
         ],
         'imports' => [...$supervisor, 'queue' => [Queue::Imports->value], 'timeout' => 300, 'tries' => 1],
+        // One at a time, and room for every student and enrolment of a large university.
+        'sis' => [...$supervisor, 'connection' => 'long', 'queue' => [Queue::Sis->value], 'timeout' => 3600, 'tries' => 1, 'maxProcesses' => 1, 'memory' => 512],
     ],
 
     'environments' => [
@@ -78,11 +81,13 @@ return [
             'exam' => ['minProcesses' => 2, 'maxProcesses' => (int) env('HORIZON_EXAM_PROCESSES', 10)],
             'general' => ['maxProcesses' => (int) env('HORIZON_GENERAL_PROCESSES', 10)],
             'imports' => ['maxProcesses' => (int) env('HORIZON_IMPORT_PROCESSES', 2)],
+            'sis' => ['maxProcesses' => 1],
         ],
         '*' => [
             'exam' => ['maxProcesses' => 1],
             'general' => ['maxProcesses' => 4],
             'imports' => ['maxProcesses' => 1],
+            'sis' => ['maxProcesses' => 1],
         ],
     ],
 

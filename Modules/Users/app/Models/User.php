@@ -68,6 +68,9 @@ final class User extends Authenticatable
     /** @use HasFactory<UserFactory> */
     use HasFactory;
 
+    /** The status reason of an account that the student system closed. Only that system reopens such an account by itself. */
+    public const string CLOSED_BY_STUDENT_SYSTEM = 'student_system';
+
     /**
      * The password has no "hashed" cast: PasswordHasher makes and checks every hash, imported Moodle ones included.
      *

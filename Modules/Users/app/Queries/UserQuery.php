@@ -7,6 +7,7 @@ namespace Modules\Users\Queries;
 use Illuminate\Database\Eloquent\Builder;
 use Modules\Users\Data\Reach;
 use Modules\Users\Enums\AccountFilter;
+use Modules\Users\Enums\AccountSource;
 use Modules\Users\Enums\AccountStatus;
 use Modules\Users\Models\User;
 use Modules\Users\Services\NormaliseText;
@@ -52,6 +53,17 @@ final class UserQuery extends Builder
             ->orWhere(fn (self $query): self => $query->hasEmail($identifier))
             ->orderByRaw('case when username = ? then 1 when student_number in (?, ?) then 2 when staff_number in (?, ?) then 3 else 4 end', [$identifier, ...$numbers, ...$numbers])
             ->first();
+    }
+
+    /**
+     * Accounts that the student system manages and that are not suspended or archived.
+     */
+    public function openFromStudentSystem(): self
+    {
+        return $this
+            ->where('managed_by', AccountSource::Sis)
+            ->whereNotNull('sis_person_id')
+            ->whereIn('status', [AccountStatus::Active, AccountStatus::Pending]);
     }
 
     public function hasEmail(string $email): self
