@@ -22,4 +22,17 @@ enum TextEncoding: string
     {
         return [self::ArabicWindows, self::WesternWindows, self::ArabicIso];
     }
+
+    /**
+     * The exact name in ICU. Some versions of ICU have two tables called windows-1256 and warn about it, and Laravel
+     * makes an error of a warning.
+     */
+    public function converter(): string
+    {
+        return match ($this) {
+            self::ArabicWindows => 'ibm-9448_X100-2005',
+            self::WesternWindows => 'ibm-5348_P100-1997',
+            default => $this->value,
+        };
+    }
 }

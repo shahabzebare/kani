@@ -187,7 +187,7 @@ it('refuses a category of another bank, a file that is gone and one that is too 
 });
 
 it('asks which letters look right when the file does not say', function (): void {
-    $batch = MoodleFile::import($this->course, (string) UConverter::transcode('ما هي عاصمة العراق؟{=بغداد}', 'windows-1256', 'UTF-8'), 'old.txt');
+    $batch = MoodleFile::import($this->course, (string) UConverter::transcode('ما هي عاصمة العراق؟{=بغداد}', TextEncoding::ArabicWindows->converter(), 'UTF-8'), 'old.txt');
 
     expect($batch->status)->toBe(ImportStatus::AwaitingEncoding)->and($batch->samples[0]['lines'])->toBe(['ما هي عاصمة العراق؟{=بغداد}']);
 

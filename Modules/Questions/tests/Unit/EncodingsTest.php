@@ -48,7 +48,7 @@ it('never cuts a character in half', function (string $encoding, string $mark): 
 })->with([['UTF-8', ''], ['UTF-16LE', "\xFF\xFE"], ['UTF-16BE', "\xFE\xFF"]]);
 
 it('believes the first line of an XML file only when the bytes are not Unicode', function (): void {
-    $arabic = (string) UConverter::transcode('<?xml version="1.0" encoding="WINDOWS-1256"?><quiz>ما هي؟</quiz>', 'windows-1256', 'UTF-8');
+    $arabic = (string) UConverter::transcode('<?xml version="1.0" encoding="WINDOWS-1256"?><quiz>ما هي؟</quiz>', TextEncoding::ArabicWindows->converter(), 'UTF-8');
 
     expect(decoded($arabic))->toBe([TextEncoding::ArabicWindows, '<?xml version="1.0" encoding="WINDOWS-1256"?><quiz>ما هي؟</quiz>'])
         ->and(decoded('<?xml version="1.0" encoding="windows-1256"?>ما')[0])->toBe(TextEncoding::Utf8)
@@ -56,8 +56,8 @@ it('believes the first line of an XML file only when the bytes are not Unicode',
 });
 
 it('shows a teacher how the text looks in each encoding, the likeliest first', function (): void {
-    $arabic = samples((string) UConverter::transcode("Hello\nما هي عاصمة العراق؟\n", 'windows-1256', 'UTF-8'));
-    $western = samples((string) UConverter::transcode("Où est la bibliothèque ?\n", 'windows-1252', 'UTF-8'));
+    $arabic = samples((string) UConverter::transcode("Hello\nما هي عاصمة العراق؟\n", TextEncoding::ArabicWindows->converter(), 'UTF-8'));
+    $western = samples((string) UConverter::transcode("Où est la bibliothèque ?\n", TextEncoding::WesternWindows->converter(), 'UTF-8'));
 
     expect($arabic[0])->toBe(['encoding' => 'windows-1256', 'lines' => ['ما هي عاصمة العراق؟']])
         ->and($arabic)->toHaveCount(3)

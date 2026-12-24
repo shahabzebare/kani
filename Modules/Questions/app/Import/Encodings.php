@@ -160,7 +160,7 @@ final readonly class Encodings
         return match ($encoding) {
             TextEncoding::Utf8 => $bytes,
             TextEncoding::Utf16LittleEndian, TextEncoding::Utf16BigEndian => mb_convert_encoding($bytes, 'UTF-8', $encoding->value),
-            default => (string) UConverter::transcode($bytes, 'UTF-8', $encoding->value),
+            default => (string) UConverter::transcode($bytes, 'UTF-8', $encoding->converter()),
         };
     }
 
