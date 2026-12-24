@@ -31,6 +31,8 @@ return [
         'redis:'.Queue::Audit->value => 60,
         'redis:'.Queue::Grades->value => 60,
         'redis:'.Queue::Notifications->value => 120,
+        'redis:'.Queue::Deliveries->value => 900,
+        'redis:'.Queue::WhatsApp->value => 7200,
         'redis:'.Queue::Default->value => 60,
         'redis:'.Queue::Imports->value => 900,
     ],
@@ -70,6 +72,8 @@ return [
             ],
             'timeout' => 60,
         ],
+        'deliveries' => [...$supervisor, 'queue' => [Queue::Deliveries->value], 'timeout' => 60, 'tries' => 1],
+        'whatsapp' => [...$supervisor, 'queue' => [Queue::WhatsApp->value], 'timeout' => 120, 'tries' => 1],
         'imports' => [...$supervisor, 'queue' => [Queue::Imports->value], 'timeout' => 300, 'tries' => 1],
     ],
 
@@ -77,11 +81,15 @@ return [
         'production' => [
             'exam' => ['minProcesses' => 2, 'maxProcesses' => (int) env('HORIZON_EXAM_PROCESSES', 10)],
             'general' => ['maxProcesses' => (int) env('HORIZON_GENERAL_PROCESSES', 10)],
+            'deliveries' => ['maxProcesses' => (int) env('HORIZON_DELIVERY_PROCESSES', 4)],
+            'whatsapp' => ['maxProcesses' => 1],
             'imports' => ['maxProcesses' => (int) env('HORIZON_IMPORT_PROCESSES', 2)],
         ],
         '*' => [
             'exam' => ['maxProcesses' => 1],
             'general' => ['maxProcesses' => 4],
+            'deliveries' => ['maxProcesses' => 2],
+            'whatsapp' => ['maxProcesses' => 1],
             'imports' => ['maxProcesses' => 1],
         ],
     ],

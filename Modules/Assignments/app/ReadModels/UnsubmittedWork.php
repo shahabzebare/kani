@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Modules\Assignments\ReadModels;
 
 use Carbon\CarbonImmutable;
+use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\DB;
 use Modules\Assignments\Enums\ReminderType;
 use Modules\Assignments\Models\Assignment;
@@ -46,7 +47,31 @@ final readonly class UnsubmittedWork
      */
     public function studentsToRemind(Assignment $assignment, ReminderType $type): array
     {
-        $ids = DB::table('course_members as m')
+        $ids = $this->withoutWork($assignment)
+            ->whereNotExists(DB::table('assignment_reminders_sent as r')
+                ->where('r.assignment_id', $assignment->id)
+                ->whereColumn('r.student_id', 'm.user_id')
+                ->where('r.type', $type->value)
+                ->where('r.due_at', $assignment->due_at))
+            ->orderBy('m.user_id')
+            ->pluck('m.user_id');
+
+        return array_values(array_filter($ids->all(), is_int(...)));
+    }
+
+    /**
+     * Active students who handed in nothing, have no grade and can still hand in.
+     *
+     * @return list<int> student ids
+     */
+    public function studentsWithoutWork(Assignment $assignment): array
+    {
+        return array_values(array_filter($this->withoutWork($assignment)->orderBy('m.user_id')->pluck('m.user_id')->all(), is_int(...)));
+    }
+
+    private function withoutWork(Assignment $assignment): Builder
+    {
+        return DB::table('course_members as m')
             ->where('m.course_id', $assignment->course_id)
             ->where('m.role', CourseRole::Student->value)
             ->where('m.status', MemberStatus::Active->value)
@@ -59,15 +84,6 @@ final readonly class UnsubmittedWork
             ->whereNotExists(DB::table('assignment_participant_states as p')
                 ->where('p.assignment_id', $assignment->id)
                 ->whereColumn('p.student_id', 'm.user_id')
-                ->whereNotNull('p.locked_at'))
-            ->whereNotExists(DB::table('assignment_reminders_sent as r')
-                ->where('r.assignment_id', $assignment->id)
-                ->whereColumn('r.student_id', 'm.user_id')
-                ->where('r.type', $type->value)
-                ->where('r.due_at', $assignment->due_at))
-            ->orderBy('m.user_id')
-            ->pluck('m.user_id');
-
-        return array_values(array_filter($ids->all(), is_int(...)));
+                ->whereNotNull('p.locked_at'));
     }
 }

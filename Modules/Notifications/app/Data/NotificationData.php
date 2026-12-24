@@ -15,7 +15,8 @@ final class NotificationData extends Data
     /**
      * @param  array<string, string|int|CarbonImmutable>  $params  the placeholders of the texts. A moment is shown in the
      *                                                             reader's time zone. They reach lock screens too, so
-     *                                                             never put a mark or a private text here
+     *                                                             never put a mark or a private text here. The daily summary
+     *                                                             groups by the one called "course"
      * @param  array<string, string|int>  $routeParams
      */
     public function __construct(

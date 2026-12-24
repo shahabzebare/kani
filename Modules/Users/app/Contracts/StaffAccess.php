@@ -30,4 +30,11 @@ interface StaffAccess
      * Whether the person holds this role anywhere.
      */
     public function hasRole(int $userId, StaffRole $role): bool;
+
+    /**
+     * For telling them something, such as that a service is down.
+     *
+     * @return list<int> user ids
+     */
+    public function holdersOf(StaffRole $role): array;
 }

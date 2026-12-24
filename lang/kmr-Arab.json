@@ -85,6 +85,8 @@
     "ui.next_page": "بەرپەڕێ پاشتر",
     "ui.no_results": "چ نەهاتە دیتن. پەیڤەکا دی تاقی بکە.",
     "ui.not_answered": "بەرسڤ نەهاتیە دان",
+    "ui.notification_arrived": "تە ئاگەهداریەکا نوی هەیە.",
+    "ui.notification_show": "نیشان بدە",
     "ui.notifications": "ئاگەهداری",
     "ui.notifications_unread": "ئاگەهداری، :count یێن نوی",
     "ui.offline_text": "تو دشێی خواندنا ڤی بەرپەڕی بەردەوام بکەی. دەمێ ئینتەرنێت زڤری دێ دووبارە پەیوەندیێ کەین.",

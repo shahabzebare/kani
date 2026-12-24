@@ -41,6 +41,7 @@ final class HandleInertiaRequests extends Middleware
             'navigation' => fn (): array => $this->buildNavigation->handle($request)->toArray(),
             'unreadNotifications' => 0,
             'notificationsUrl' => null,
+            'unreadUrl' => null,
         ];
 
         foreach ($this->modules as $module) {

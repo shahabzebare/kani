@@ -8,6 +8,7 @@ use Modules\Users\Contracts\StaffAccess;
 use Modules\Users\Data\Reach;
 use Modules\Users\Enums\Ability;
 use Modules\Users\Enums\StaffRole;
+use Modules\Users\Models\StaffRoleAssignment;
 
 final readonly class RoleBasedStaffAccess implements StaffAccess
 {
@@ -53,5 +54,13 @@ final readonly class RoleBasedStaffAccess implements StaffAccess
     public function hasRole(int $userId, StaffRole $role): bool
     {
         return array_any($this->roles->rolesOf($userId), fn (array $held): bool => $held['role'] === $role);
+    }
+
+    public function holdersOf(StaffRole $role): array
+    {
+        return array_values(array_filter(
+            StaffRoleAssignment::query()->where('role', $role)->distinct()->orderBy('user_id')->pluck('user_id')->all(),
+            is_int(...),
+        ));
     }
 }

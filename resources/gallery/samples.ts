@@ -44,13 +44,15 @@ export function sharedProps(locale: Locale, appearance: Pick<SharedProps['appear
                         { key: 'units', label: sample(locale, 'units'), href: '/units', icon: 'building', badge: null },
                         { key: 'all-courses', label: sample(locale, 'everyCourse'), href: '/all-courses', icon: 'courses', badge: null },
                         { key: 'terms', label: sample(locale, 'terms'), href: '/terms', icon: 'calendar', badge: null },
+                        { key: 'notification-rules', label: sample(locale, 'notificationRules'), href: '/notification-rules', icon: 'bell', badge: null },
                         { key: 'sign-in', label: sample(locale, 'signIn'), href: '/sign-in', icon: 'settings', badge: null },
                     ],
                 },
             ],
         },
         unreadNotifications: 3,
-        notificationsUrl: '/components',
+        notificationsUrl: '/notifications',
+        unreadUrl: null,
     };
 }
 
