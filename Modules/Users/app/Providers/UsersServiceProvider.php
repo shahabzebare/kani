@@ -15,13 +15,17 @@ use Modules\Core\Contracts\SharesPageProps;
 use Modules\Users\Console\PruneCommand;
 use Modules\Users\Console\SetupCommand;
 use Modules\Users\Contracts\CurrentUser;
+use Modules\Users\Contracts\DeviceNames;
 use Modules\Users\Contracts\OrgUnitDirectory;
 use Modules\Users\Contracts\StaffAccess;
 use Modules\Users\Contracts\SyncsAccounts;
 use Modules\Users\Contracts\SyncsOrgUnits;
+use Modules\Users\Contracts\UserContacts;
 use Modules\Users\Contracts\UserDirectory;
 use Modules\Users\Services\AccountPreferences;
 use Modules\Users\Services\CachedOrgUnitDirectory;
+use Modules\Users\Services\DescribeDevice;
+use Modules\Users\Services\EloquentUserContacts;
 use Modules\Users\Services\EloquentUserDirectory;
 use Modules\Users\Services\RevocableSessionHandler;
 use Modules\Users\Services\RoleBasedStaffAccess;
@@ -39,10 +43,12 @@ final class UsersServiceProvider extends ServiceProvider
      */
     public array $bindings = [
         CurrentUser::class => SessionCurrentUser::class,
+        DeviceNames::class => DescribeDevice::class,
         OrgUnitDirectory::class => CachedOrgUnitDirectory::class,
         StaffAccess::class => RoleBasedStaffAccess::class,
         SyncsAccounts::class => StudentSystemAccounts::class,
         SyncsOrgUnits::class => StudentSystemUnits::class,
+        UserContacts::class => EloquentUserContacts::class,
         UserDirectory::class => EloquentUserDirectory::class,
     ];
 

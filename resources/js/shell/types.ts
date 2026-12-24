@@ -44,4 +44,6 @@ export interface SharedProps {
     readonly navigation: { readonly primary: readonly NavItem[]; readonly sections: readonly NavSection[] };
     readonly unreadNotifications: number;
     readonly notificationsUrl: string | null;
+    /** Answers with the number of unread notifications, so that no page has to wait for it. */
+    readonly unreadUrl: string | null;
 }

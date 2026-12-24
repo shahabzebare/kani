@@ -10,6 +10,7 @@ use Modules\Grades\Contracts\ActivityColumns;
 use Modules\Grades\Contracts\ActivityMarks;
 use Modules\Grades\Data\ActivityColumnData;
 use Modules\Quizzes\Data\QuizFormData;
+use Modules\Quizzes\Events\QuizRescheduled;
 use Modules\Quizzes\Jobs\RunSendMarks;
 use Modules\Quizzes\Models\Attempt;
 use Modules\Quizzes\Models\Quiz;
@@ -42,7 +43,13 @@ final readonly class SaveQuiz
             $id = $itemId ?? $this->contents->add($sectionId, 'quiz', $form->details, $userId);
 
             if ($quiz instanceof Quiz) {
+                $openedAt = $quiz->opens_at;
                 $quiz->update([...$this->values($form), 'layout_version' => $quiz->layout_version + 1]);
+
+                if ($quiz->wasChanged(['opens_at', 'closes_at', 'time_limit_seconds'])) {
+                    event(new QuizRescheduled($courseId, $id, $userId, $quiz->opens_at, $quiz->closes_at, $openedAt));
+                }
+
                 QuizSection::query()->where('quiz_id', $id)->update(['shuffle_questions' => $form->shuffleQuestions]);
                 DB::update('UPDATE quiz_slots SET page = coalesce((position - 1) / nullif(?::integer, 0), 0) + 1 WHERE quiz_id = ?', [$form->perPage, $id]);
             } else {

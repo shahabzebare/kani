@@ -4,10 +4,13 @@ declare(strict_types=1);
 
 namespace Modules\Assignments\Actions;
 
+use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
 use Modules\Assignments\Data\AssignmentFormData;
+use Modules\Assignments\Events\DueDateMovedEarlier;
 use Modules\Assignments\Jobs\RunRecalculatePenalties;
 use Modules\Assignments\Models\Assignment;
+use Modules\Assignments\ReadModels\UnsubmittedWork;
 use Modules\Assignments\Services\CampusClock;
 use Modules\Assignments\Services\CheckAssignmentForm;
 use Modules\Assignments\Services\Gradebook;
@@ -26,6 +29,7 @@ final readonly class SaveAssignment
         private RichText $richText,
         private CampusClock $clock,
         private Gradebook $gradebook,
+        private UnsubmittedWork $work,
     ) {}
 
     /**
@@ -45,9 +49,10 @@ final readonly class SaveAssignment
             $this->files->sync($id, FilePurpose::Embedded, $this->richText->imageIds($instructions), $userId);
             $this->files->sync($id, FilePurpose::Attachment, $form->fileIds, $userId);
 
+            $wasDueAt = $assignment?->due_at;
             $recalculates = $assignment instanceof Assignment && $this->changesPenalties($form, $assignment);
 
-            Assignment::query()->updateOrCreate(['id' => $id], [
+            $saved = Assignment::query()->updateOrCreate(['id' => $id], [
                 'course_id' => $courseId,
                 'instructions' => $instructions,
                 'always_show_instructions' => $form->alwaysShowInstructions,
@@ -73,6 +78,7 @@ final readonly class SaveAssignment
             if ($assignment instanceof Assignment) {
                 // Last, because the course page reads the dates and points again.
                 $this->contents->update($id, $details);
+                $this->announceLessTime($saved, $wasDueAt, $userId);
             }
 
             if ($recalculates) {
@@ -81,6 +87,21 @@ final readonly class SaveAssignment
 
             return $id;
         });
+    }
+
+    private function announceLessTime(Assignment $assignment, ?CarbonImmutable $wasDueAt, int $userId): void
+    {
+        $dueAt = $assignment->due_at;
+
+        if ($dueAt === null || $dueAt->isPast() || ($wasDueAt instanceof CarbonImmutable && $dueAt >= $wasDueAt)) {
+            return;
+        }
+
+        $students = $this->work->studentsWithoutWork($assignment);
+
+        if ($students !== []) {
+            event(new DueDateMovedEarlier($assignment->course_id, $assignment->id, $userId, $dueAt, $students));
+        }
     }
 
     /**

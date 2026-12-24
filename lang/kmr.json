@@ -86,6 +86,8 @@
     "ui.next_page": "Rûpela din",
     "ui.no_results": "Tiştek nehat dîtin. Peyveke din biceribîne.",
     "ui.not_answered": "nebersivandî",
+    "ui.notification_arrived": "Agahdariyeke te ya nû heye.",
+    "ui.notification_show": "Nîşan bide",
     "ui.notifications": "Agahdarî",
     "ui.notifications_unread": "Agahdarî, :count nû",
     "ui.offline_text": "Tu dikarî xwendina vê rûpelê bidomînî. Gava înternet vegere em ê dîsa girêdin.",

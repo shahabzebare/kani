@@ -24,7 +24,7 @@ A module may only use modules above it in this table. Each module lists the ones
 | Dashboard | Dashboard and deadlines |
 | Reports | Fixed reports |
 
-Core, Users, Files, Courses, Grades, Assignments, Questions, Quizzes, Communication and Sis exist so far, and the contract of Notifications. Create the next one with `php artisan module:make Audit`, then `composer dump-autoload`.
+Core, Users, Files, Courses, Grades, Assignments, Questions, Quizzes, Notifications, Communication and Sis exist so far. Create the next one with `php artisan module:make Audit`, then `composer dump-autoload`.
 
 ## Inside a module
 
@@ -79,6 +79,8 @@ The type then appears in "Add content", on the course page, in the recycle bin a
 **Adding a page to every course.** Tag an implementation of `ProvidesCourseTabs`, and give the page the result of `CourseHeader::of()` as its `course`.
 
 **Telling something at the top of a course.** Tag an implementation of `ProvidesCourseNotices`. It is asked on every visit of the course page, so one query at most. Communication shows new and pinned announcements there. For the latest announcements of one person, from all courses, use its `LatestAnnouncements` contract.
+
+**Telling people something.** Declare the type by tagging an implementation of `ProvidesNotificationTypes`, with the texts `{texts}.name`, `.title` and `.text` in your own language files, then call `Notifier::send()` with a list of user ids of any length. It costs one trip to Redis. Kani chooses the ways, waits for quiet hours, writes in each person's language and never tells a person the same type and key twice. Titles and texts reach lock screens, so never put a mark into `params`. The modules above this one send their own types. What the modules below it announce is in `OwnNotifications` and the listeners of Notifications. Tests of any module use `Tests\Support\Outbox`, which stands in for the mail server, the push services and WAHA. [Notifications](notifications.md) explains the setup and the delivery rules.
 
 **In the database.** A foreign key may point to a table of a module above in the table. Code never queries or joins another module's tables, with one exception:
 

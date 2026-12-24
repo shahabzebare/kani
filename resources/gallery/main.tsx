@@ -43,6 +43,7 @@ import {
     WritePage,
 } from './pages/Courses';
 import { Dashboard } from './pages/Dashboard';
+import { Inbox, NotificationLog, NotificationRules, NotificationSettings } from './pages/Notifications';
 import { BankQuestion, EditQuestion, ImportCheck, ImportDone, ImportLetters, ImportQuestions, NewQuestion, QuestionBank } from './pages/Questions';
 import { ExamPage, MarkingQueue, NewQuiz, QuizForStaff, QuizLayout, QuizReceipt, QuizResults, QuizReview, QuizStart } from './pages/Quizzes';
 import { GradebookSetup, GradeColumn, GradeHistory, Grades, OwnCourseGrades, OwnGrades, StudentGrades } from './pages/Grades';
@@ -116,6 +117,10 @@ const pages: Readonly<Record<string, ComponentType>> = {
     'discussion-form': NewDiscussion,
     topics: DiscussionTopic,
     'new-topic': NewTopic,
+    notifications: Inbox,
+    'notification-settings': NotificationSettings,
+    'notification-rules': NotificationRules,
+    'notification-log': NotificationLog,
     'sign-in': SignInPage,
     users: AdminAccounts,
     'new-user': AdminAccountForm,

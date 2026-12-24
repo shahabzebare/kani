@@ -13,6 +13,10 @@ enum Queue: string
     case Audit = 'audit';
     case Grades = 'grades';
     case Notifications = 'notifications';
+    /** Mail and push for whole classes. Apart, so that they can't hold up a password email or an urgent message. */
+    case Deliveries = 'deliveries';
+    /** One worker, because messages have to go out slowly. */
+    case WhatsApp = 'whatsapp';
     case Default = 'default';
     case Imports = 'imports';
     /** The student system sync, on the "long" connection. */

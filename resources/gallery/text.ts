@@ -10,6 +10,7 @@ const text = {
     courses: ['کۆرسێن من', 'کۆرسەکانم', 'Kursên min', 'مقرراتي', 'My courses'],
     quizzes: ['تاقیکرن', 'تاقیکردنەوە', 'Ezmûn', 'الاختبارات', 'Quizzes'],
     grades: ['نمرە', 'نمرەکان', 'Not', 'الدرجات', 'Grades'],
+    notificationRules: ['ئاگەهداری', 'ئاگادارکردنەوەکان', 'Agahdarî', 'الإشعارات', 'Notifications'],
     components: ['پارچە', 'پێکهاتەکان', 'Pêkhate', 'المكوّنات', 'Components'],
     greeting: ['سپێدە باش، ئاڤین', 'بەیانی باش، ئاڤین', 'Beyanî baş, Avîn', 'صباح الخير، آفين', 'Good morning, Avin'],
     term: ['وەرزێ پاییزێ، حەفتیا 12', 'وەرزی پاییز، هەفتەی 12', 'Demsala payîzê, hefteya 12', 'الفصل الخريفي، الأسبوع 12', 'Autumn term, week 12'],

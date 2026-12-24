@@ -9,7 +9,7 @@ import type { SharedProps } from '@/shell';
 interface GalleryPage {
     readonly props: SharedProps & { readonly errors?: Readonly<Record<string, string>> };
     readonly url: string;
-    readonly flash?: { readonly toast?: string; readonly temporaryPassword?: string };
+    readonly flash?: { readonly toast?: string; readonly temporaryPassword?: string; readonly whatsApp?: { readonly text: string; readonly url: string } };
 }
 
 type Save = Partial<{ locale: SharedProps['locale']; style: SharedProps['appearance']['style']; theme: SharedProps['appearance']['theme'] }>;

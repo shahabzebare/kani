@@ -86,6 +86,8 @@
     "ui.next_page": "Next page",
     "ui.no_results": "Nothing found. Try another word.",
     "ui.not_answered": "not answered",
+    "ui.notification_arrived": "You have a new notification.",
+    "ui.notification_show": "Show",
     "ui.notifications": "Notifications",
     "ui.notifications_unread": "Notifications, :count new",
     "ui.offline_text": "You can keep reading this page. We'll reconnect when your internet is back.",

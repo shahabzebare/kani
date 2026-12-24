@@ -14,7 +14,7 @@ interface Options {
     readonly locale?: Locale;
     readonly url?: string;
     readonly props?: Partial<SharedProps> & { readonly errors?: Readonly<Record<string, string>> };
-    readonly flash?: { readonly temporaryPassword?: string };
+    readonly flash?: { readonly temporaryPassword?: string; readonly whatsApp?: { readonly text: string; readonly url: string } };
 }
 
 /** Renders inside the real providers, with the real messages of one language. */

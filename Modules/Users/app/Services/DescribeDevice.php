@@ -4,10 +4,12 @@ declare(strict_types=1);
 
 namespace Modules\Users\Services;
 
+use Modules\Users\Contracts\DeviceNames;
+
 /**
  * Names the browser and system well enough for a person to recognise their own phone in a list.
  */
-final readonly class DescribeDevice
+final readonly class DescribeDevice implements DeviceNames
 {
     /** The first match wins: most browsers also claim to be Chrome and Safari. */
     private const array BROWSERS = [
@@ -30,6 +32,13 @@ final readonly class DescribeDevice
         'CrOS' => 'ChromeOS',
         'Linux' => 'Linux',
     ];
+
+    public function of(string $userAgent): ?string
+    {
+        $parts = array_filter([$this->browser($userAgent), $this->system($userAgent)]);
+
+        return $parts === [] ? null : implode(' · ', $parts);
+    }
 
     public function browser(string $userAgent): ?string
     {

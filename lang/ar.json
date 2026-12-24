@@ -86,6 +86,8 @@
     "ui.next_page": "الصفحة التالية",
     "ui.no_results": "لا توجد نتائج. جرّب كلمة أخرى.",
     "ui.not_answered": "لم تتم الإجابة",
+    "ui.notification_arrived": "لديك إشعار جديد.",
+    "ui.notification_show": "عرض",
     "ui.notifications": "الإشعارات",
     "ui.notifications_unread": "الإشعارات، :count جديدة",
     "ui.offline_text": "يمكنك متابعة قراءة هذه الصفحة. سنعيد الاتصال عند عودة الإنترنت.",
