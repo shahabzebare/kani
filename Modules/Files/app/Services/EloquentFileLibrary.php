@@ -4,16 +4,22 @@ declare(strict_types=1);
 
 namespace Modules\Files\Services;
 
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 use Modules\Files\Actions\AttachUploads;
 use Modules\Files\Actions\DuplicateFiles;
+use Modules\Files\Actions\StoreUpload;
 use Modules\Files\Contracts\FileLibrary;
+use Modules\Files\Data\FileData;
 use Modules\Files\Models\File;
+use Modules\Files\Models\FileBlob;
 
 final readonly class EloquentFileLibrary implements FileLibrary
 {
     public function __construct(
         private AttachUploads $attachUploads,
         private DuplicateFiles $duplicateFiles,
+        private StoreUpload $storeUpload,
         private DescribeFile $describeFile,
     ) {}
 
@@ -22,6 +28,34 @@ final readonly class EloquentFileLibrary implements FileLibrary
         $this->attachUploads->handle($ids, $linkedAs, $userId);
 
         return $this->findMany($ids);
+    }
+
+    public function add(string $path, string $name, string $linkedAs, int $userId): FileData
+    {
+        $file = $this->storeUpload->handle(new UploadedFile($path, $name, test: true), $userId);
+        $this->attachUploads->handle([$file->id], $linkedAs, $userId);
+
+        return $file;
+    }
+
+    public function copyTo(string $id, string $path): void
+    {
+        $blob = File::query()->with('blob')->findOrFail($id)->blob;
+
+        file_put_contents($path, Storage::disk($blob->disk)->readStream(FileBlob::pathFor($blob->sha256)));
+    }
+
+    public function hashes(array $ids): array
+    {
+        $hashes = [];
+
+        if ($ids !== []) {
+            foreach (File::query()->whereKey($ids)->with('blob')->get() as $file) {
+                $hashes[$file->id] = $file->blob->sha256;
+            }
+        }
+
+        return $hashes;
     }
 
     public function findMany(array $ids): array

@@ -27,6 +27,28 @@ interface FileLibrary
     public function attach(array $ids, string $linkedAs, int $userId): array;
 
     /**
+     * Keeps a file that the server made or found itself, such as an image inside an imported file. The caller decides
+     * which types are allowed.
+     *
+     * @param  string  $path  a local file, which stays where it is
+     * @param  string  $linkedAs  see attach()
+     */
+    public function add(string $path, string $name, string $linkedAs, int $userId): FileData;
+
+    /**
+     * Writes the contents to a local file, for code that has to read them.
+     */
+    public function copyTo(string $id, string $path): void;
+
+    /**
+     * Two files with the same hash have the same contents. Unknown ids are left out of the result.
+     *
+     * @param  list<string>  $ids
+     * @return array<string, string> SHA-256, keyed by file id
+     */
+    public function hashes(array $ids): array;
+
+    /**
      * Unknown ids are left out of the result.
      *
      * @param  list<string>  $ids

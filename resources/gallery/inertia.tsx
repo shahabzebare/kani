@@ -73,6 +73,11 @@ export const router: GalleryRouter = {
     optimistic: () => router,
 };
 
+/** Asks nobody here. */
+export function usePoll(_interval: number): void {
+    // Nothing changes in the gallery.
+}
+
 type FormData = Record<string, unknown>;
 
 /** Keeps what is typed. Sending goes to the router above, which does nothing here and is watched in tests. */

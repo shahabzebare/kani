@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Attributes\UseEloquentBuilder;
 use Illuminate\Database\Eloquent\Attributes\WithoutTimestamps;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Modules\Questions\Queries\TagQuery;
 
 /**
@@ -21,4 +22,13 @@ use Modules\Questions\Queries\TagQuery;
 #[Table('question_tags')]
 #[UseEloquentBuilder(TagQuery::class)]
 #[WithoutTimestamps]
-final class Tag extends Model {}
+final class Tag extends Model
+{
+    /**
+     * @return BelongsToMany<Question, $this>
+     */
+    public function questions(): BelongsToMany
+    {
+        return $this->belongsToMany(Question::class, 'question_tag_links');
+    }
+}
