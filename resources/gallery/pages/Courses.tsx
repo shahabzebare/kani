@@ -35,6 +35,7 @@ function header(locale: Locale): CourseHeader {
         tabs: [
             { key: 'course', label: sample(locale, 'content'), url: '/course' },
             { key: 'members', label: sample(locale, 'participants'), url: '/members' },
+            { key: 'grades', label: sample(locale, 'grades'), url: '/courses/1/grades' },
             { key: 'settings', label: sample(locale, 'courseSettings'), url: '/course-settings' },
         ],
     };

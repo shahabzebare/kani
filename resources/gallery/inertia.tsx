@@ -58,6 +58,7 @@ interface GalleryRouter {
     readonly post: (url: string, data?: unknown, options?: unknown) => void;
     readonly delete: (url: string, options?: unknown) => void;
     readonly put: (url: string, data: Save, options?: unknown) => void;
+    readonly reload: (options?: unknown) => void;
     /** No answer ever comes here, so the page stays as it was. */
     readonly optimistic: (change: unknown) => GalleryRouter;
 }
@@ -70,7 +71,34 @@ export const router: GalleryRouter = {
     put: (_url: string, choice: Save) => {
         onSave(choice);
     },
+    reload: (_options?: unknown): void => undefined,
     optimistic: () => router,
+};
+
+export interface GalleryRequest {
+    readonly method: string;
+    readonly url: string;
+    readonly data?: unknown;
+}
+
+type Answer = (request: GalleryRequest) => unknown;
+
+let answer: Answer = () => ({});
+
+/** Says what the server would answer to requests that stay on the page. Throw to refuse one. */
+export function onRequest(handler: Answer): void {
+    answer = handler;
+}
+
+export const http = {
+    getClient: () => ({
+        request: async (request: GalleryRequest): Promise<{ readonly data: string }> => {
+            // As in a real app, the answer never comes at once.
+            await Promise.resolve();
+
+            return { data: JSON.stringify(answer(request)) };
+        },
+    }),
 };
 
 type FormData = Record<string, unknown>;

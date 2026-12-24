@@ -21,6 +21,7 @@
         "laravel/tinker": "^3.2",
         "nunomaduro/essentials": "^1.2",
         "nwidart/laravel-modules": "^13.7",
+        "openspout/openspout": "^5.0",
         "spatie/laravel-data": "^4.24",
         "symfony/html-sanitizer": "^8.2"
     },

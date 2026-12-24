@@ -31,7 +31,15 @@ final readonly class CategoryTree
     {
         return $category->parent_id === null
             ? __('grades.course_total')
-            : Locale::from(app()->getLocale())->pick($category->name);
+            : $this->pick($category->name);
+    }
+
+    /**
+     * @param  array<string, string>  $names  one entry per language
+     */
+    public function pick(array $names): string
+    {
+        return Locale::from(app()->getLocale())->pick($names);
     }
 
     /**

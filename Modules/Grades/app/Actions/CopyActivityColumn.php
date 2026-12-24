@@ -11,6 +11,7 @@ use Modules\Grades\Models\GradeItem;
 use Modules\Grades\Services\Authors;
 use Modules\Grades\Services\Gradebooks;
 use Modules\Grades\Services\GradeHistory;
+use Modules\Grades\Services\Placement;
 
 final readonly class CopyActivityColumn
 {
@@ -18,6 +19,7 @@ final readonly class CopyActivityColumn
         private Gradebooks $gradebooks,
         private Authors $authors,
         private GradeHistory $history,
+        private Placement $placement,
     ) {}
 
     public function handle(int $fromContentItemId, int $toContentItemId): void
@@ -34,7 +36,7 @@ final readonly class CopyActivityColumn
             $copy->fill([
                 'content_item_id' => $toContentItemId,
                 'release_state' => ReleaseState::Released,
-                'position' => GradeItem::query()->nextPosition($original->category_id),
+                'position' => $this->placement->next($original->category_id),
             ])->save();
 
             $this->history->write($this->authors->of($copy->course_id, null), GradeEventType::ItemCreated, $copy->course_id, $copy->id, new: ['copied_from' => $original->id]);

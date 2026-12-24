@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Modules\Grades\Queries;
 
 use Illuminate\Database\Eloquent\Builder;
+use Modules\Grades\Enums\ReleaseState;
 use Modules\Grades\Models\GradeItem;
 
 /**
@@ -32,10 +33,21 @@ final class GradeItemQuery extends Builder
         return $this->whereIntegerInRaw('content_item_id', $contentItemIds)->where('item_key', 'main');
     }
 
-    public function nextPosition(int $categoryId): int
+    /**
+     * -1 when there is none.
+     */
+    public function lastPosition(): int
     {
-        $last = $this->where('category_id', $categoryId)->notDeleted()->orderByDesc('position')->first(['position']);
+        return $this->orderByDesc('position')->first(['position'])->position ?? -1;
+    }
 
-        return $last instanceof GradeItem ? $last->position + 1 : 0;
+    public function due(): self
+    {
+        return $this->where('release_state', ReleaseState::Scheduled)->where('release_at', '<=', now());
+    }
+
+    public function dueToLock(): self
+    {
+        return $this->whereNull('locked_at')->where('lock_at', '<=', now());
     }
 }

@@ -30,9 +30,9 @@ import {
     WritePage,
 } from './pages/Courses';
 import { Dashboard } from './pages/Dashboard';
-import { Grades } from './pages/Grades';
 import { BankQuestion, EditQuestion, NewQuestion, QuestionBank } from './pages/Questions';
 import { ExamPage, MarkingQueue, NewQuiz, QuizForStaff, QuizLayout, QuizReceipt, QuizResults, QuizReview, QuizStart } from './pages/Quizzes';
+import { GradebookSetup, GradeColumn, GradeHistory, Grades, OwnCourseGrades, OwnGrades, StudentGrades } from './pages/Grades';
 import { sharedProps } from './samples';
 import { answerRequests } from './server';
 
@@ -56,7 +56,13 @@ const pages: Readonly<Record<string, ComponentType>> = {
     question: BankQuestion,
     'new-question': NewQuestion,
     'edit-question': EditQuestion,
-    grades: Grades,
+    gradebook: Grades,
+    'grade-column': GradeColumn,
+    'gradebook-setup': GradebookSetup,
+    'grade-history': GradeHistory,
+    'student-grades': StudentGrades,
+    grades: OwnGrades,
+    'own-course-grades': OwnCourseGrades,
     components: Components,
     courses: OwnCourses,
     'edit-course': CourseEditing,
@@ -86,6 +92,19 @@ const pages: Readonly<Record<string, ComponentType>> = {
 };
 
 const focusPages: ReadonlySet<string> = new Set(['quiz', 'quiz-receipt', 'sign-in', 'change-password']);
+/** Pages whose links are made in the browser keep their real addresses. */
+const addresses: readonly (readonly [pattern: RegExp, name: string])[] = [
+    [/^\/courses\/\d+\/grades\/columns/, 'grade-column'],
+    [/^\/courses\/\d+\/grades\/students/, 'student-grades'],
+    [/^\/courses\/\d+\/grades\/setup/, 'gradebook-setup'],
+    [/^\/courses\/\d+\/grades\/history/, 'grade-history'],
+    [/^\/courses\/\d+\/grades/, 'gradebook'],
+];
+
+function pageName(url: string): string {
+    return addresses.find(([pattern]) => pattern.test(url))?.[1] ?? url.split('/')[1] ?? '';
+}
+
 
 interface Choice {
     readonly locale: Locale;
@@ -112,7 +131,7 @@ async function show(next: Choice): Promise<void> {
 function Gallery(): ReactNode {
     const { props, url } = usePage();
     const [name, setName] = useState('dashboard');
-    const asked = url.split('/')[1] ?? '';
+    const asked = pageName(url);
 
     // Anchors such as the skip link also change the hash. Only page names change the page.
     if (asked !== name && asked in pages) {
