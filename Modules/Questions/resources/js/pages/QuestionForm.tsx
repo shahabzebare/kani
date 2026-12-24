@@ -73,7 +73,9 @@ export default function QuestionForm({ course, categories, kind, categoryId, que
                     {uses.map(({ title, url }, index) => (
                         <span key={url}>
                             {index === 0 ? null : ' · '}
-                            <AppLink href={url}>{title}</AppLink>
+                            <AppLink href={url}>
+                                <bdi>{title}</bdi>
+                            </AppLink>
                         </span>
                     ))}
                 </Alert>

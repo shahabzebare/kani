@@ -1,7 +1,7 @@
 import { router } from '@inertiajs/react';
 import type { ReactNode } from 'react';
 
-import { useFormat } from '@/i18n';
+import { joinFacts, useFormat } from '@/i18n';
 import { AppLink, Badge, Button, ButtonLink, CourseFrame, DataTable, EmptyState, Pagination, Prose, Row, type CourseHeader } from '@/ui';
 
 import { NewPosts } from '../components/NewPosts';
@@ -96,7 +96,7 @@ export default function Board({ course, item, mode, topics, pages, canStart, edi
                             {
                                 key: 'last',
                                 header: t('discussions.last_post'),
-                                cell: ({ lastPostAt, lastPostBy }) => (lastPostBy === null ? ago(lastPostAt) : `${ago(lastPostAt)} · ${lastPostBy.name}`),
+                                cell: ({ lastPostAt, lastPostBy }) => joinFacts([ago(lastPostAt), lastPostBy?.name]),
                             },
                         ]}
                     />

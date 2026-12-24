@@ -6,12 +6,15 @@ namespace Modules\Core\Providers;
 
 use Illuminate\Support\ServiceProvider;
 use Illuminate\View\FileViewFinder;
+use Inertia\ExceptionResponse;
+use Inertia\Inertia;
 use Modules\Core\Contracts\ProvidesNavigation;
 use Modules\Core\Contracts\RichText;
 use Modules\Core\Contracts\VersionedCache;
 use Modules\Core\Services\HomeNavigation;
 use Modules\Core\Services\RepositoryVersionedCache;
 use Modules\Core\Services\SanitisedRichText;
+use Modules\Core\Services\ShowErrorPage;
 use Nwidart\Modules\Facades\Module;
 
 final class CoreServiceProvider extends ServiceProvider
@@ -33,6 +36,10 @@ final class CoreServiceProvider extends ServiceProvider
     {
         $this->findModulePages();
         $this->findModuleTexts();
+
+        Inertia::handleExceptionsUsing(
+            fn (ExceptionResponse $error): ?ExceptionResponse => $this->app->make(ShowErrorPage::class)($error),
+        );
     }
 
     /**

@@ -15,6 +15,14 @@
     max-inline-size: 260px;
   }
 
+  /* Names of three words fit on two lines. */
+  @media (min-width: 1024px) {
+    .k-marks .k-table tbody th,
+    .k-marks .k-table tfoot th {
+      min-inline-size: 240px;
+    }
+  }
+
   .k-marks .k-table tfoot > tr > * {
     padding-block: var(--space-3);
     border-block-start: var(--stroke-hairline) solid var(--line-strong);
@@ -293,6 +301,10 @@
     flex-direction: column;
     min-inline-size: 0;
     overflow-wrap: anywhere;
+  }
+
+  .k-links__text > .k-mono {
+    align-self: flex-start;
   }
 
   .k-note {

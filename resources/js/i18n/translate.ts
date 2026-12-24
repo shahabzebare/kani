@@ -34,17 +34,31 @@ export function pluralIndex(locale: Locale, count: number): number {
     return lastTwo >= 11 ? 4 : 5;
 }
 
+const rightToLeft = /\p{Script=Arabic}/u;
+
 /**
- * Keeps Latin course codes and file names from reordering right-to-left sentences. The browser finds the direction of
+ * Keeps Latin course codes and file names from reordering right-to-left sentences, and Kurdish and Arabic names from
+ * reordering English and Kurmanji ones. The browser finds the direction of
  * the value by its first letter, but it doesn't look inside parts that are isolated already. Such a value is a text of
  * this language, for example a date, so its direction is known.
  */
 function isolate(value: string | number, locale: Locale): string {
-    if (typeof value !== 'string' || localeInfo[locale].dir === 'ltr') {
+    if (typeof value !== 'string' || (localeInfo[locale].dir === 'ltr' && !rightToLeft.test(value))) {
         return String(value);
     }
 
-    return `${value.includes('\u2068') ? '\u2067' : '\u2068'}${value}\u2069`;
+    return isolated(value);
+}
+
+function isolated(text: string): string {
+    return `${text.includes('\u2068') ? '\u2067' : '\u2068'}${text}\u2069`;
+}
+
+/** Puts facts on one line, "Avin Saeed · Fall 2026", in the right order in both directions. Leaves out what is missing. */
+export function joinFacts(facts: readonly (string | null | undefined)[]): string {
+    const known = facts.filter((fact): fact is string => fact !== null && fact !== undefined && fact !== '');
+
+    return (known.some((fact) => rightToLeft.test(fact)) ? known.map(isolated) : known).join(' · ');
 }
 
 function fill(message: string, locale: Locale, params: MessageParams): string {

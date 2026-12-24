@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 
-import { useFormat } from '@/i18n';
+import { joinFacts, useFormat } from '@/i18n';
 
 import type { HistoryChange, HistoryLine } from './types';
 import { useGradesT, type GradesKey } from './words';
@@ -105,7 +105,7 @@ export function HistoryList({ lines, isOneMark = false }: HistoryListProps): Rea
                     <li key={line.id}>
                         <p>
                             <strong>{type === undefined ? line.type : t(type)}</strong>
-                            {isOneMark || about.length === 0 ? null : ` · ${about.join(' · ')}`}
+                            {isOneMark || about.length === 0 ? null : ` · ${joinFacts(about)}`}
                         </p>
                         {line.changes.length === 0 ? null : (
                             <ul className="k-history__changes">
@@ -130,7 +130,7 @@ export function HistoryList({ lines, isOneMark = false }: HistoryListProps): Rea
                         )}
                         {line.reason === null ? null : <p>{t('grades.reason_is', { reason: line.reason })}</p>}
                         <p className="k-note">
-                            {[line.actor ?? t(line.source === 'schedule' ? 'grades.history.schedule' : 'grades.history.automatic'), deadline(line.at)].join(' · ')}
+                            {joinFacts([line.actor ?? t(line.source === 'schedule' ? 'grades.history.schedule' : 'grades.history.automatic'), deadline(line.at)])}
                         </p>
                     </li>
                 );

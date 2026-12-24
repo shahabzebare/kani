@@ -57,7 +57,9 @@ export default function Index({ course, assignments, pages, lateRulesUrl }: Inde
                                 header: t('assignments.type.label'),
                                 cell: ({ title, url, isVisible }) => (
                                     <Row gap={2}>
-                                        <AppLink href={url}>{title}</AppLink>
+                                        <AppLink href={url}>
+                                            <bdi>{title}</bdi>
+                                        </AppLink>
                                         {isVisible ? null : <Badge icon="lock">{t('ui.hidden')}</Badge>}
                                     </Row>
                                 ),

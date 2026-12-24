@@ -44,7 +44,7 @@ export function UpcomingList({ title, items, action }: UpcomingListProps): React
                         </span>
                         <span className="k-due__body">
                             <span className="k-due__line">
-                                <span className="k-due__title">{item.title}</span>
+                                <bdi className="k-due__title">{item.title}</bdi>
                                 {item.status === undefined ? null : <StatusBadge status={item.status} />}
                                 {item.badge}
                             </span>

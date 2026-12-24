@@ -80,7 +80,7 @@ export function Card({ title, action, flush = false, children }: CardProps): Rea
         <section className="k-card" aria-labelledby={titleId}>
             <div className="k-card__head">
                 <h2 className="k-card__title" id={titleId}>
-                    {title}
+                    <bdi>{title}</bdi>
                 </h2>
                 {action}
             </div>
@@ -141,7 +141,9 @@ export function PageHeader({ title, meta, actions }: PageHeaderProps): ReactNode
     return (
         <div className="k-page-head">
             <div>
-                <h1 className="k-page-head__title">{title}</h1>
+                <h1 className="k-page-head__title">
+                    <bdi>{title}</bdi>
+                </h1>
                 {meta === undefined ? null : <div className="k-page-head__meta">{meta}</div>}
             </div>
             {actions}

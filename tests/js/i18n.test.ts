@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 
+import { joinFacts } from '@/i18n';
 import { createFormat } from '@/i18n/format';
 import { locales, type Locale } from '@/i18n/locales';
 import { loadMessages, messagesFor, type Messages } from '@/i18n/messages';
@@ -96,6 +97,25 @@ describe('right-to-left sentences', () => {
 
         expect(t('since', { time: formatIn('kmr-Arab').deadline('2026-12-22T20:59:00Z') })).toMatch(/^ژ \u2067.+\u2069$/u);
         expect(t('by', { name: 'Avin' })).toBe('ژ لایێ \u2068Avin\u2069');
+    });
+});
+
+describe('left-to-right sentences', () => {
+    it('keep the parts of a Kurdish name together', () => {
+        const t = createTranslate('en', { graded: ':title: :points points' });
+
+        expect(t('graded', { title: 'ئەرکێ 1', points: 20 })).toBe('\u2068ئەرکێ 1\u2069: 20 points');
+        expect(t('graded', { title: 'Essay 1', points: 20 })).toBe('Essay 1: 20 points');
+    });
+});
+
+describe('facts on one line', () => {
+    it('leaves out what is missing', () => {
+        expect(joinFacts(['PDF', null, '', undefined, '3.9 MB'])).toBe('PDF · 3.9 MB');
+    });
+
+    it('keeps each fact in its own direction', () => {
+        expect(joinFacts(['ئەرکێ 1: SQL', 'Fall 2026'])).toBe('\u2068ئەرکێ 1: SQL\u2069 · \u2068Fall 2026\u2069');
     });
 });
 

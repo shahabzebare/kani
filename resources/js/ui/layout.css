@@ -71,6 +71,14 @@
     padding: var(--space-4);
   }
 
+  /* A link that stands alone is as easy to hit as a button. */
+  @media (pointer: coarse) {
+    :where(.k-card__head, .k-table td, .k-table th) a:not([class]) {
+      margin-block: -8px;
+      padding-block: 8px;
+    }
+  }
+
   .k-page-head {
     display: flex;
     flex-wrap: wrap;

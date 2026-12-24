@@ -29,14 +29,16 @@ export function ImportItems({ items, onChoose }: ImportItemsProps): ReactNode {
                 <li key={item.id} className="k-import__item">
                     <div className="k-bank__name">
                         {onChoose !== undefined && openStatuses.includes(item.status) ? (
-                            <input
-                                type="checkbox"
-                                aria-label={t('questions.import.take', { name: item.name })}
-                                checked={item.isWanted}
-                                onChange={(event) => {
-                                    onChoose(item, event.target.checked);
-                                }}
-                            />
+                            <label className="k-choice">
+                                <input
+                                    type="checkbox"
+                                    aria-label={t('questions.import.take', { name: item.name })}
+                                    checked={item.isWanted}
+                                    onChange={(event) => {
+                                        onChoose(item, event.target.checked);
+                                    }}
+                                />
+                            </label>
                         ) : null}
                         <strong>
                             <bdi>{item.name}</bdi>

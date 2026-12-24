@@ -37,7 +37,7 @@ export default function Setup({ course, gradebook, letters, canEdit }: SetupProp
             header: t('grades.field.name'),
             cell: (part) => (
                 <span className="k-indent" data-depth={part.depth}>
-                    {part.type === 'category' ? <strong>{part.title}</strong> : part.title}
+                    {part.type === 'category' ? <strong><bdi>{part.title}</bdi></strong> : <bdi>{part.title}</bdi>}
                     <span className="k-note"> {part.type === 'category' ? t(`grades.aggregation.${part.category.aggregation}`) : null}</span>
                 </span>
             ),

@@ -16,7 +16,7 @@
 
   .k-editor__tools {
     position: sticky;
-    inset-block-start: 0;
+    inset-block-start: var(--k-top-bar, 0);
     z-index: 1;
     display: flex;
     flex-wrap: wrap;

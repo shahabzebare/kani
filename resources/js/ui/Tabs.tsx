@@ -1,9 +1,10 @@
-import { useId, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
+import { useId, useState, type KeyboardEvent, type ReactNode } from 'react';
 
 import { useLocale } from '@/i18n';
 import { nextIndex, toVerticalKey } from '@/lib/keyboard';
 
 import { AppLink } from './AppLink';
+import { useScrollStrip } from './useScrollStrip';
 
 import './navigation.css';
 
@@ -24,7 +25,7 @@ export function Tabs({ label, items, initial }: TabsProps): ReactNode {
     const id = useId();
     const { dir } = useLocale();
     const [selected, setSelected] = useState(initial ?? items[0].key);
-    const list = useRef<HTMLDivElement>(null);
+    const list = useScrollStrip<HTMLDivElement>(selected);
     const current = items.find((item) => item.key === selected) ?? items[0];
 
     const onKeyDown = (event: KeyboardEvent): void => {
@@ -40,7 +41,7 @@ export function Tabs({ label, items, initial }: TabsProps): ReactNode {
 
     return (
         <div>
-            <div ref={list} className="k-tablist" role="tablist" aria-label={label}>
+            <div ref={list} className="k-tablist k-strip" role="tablist" aria-label={label}>
                 {items.map((item) => (
                     <button
                         key={item.key}
@@ -75,8 +76,10 @@ interface TabNavProps {
 
 /** Tabs that are links, such as the parts of a course, so each view can be shared and reloaded. */
 export function TabNav({ label, current, items }: TabNavProps): ReactNode {
+    const strip = useScrollStrip<HTMLElement>(current);
+
     return (
-        <nav className="k-tablist" aria-label={label}>
+        <nav ref={strip} className="k-tablist k-strip" aria-label={label}>
             {items.map((item) => (
                 <AppLink
                     key={item.key}

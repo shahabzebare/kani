@@ -85,14 +85,16 @@ export default function Index({ course, categories, questions, pages, filter, ca
             cell: ({ id, name, tags }) => (
                 <span className="k-bank__name">
                     {canChange ? (
-                        <input
-                            type="checkbox"
-                            aria-label={t('questions.tick', { name })}
-                            checked={ids.includes(id)}
-                            onChange={(event) => {
-                                setTicked(event.target.checked ? [...ids, id] : ids.filter((other) => other !== id));
-                            }}
-                        />
+                        <label className="k-choice">
+                            <input
+                                type="checkbox"
+                                aria-label={t('questions.tick', { name })}
+                                checked={ids.includes(id)}
+                                onChange={(event) => {
+                                    setTicked(event.target.checked ? [...ids, id] : ids.filter((other) => other !== id));
+                                }}
+                            />
+                        </label>
                     ) : null}
                     <span>
                         <AppLink href={`/questions/${id}`}>

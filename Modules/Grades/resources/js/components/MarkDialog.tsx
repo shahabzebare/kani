@@ -1,6 +1,6 @@
 import { useEffect, useState, type ReactNode } from 'react';
 
-import { useFormat } from '@/i18n';
+import { joinFacts, useFormat } from '@/i18n';
 import { Alert, AppLink, Button, Checkbox, Details, Dialog, Form, Loading, Skeleton, Stack, TextArea, TextField, type IconName } from '@/ui';
 
 import { Flags, markText } from './flags';
@@ -129,7 +129,7 @@ export function MarkDialog({ courseId, student, column, canEdit, onClose, onChan
                             {
                                 key: 'by',
                                 label: t('grades.changed_by'),
-                                value: details.overriddenAt === null ? null : [details.overriddenBy ?? '', deadline(details.overriddenAt)].join(' · '),
+                                value: details.overriddenAt === null ? null : joinFacts([details.overriddenBy, deadline(details.overriddenAt)]),
                             },
                             { key: 'excluded', label: t('grades.flag.excluded'), value: details.excludedReason },
                             { key: 'withheld', label: t('grades.flag.withheld'), value: details.withheldReason },

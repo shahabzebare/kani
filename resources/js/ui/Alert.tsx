@@ -27,7 +27,9 @@ export function Alert({ tone = 'info', icon = icons[tone], title, children }: Al
         <div className={`k-alert k-alert--${tone}`} role={tone === 'danger' ? 'alert' : 'status'}>
             <Icon name={icon} />
             <div>
-                <p className="k-alert__title">{title}</p>
+                <p className="k-alert__title">
+                    <bdi>{title}</bdi>
+                </p>
                 {children === undefined ? null : <div>{children}</div>}
             </div>
         </div>
