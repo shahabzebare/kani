@@ -26,6 +26,11 @@ final readonly class FormatUserName
         return implode(' ', array_filter($shown, fn (?string $part): bool => $part !== null && $part !== ''));
     }
 
+    public function given(User $user): string
+    {
+        return (string) $this->parts($user, Locale::from(app()->getLocale()))[0];
+    }
+
     public function initials(User $user): string
     {
         [$given, $father] = $this->parts($user, Locale::from(app()->getLocale()));

@@ -48,10 +48,17 @@ export function Grid({ min = 256, children }: { readonly min?: number; readonly 
     );
 }
 
+interface ColumnsProps {
+    readonly side: ReactNode;
+    /** Puts the side column above the main one on phones, for what can't wait. */
+    readonly sideFirst?: boolean;
+    readonly children: ReactNode;
+}
+
 /** Main column with a side column from 1024px; the side column goes below on phones. */
-export function Columns({ side, children }: { readonly side: ReactNode; readonly children: ReactNode }): ReactNode {
+export function Columns({ side, sideFirst = false, children }: ColumnsProps): ReactNode {
     return (
-        <div className="k-columns">
+        <div className={cx('k-columns', sideFirst && 'k-columns--side-first')}>
             <Stack>{children}</Stack>
             <Stack>{side}</Stack>
         </div>

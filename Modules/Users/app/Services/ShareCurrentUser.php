@@ -24,6 +24,7 @@ final readonly class ShareCurrentUser implements SharesPageProps
         return [
             'user' => new CurrentUserData(
                 name: $this->formatName->full($user),
+                givenName: $this->formatName->given($user),
                 initials: $this->formatName->initials($user),
                 profileUrl: route('profile'),
                 settingsUrl: route('settings'),

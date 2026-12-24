@@ -1,6 +1,12 @@
 {
     "notifications.actions": "Kiryar ji bo “:title”",
     "notifications.all": "Hemû",
+    "notifications.attention.failed_action": "Tomarê veke",
+    "notifications.attention.failed_text": "Di tomarê de li sedemê binêre û dîsa bişîne.",
+    "notifications.attention.failed_title": "Peyamên bi ser neketî di 24 saetên borî de: :count",
+    "notifications.attention.whatsapp_action": "Mîhengan veke",
+    "notifications.attention.whatsapp_text": "Peyam li şûna wê bi e-name û telefonê diçin.",
+    "notifications.attention.whatsapp_title": "WhatsApp naxebite",
     "notifications.category.account": "Hesabê te",
     "notifications.category.administration": "Rêveberî",
     "notifications.category.announcements": "Daxuyanî",

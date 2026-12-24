@@ -1,6 +1,12 @@
 {
     "notifications.actions": "کردارەکان بۆ «:title»",
     "notifications.all": "هەموو",
+    "notifications.attention.failed_action": "تۆمارەکە بکەرەوە",
+    "notifications.attention.failed_text": "لە تۆمارەکە سەیری هۆکارەکە بکە و دووبارە بیاننێرەوە.",
+    "notifications.attention.failed_title": "پەیامە شکستخواردووەکانی 24 کاتژمێری ڕابردوو: :count",
+    "notifications.attention.whatsapp_action": "ڕێکخستنەکان بکەرەوە",
+    "notifications.attention.whatsapp_text": "پەیامەکان لەجیاتی ئەوە بە ئیمەیڵ و مۆبایل دەچن.",
+    "notifications.attention.whatsapp_title": "واتساپ کار ناکات",
     "notifications.category.account": "هەژمارەکەت",
     "notifications.category.administration": "بەڕێوەبردن",
     "notifications.category.announcements": "ڕاگەیاندنەکان",

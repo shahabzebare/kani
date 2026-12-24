@@ -229,3 +229,30 @@ it('tells the student that a grade is there, once and without the grade', functi
         ->and($outbox->pushes())->not->toBeEmpty()
         ->and((string) json_encode([$outbox->pushes(), $outbox->emails()]))->not->toContain('13.25');
 });
+
+it('keeps the home pages of the student and the teacher up to date on the way', function (): void {
+    $home = fn (User $user): array => json_decode((string) json_encode($this->actingAs($user)->get('/')->assertOk()->inertiaProps()), true);
+    $rows = fn (array $rows): array => array_column($rows, 'status', 'title');
+
+    $assignment = ($this->addAssignment)();
+    DB::table('assignments')->where('id', $assignment)->update(['due_at' => now()->addDay(), 'cutoff_at' => null]);
+    $title = ContentItem::query()->findOrFail($assignment)->title;
+    $quiz = Exam::quiz($this->course, [], [Exam::question($this->course->id, QuestionKind::Essay)]);
+
+    expect($rows($home($this->student)['toDo']))->toBe(['Midterm' => 'open', $title => 'open'])
+        ->and($home($this->teacher)['toGrade'])->toBe([]);
+
+    $attempt = Student::begin($this, $this->student, $quiz);
+    expect($rows($home($this->student)['toDo'])['Midterm'])->toBe('in_progress');
+
+    $attempt->submit([1 => ['text' => 'It speeds up searching.']])->assertOk();
+    $this->actingAs($this->student)->put("/assignments/{$assignment}/submission", ['version' => 0, 'text' => '<p>book, loan</p>', 'submit' => true, 'acceptStatement' => true])->assertSessionHasNoErrors();
+
+    $done = $home($this->student);
+    expect($done['toDo'])->toBe([])->and($home($this->teacher)['toGradeCount'])->toBe(2);
+
+    // Graded and not released: the teacher is done, and the student sees no difference.
+    $this->put("/assignments/{$assignment}/submissions/{$this->student->id}", ['version' => 0, 'points' => '13.25'])->assertSessionHasNoErrors();
+    $this->put("/attempts/{$attempt->attemptId}/questions/1/mark", ['mark' => '1.75', 'comment' => null, 'revision' => 0])->assertSessionHasNoErrors();
+    expect($home($this->teacher)['toGrade'])->toBe([])->and($home($this->student))->toEqual($done);
+});

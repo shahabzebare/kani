@@ -7,6 +7,7 @@ namespace Modules\Sis\Providers;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\ServiceProvider;
+use Modules\Core\Contracts\ProvidesAttention;
 use Modules\Core\Contracts\ProvidesNavigation;
 use Modules\Sis\Connectors\SampleStudentSystem;
 use Modules\Sis\Contracts\StudentSystem;
@@ -14,6 +15,7 @@ use Modules\Sis\Jobs\RunCleanUpSync;
 use Modules\Sis\Jobs\StartNightlySync;
 use Modules\Sis\Listeners\ForgetErasedPerson;
 use Modules\Sis\Services\SisNavigation;
+use Modules\Sis\Services\SyncAttention;
 use Modules\Users\Events\AccountAnonymised;
 use Modules\Users\Events\AccountDeleted;
 
@@ -21,6 +23,7 @@ final class SisServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
+        $this->app->tag(SyncAttention::class, ProvidesAttention::class);
         $this->app->tag(SisNavigation::class, ProvidesNavigation::class);
 
         // The connectors for real student systems are tagged here, once their interfaces are known.

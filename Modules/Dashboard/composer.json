@@ -1,0 +1,14 @@
+{
+    "name": "kani/dashboard",
+    "description": "The home page and the deadlines of all courses.",
+    "autoload": {
+        "psr-4": {
+            "Modules\\Dashboard\\": "app/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Modules\\Dashboard\\Tests\\": "tests/"
+        }
+    }
+}

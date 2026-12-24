@@ -11,6 +11,6 @@ it('shares the signed-in user with every page', function (): void {
     $this->actingAs($user)
         ->get('/')
         ->assertInertia(fn (AssertableInertia $page): AssertableInertia => $page
-            ->component('Home')
-            ->where('user', ['name' => 'Azad Karim', 'initials' => 'AK', 'profileUrl' => route('profile'), 'settingsUrl' => route('settings'), 'logoutUrl' => route('logout')]));
+            ->component('Dashboard::Home')
+            ->where('user', ['name' => 'Azad Karim', 'givenName' => 'Azad', 'initials' => 'AK', 'profileUrl' => route('profile'), 'settingsUrl' => route('settings'), 'logoutUrl' => route('logout')]));
 });

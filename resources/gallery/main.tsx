@@ -42,7 +42,7 @@ import {
     WatchVideo,
     WritePage,
 } from './pages/Courses';
-import { Dashboard } from './pages/Dashboard';
+import { AdminHome, Dashboard, EveryDeadline, TeacherHome } from './pages/Dashboard';
 import { Inbox, NotificationLog, NotificationRules, NotificationSettings } from './pages/Notifications';
 import { BankQuestion, EditQuestion, ImportCheck, ImportDone, ImportLetters, ImportQuestions, NewQuestion, QuestionBank } from './pages/Questions';
 import { ExamPage, MarkingQueue, NewQuiz, QuizForStaff, QuizLayout, QuizReceipt, QuizResults, QuizReview, QuizStart } from './pages/Quizzes';
@@ -57,6 +57,9 @@ const files = import.meta.glob<Messages>(['../../lang/*.json', '../../Modules/*/
 
 const pages: Readonly<Record<string, ComponentType>> = {
     dashboard: Dashboard,
+    'teacher-home': TeacherHome,
+    'admin-home': AdminHome,
+    deadlines: EveryDeadline,
     course: Course,
     quiz: ExamPage,
     'quiz-start': QuizStart,

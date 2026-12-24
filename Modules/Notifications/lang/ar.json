@@ -1,6 +1,12 @@
 {
     "notifications.actions": "إجراءات «:title»",
     "notifications.all": "الكل",
+    "notifications.attention.failed_action": "فتح السجل",
+    "notifications.attention.failed_text": "راجع السجل لمعرفة السبب ثم أعد إرسالها.",
+    "notifications.attention.failed_title": "رسائل لم تصل خلال آخر 24 ساعة: :count",
+    "notifications.attention.whatsapp_action": "فتح الإعدادات",
+    "notifications.attention.whatsapp_text": "تُرسل الرسائل بالبريد والهاتف بدلًا منه.",
+    "notifications.attention.whatsapp_title": "واتساب لا يعمل",
     "notifications.category.account": "حسابك",
     "notifications.category.administration": "الإدارة",
     "notifications.category.announcements": "الإعلانات",

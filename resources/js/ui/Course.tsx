@@ -48,7 +48,8 @@ export function CourseCard({ course }: { readonly course: CourseSummary }): Reac
                 )}
                 {course.next === undefined && course.progress === undefined ? null : (
                     <span className="k-course__meta">
-                        {course.next === undefined ? null : `${course.next} · `}
+                        {course.next}
+                        {course.next === undefined || course.progress === undefined ? null : ' · '}
                         {course.progress === undefined ? null : <bdi>{percent(course.progress)}</bdi>}
                     </span>
                 )}

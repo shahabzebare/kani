@@ -9,5 +9,6 @@
     "Quizzes": true,
     "Notifications": true,
     "Communication": true,
-    "Sis": true
+    "Sis": true,
+    "Dashboard": true
 }

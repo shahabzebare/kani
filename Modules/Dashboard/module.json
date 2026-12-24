@@ -1,0 +1,16 @@
+{
+    "name": "Dashboard",
+    "alias": "dashboard",
+    "description": "The home page and the deadlines of all courses.",
+    "priority": 45,
+    "dependencies": [
+        "Core",
+        "Users",
+        "Courses",
+        "Communication"
+    ],
+    "providers": [
+        "Modules\\Dashboard\\Providers\\DashboardServiceProvider"
+    ],
+    "files": []
+}
