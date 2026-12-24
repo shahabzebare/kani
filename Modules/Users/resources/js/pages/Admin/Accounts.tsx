@@ -25,6 +25,8 @@ interface AccountsProps {
     readonly list: List;
     readonly units: readonly Unit[];
     readonly createUrl: string | null;
+    /** Only for people who may reset every password. */
+    readonly activationsUrl: string | null;
 }
 
 /** The address of a list, without the parts that have their usual value. */
@@ -50,7 +52,7 @@ export function listUrl({ search, filter, unit, page }: List): string {
     return query.size === 0 ? '/admin/users' : `/admin/users?${query.toString()}`;
 }
 
-export default function Accounts({ accounts, total, perPage, list, units, createUrl }: AccountsProps): ReactNode {
+export default function Accounts({ accounts, total, perPage, list, units, createUrl, activationsUrl }: AccountsProps): ReactNode {
     const t = useUsersT();
     const { deadline } = useFormat();
     const [search, setSearch] = useState(list.search ?? '');
@@ -66,11 +68,14 @@ export default function Accounts({ accounts, total, perPage, list, units, create
                 title={t('users.users')}
                 meta={t.plural('users.count', total)}
                 actions={
-                    createUrl === null ? null : (
-                        <ButtonLink variant="primary" icon="plus" href={createUrl}>
-                            {t('users.add_user')}
-                        </ButtonLink>
-                    )
+                    <Row>
+                        {activationsUrl === null ? null : <ButtonLink href={activationsUrl}>{t('users.activation.activate_many')}</ButtonLink>}
+                        {createUrl === null ? null : (
+                            <ButtonLink variant="primary" icon="plus" href={createUrl}>
+                                {t('users.add_user')}
+                            </ButtonLink>
+                        )}
+                    </Row>
                 }
             />
             <Form

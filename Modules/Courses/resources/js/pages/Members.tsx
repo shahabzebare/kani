@@ -2,7 +2,7 @@ import { router, useForm } from '@inertiajs/react';
 import { useState, type ReactNode } from 'react';
 
 import { useFormat } from '@/i18n';
-import { Alert, Avatar, Badge, Button, Code, ConfirmDialog, CourseFrame, DataTable, Dialog, EmptyState, FilterChips, Menu, Pagination, Select, Stack, type Column, type CourseHeader } from '@/ui';
+import { Alert, Avatar, Badge, Button, ButtonLink, Code, ConfirmDialog, CourseFrame, DataTable, Dialog, EmptyState, FilterChips, Menu, Pagination, Row, Select, Stack, type Column, type CourseHeader } from '@/ui';
 
 import { listUrl } from '../components/listUrl';
 import { PeoplePicker, type Person } from '../components/PeoplePicker';
@@ -34,13 +34,15 @@ interface MembersProps {
     readonly showsIdentity: boolean;
     /** The roles the reader may give. Empty for people who can't add anyone. */
     readonly roles: readonly Role[];
+    /** Where staff make access slips for members with a new account. Null for everybody else. */
+    readonly activationUrl: string | null;
 }
 
 type Open = { readonly kind: 'add' } | { readonly kind: 'role' | 'remove'; readonly member: Member };
 
 const allRoles = ['student', 'teacher', 'assistant', 'viewer'] as const;
 
-export default function Members({ course, members, pages, filter, counts, showsIdentity, roles }: MembersProps): ReactNode {
+export default function Members({ course, members, pages, filter, counts, showsIdentity, roles, activationUrl }: MembersProps): ReactNode {
     const t = useCourseT();
     const { number, deadline } = useFormat();
     const [open, setOpen] = useState<Open | null>(null);
@@ -131,17 +133,20 @@ export default function Members({ course, members, pages, filter, counts, showsI
             course={course}
             tab="members"
             actions={
-                roles.length === 0 ? null : (
-                    <Button
-                        variant="primary"
-                        icon="plus"
-                        onClick={() => {
-                            setOpen({ kind: 'add' });
-                        }}
-                    >
-                        {t('courses.members.add')}
-                    </Button>
-                )
+                <Row>
+                    {activationUrl === null ? null : <ButtonLink href={activationUrl}>{t('courses.members.activate')}</ButtonLink>}
+                    {roles.length === 0 ? null : (
+                        <Button
+                            variant="primary"
+                            icon="plus"
+                            onClick={() => {
+                                setOpen({ kind: 'add' });
+                            }}
+                        >
+                            {t('courses.members.add')}
+                        </Button>
+                    )}
+                </Row>
             }
         >
             {problem === undefined ? null : <Alert tone="danger" title={problem} />}

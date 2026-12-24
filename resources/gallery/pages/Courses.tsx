@@ -231,6 +231,7 @@ export function CourseMembers(): ReactNode {
             filter={{ search: null, role: null }}
             counts={{ teacher: 1, assistant: 0, student: 3, viewer: 0 }}
             roles={['student', 'assistant']}
+            activationUrl="/activation-form"
         />
     );
 }

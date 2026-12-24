@@ -2,10 +2,14 @@ import type { ComponentProps, ReactNode } from 'react';
 
 import { useLocale, type Locale } from '@/i18n';
 
+import Activate from '../../../Modules/Users/resources/js/pages/Activate';
 import Access from '../../../Modules/Users/resources/js/pages/Admin/Access';
 import Account from '../../../Modules/Users/resources/js/pages/Admin/Account';
 import AccountForm from '../../../Modules/Users/resources/js/pages/Admin/AccountForm';
 import Accounts from '../../../Modules/Users/resources/js/pages/Admin/Accounts';
+import Activation from '../../../Modules/Users/resources/js/pages/Admin/Activation';
+import ActivationForm from '../../../Modules/Users/resources/js/pages/Admin/ActivationForm';
+import Activations from '../../../Modules/Users/resources/js/pages/Admin/Activations';
 import Roles from '../../../Modules/Users/resources/js/pages/Admin/Roles';
 import Units from '../../../Modules/Users/resources/js/pages/Admin/Units';
 import ChangePassword from '../../../Modules/Users/resources/js/pages/ChangePassword';
@@ -71,7 +75,7 @@ function roles(locale: Locale): AccountProps['account']['roles'] {
 }
 
 export function SignInPage(): ReactNode {
-    return <SignIn signInUrl="/dashboard" forgottenPasswordUrl="/sign-in" />;
+    return <SignIn signInUrl="/dashboard" forgottenPasswordUrl="/sign-in" activateUrl="/activate" />;
 }
 
 export function OwnPassword(): ReactNode {
@@ -116,7 +120,66 @@ export function OwnSettings(): ReactNode {
 export function AdminAccounts(): ReactNode {
     const { locale } = useLocale();
 
-    return <Accounts accounts={rows(locale)} total={1945} perPage={50} list={{ search: null, filter: 'all', unit: null, page: 1 }} units={unitChoices(locale)} createUrl="/new-user" />;
+    return <Accounts accounts={rows(locale)} total={1945} perPage={50} list={{ search: null, filter: 'all', unit: null, page: 1 }} units={unitChoices(locale)} createUrl="/new-user" activationsUrl="/activations" />;
+}
+
+export function ActivateAccount(): ReactNode {
+    return <Activate saveUrl="/dashboard" signInUrl="/sign-in" minLength={8} />;
+}
+
+function activationRuns(locale: Locale): ComponentProps<typeof Activations>['runs'] {
+    const run = { audience: 'students', days: 14, createdBy: sample(locale, 'shilan') } as const;
+
+    return [
+        { ...run, url: '/activation', name: sample(locale, 'science'), people: 1895, activated: 1312, createdAt: '2026-12-20T09:10:00+03:00' },
+        { ...run, url: '/activation', name: null, audience: 'staff', people: 240, activated: 240, createdAt: '2026-12-13T11:30:00+03:00' },
+    ];
+}
+
+export function ActivationList(): ReactNode {
+    const { locale } = useLocale();
+
+    return <Activations runs={activationRuns(locale)} total={2} perPage={20} page={1} createUrl="/activation-form" />;
+}
+
+export function NewActivation(): ReactNode {
+    const { locale } = useLocale();
+
+    return (
+        <ActivationForm
+            form={{ unit: 2, group: null, groupId: null, audience: 'students', sendsLinks: true, replacesCodes: false, days: 14 }}
+            groupName={null}
+            waiting={1895}
+            included={1883}
+            withEmail={420}
+            units={unitChoices(locale)}
+            days={[7, 14, 30]}
+            formUrl="/activation-form"
+            saveUrl="/activation"
+            cancelUrl="/activations"
+        />
+    );
+}
+
+export function OneActivation(): ReactNode {
+    const { locale } = useLocale();
+    const [run] = activationRuns(locale);
+    const computing = sample(locale, 'computing');
+
+    return run === undefined ? null : (
+        <Activation
+            run={run}
+            sheets={[
+                { number: 1, unit: computing, people: 500, activated: 431, prints: 1, printedAt: '2026-12-20T09:20:00+03:00', printUrl: '/admin/activations/sheets/1/print' },
+                { number: 2, unit: computing, people: 320, activated: 211, prints: 2, printedAt: '2026-12-21T10:05:00+03:00', printUrl: '/admin/activations/sheets/2/print' },
+                { number: 3, unit: sample(locale, 'mathematics'), people: 655, activated: 0, prints: 0, printedAt: null, printUrl: '/admin/activations/sheets/3/print' },
+            ]}
+            links={{ waiting: 0, sent: 412, failed: 8, skipped: 0 }}
+            retryUrl="/activation"
+            indexUrl="/activations"
+            activateUrl="https://kani.example.edu/activate"
+        />
+    );
 }
 
 export function AdminAccountForm(): ReactNode {

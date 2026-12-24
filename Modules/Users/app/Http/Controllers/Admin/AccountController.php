@@ -59,6 +59,7 @@ final readonly class AccountController
             'list' => $list,
             'units' => $this->units->options($reach),
             'createUrl' => $this->me->reach(Ability::ManageUsers)->isNowhere() ? null : route('admin.users.create'),
+            'activationsUrl' => $this->me->can(Ability::ResetPasswords) ? route('admin.activations.index') : null,
         ]);
     }
 

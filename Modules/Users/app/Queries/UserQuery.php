@@ -9,6 +9,10 @@ use Modules\Users\Data\Reach;
 use Modules\Users\Enums\AccountFilter;
 use Modules\Users\Enums\AccountSource;
 use Modules\Users\Enums\AccountStatus;
+use Modules\Users\Enums\StaffRole;
+use Modules\Users\Enums\TokenPurpose;
+use Modules\Users\Models\AccountToken;
+use Modules\Users\Models\StaffRoleAssignment;
 use Modules\Users\Models\User;
 use Modules\Users\Services\NormaliseText;
 
@@ -64,6 +68,27 @@ final class UserQuery extends Builder
             ->where('managed_by', AccountSource::Sis)
             ->whereNotNull('sis_person_id')
             ->whereIn('status', [AccountStatus::Active, AccountStatus::Pending]);
+    }
+
+    /**
+     * New accounts without a password that staff may activate in groups. People with a site-wide role are left out: a
+     * slip of paper is no way to hand somebody the whole university, and registrars may not manage them.
+     */
+    public function awaitingActivation(): self
+    {
+        $siteWide = array_filter(StaffRole::cases(), fn (StaffRole $role): bool => $role->isSiteWide());
+
+        return $this
+            ->where('status', AccountStatus::Pending)
+            ->whereNotIn('id', StaffRoleAssignment::query()->whereIn('role', $siteWide)->select('user_id'));
+    }
+
+    /**
+     * Without those who have an activation code or link that still works.
+     */
+    public function withoutUsableActivation(): self
+    {
+        return $this->whereNotIn('id', AccountToken::query()->usable(TokenPurpose::Activation)->select('user_id'));
     }
 
     public function hasEmail(string $email): self

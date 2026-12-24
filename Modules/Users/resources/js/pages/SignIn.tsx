@@ -11,9 +11,10 @@ import { useUsersT } from '../components/useUsersT';
 interface SignInProps {
     readonly signInUrl: string;
     readonly forgottenPasswordUrl: string;
+    readonly activateUrl: string;
 }
 
-export default function SignIn({ signInUrl, forgottenPasswordUrl }: SignInProps): ReactNode {
+export default function SignIn({ signInUrl, forgottenPasswordUrl, activateUrl }: SignInProps): ReactNode {
     const t = useUsersT();
     const { data, setData, post, processing, errors, reset } = useForm({ identifier: '', password: '' });
 
@@ -56,6 +57,7 @@ export default function SignIn({ signInUrl, forgottenPasswordUrl }: SignInProps)
                     {t('users.sign_in')}
                 </Button>
                 <AppLink href={forgottenPasswordUrl}>{t('users.forgot_password')}</AppLink>
+                <AppLink href={activateUrl}>{t('users.activate.first_time')}</AppLink>
             </Form>
         </AuthPage>
     );

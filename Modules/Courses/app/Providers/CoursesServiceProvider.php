@@ -21,6 +21,7 @@ use Modules\Courses\Contracts\OwnCourses;
 use Modules\Courses\Contracts\ProvidesCourseTabs;
 use Modules\Courses\Contracts\SyncsCourses;
 use Modules\Courses\Jobs\RunEmptyOldBins;
+use Modules\Courses\Services\CourseAccounts;
 use Modules\Courses\Services\CourseNeedsUnit;
 use Modules\Courses\Services\CourseRecords;
 use Modules\Courses\Services\CoursesNavigation;
@@ -35,6 +36,7 @@ use Modules\Courses\Services\TabbedCourseHeader;
 use Modules\Files\Contracts\GrantsFileAccess;
 use Modules\Users\Contracts\KeepsAccounts;
 use Modules\Users\Contracts\KeepsOrgUnitsActive;
+use Modules\Users\Contracts\ProvidesAccountGroups;
 
 final class CoursesServiceProvider extends ServiceProvider
 {
@@ -59,6 +61,7 @@ final class CoursesServiceProvider extends ServiceProvider
         $this->app->tag(LinkedContentFiles::class, GrantsFileAccess::class);
         $this->app->tag(CourseNeedsUnit::class, KeepsOrgUnitsActive::class);
         $this->app->tag(CourseRecords::class, KeepsAccounts::class);
+        $this->app->tag(CourseAccounts::class, ProvidesAccountGroups::class);
     }
 
     public function boot(): void

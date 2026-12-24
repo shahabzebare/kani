@@ -10,13 +10,15 @@ import { AccountActions } from '../../resources/js/components/AccountActions';
 import { GiveRoleDialog } from '../../resources/js/components/GiveRoleDialog';
 import SetPassword from '../../resources/js/pages/SetPassword';
 
-const { AdminAccess, AdminAccount, AdminAccountForm, AdminAccounts, AdminRoles, AdminUnits, OwnPassword, OwnProfile, OwnSettings, SignInPage } = pages;
+const { ActivateAccount, ActivationList, NewActivation, OneActivation, AdminAccess, AdminAccount, AdminAccountForm, AdminAccounts, AdminRoles, AdminUnits, OwnPassword, OwnProfile, OwnSettings, SignInPage } = pages;
 
 afterEach(() => {
     vi.restoreAllMocks();
 });
 
 const post = (): MockInstance<typeof router.post> => vi.spyOn(router, 'post').mockReturnValue(undefined);
+const answer = (body: unknown, status = 200): MockInstance<typeof fetch> =>
+    vi.spyOn(globalThis, 'fetch').mockImplementation(async () => Promise.resolve(Response.json(body, { status })));
 const type = (label: string, value: string): void => {
     fireEvent.change(screen.getByLabelText(label), { target: { value } });
 };
@@ -81,6 +83,93 @@ describe('the list of users', () => {
         press('Search');
 
         expect(visit).toHaveBeenCalledWith(expect.stringContaining('search=avin'), expect.anything());
+    });
+});
+
+describe('activating many accounts', () => {
+    const printed = { slips: [{ name: 'Avin Karim', username: 's1', code: '1111 2222 3333 4444' }], skipped: 1, expiresAt: '2027-01-08T10:00:00+03:00', prints: 1 };
+
+    it('counts again on the server with every choice, then sends the same choice', async () => {
+        const visit = vi.spyOn(router, 'visit').mockReturnValue(undefined);
+        const send = post();
+        await renderPage(<NewActivation />);
+
+        expect(screen.getByText('1,883 people get access')).toBeDefined();
+        expect(screen.getByText('420 of them by email')).toBeDefined();
+        fireEvent.change(screen.getByLabelText('Unit'), { target: { value: '3' } });
+        expect(visit).toHaveBeenCalledWith('/activation-form?audience=students&days=14&unit=3&sendsLinks=1', expect.anything());
+
+        press('Prepare');
+        expect(send.mock.calls[0]?.[0]).toBe('/activation');
+        expect(send.mock.calls[0]?.[1]).toEqual({ unit: 2, group: null, groupId: null, audience: 'students', sendsLinks: true, replacesCodes: false, days: 14 });
+    });
+
+    it('shows the slips once, and prints them', async () => {
+        const request = answer(printed);
+        const paper = vi.spyOn(globalThis, 'print').mockReturnValue(undefined);
+        await renderPage(<OneActivation />);
+
+        press('Make slips');
+        expect(await screen.findByText('1111 2222 3333 4444')).toBeDefined();
+        expect(request.mock.calls[0]?.[0]).toBe('/admin/activations/sheets/3/print');
+        expect(request.mock.calls[0]?.[1]?.body).toBe('{"prints":0}');
+        expect(screen.getByText('kani.example.edu/activate')).toBeDefined();
+        expect(screen.getByText('1 person on this sheet needs no slip any more.')).toBeDefined();
+        press('Print');
+        expect(paper).toHaveBeenCalledOnce();
+
+        press('Close');
+        expect(screen.queryByText('1111 2222 3333 4444')).toBeNull();
+    });
+
+    it('asks before it makes old slips useless', async () => {
+        const request = answer(printed);
+        await renderPage(<OneActivation />);
+
+        fireEvent.click(screen.getAllByRole('button', { name: 'Make new slips' })[0] ?? document.body);
+        expect(request).not.toHaveBeenCalled();
+        fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Make new slips' }));
+
+        expect(await screen.findByText('1111 2222 3333 4444')).toBeDefined();
+    });
+
+    it.each([
+        { status: 409, text: /Somebody else made slips/ },
+        { status: 500, text: /We couldn't make the slips/ },
+    ])('says what to do after an answer $status', async ({ status, text }) => {
+        answer({}, status);
+        await renderPage(<OneActivation />);
+
+        press('Make slips');
+
+        expect(await screen.findByText(text)).toBeDefined();
+    });
+
+    it('sends the missing emails again', async () => {
+        const send = post();
+        await renderPage(<OneActivation />);
+
+        press('Send the missing emails');
+
+        expect(send).toHaveBeenCalledWith('/activation', {}, expect.anything());
+    });
+
+    it('lists what was prepared', async () => {
+        await renderPage(<ActivationList />);
+
+        expect(screen.getByText('1,312 of 1,895 activated')).toBeDefined();
+    });
+
+    it('sends the code from a slip with the new password', async () => {
+        const send = post();
+        await renderPage(<ActivateAccount />);
+
+        type('Code on your slip', '1111 2222 3333 4444');
+        type('New password', 'blue river stone');
+        type('New password again', 'blue river stone');
+        press('Activate account');
+
+        expect(send).toHaveBeenCalledWith('/dashboard', { code: '1111 2222 3333 4444', password: 'blue river stone', passwordAgain: 'blue river stone' }, undefined);
     });
 });
 

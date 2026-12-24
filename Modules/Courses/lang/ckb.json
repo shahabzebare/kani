@@ -70,6 +70,7 @@
     "courses.item.watch": "بینین لە YouTube",
     "courses.items": ":count بابەت|:count بابەت",
     "courses.member_from_sis": "سیستەمی خوێندکاران ئەم کەسەی زیاد کردووە. لێرە ڕایبگرە، یان لە سیستەمی خوێندکاران لایببە.",
+    "courses.members.activate": "پسوولەی چالاککردن",
     "courses.members.add": "زیادکردنی کەسان",
     "courses.members.add_hint": "ناو، ژمارە یان ناوی بەکارهێنەر بنووسە.",
     "courses.members.added": "کەسی زیادکراو: :count.",

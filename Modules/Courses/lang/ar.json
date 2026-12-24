@@ -70,6 +70,7 @@
     "courses.item.watch": "المشاهدة على YouTube",
     "courses.items": "لا عناصر|عنصر واحد|عنصران|:count عناصر|:count عنصراً|:count عنصر",
     "courses.member_from_sis": "أضاف نظام الطلبة هذا الشخص. أوقفه هنا، أو احذفه من نظام الطلبة.",
+    "courses.members.activate": "قسائم التفعيل",
     "courses.members.add": "إضافة أشخاص",
     "courses.members.add_hint": "اكتب اسماً أو رقماً أو اسم مستخدم.",
     "courses.members.added": "عدد من أُضيفوا: :count.",

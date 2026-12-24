@@ -35,10 +35,21 @@ final readonly class MailAccount
      */
     public function to(string $address, User $user, AccountMessage $message, ?string $url = null): void
     {
+        $this->mail->mailer()->to($address)->queue($this->message($user, $message, $url));
+    }
+
+    /**
+     * Like to(), for a job that sends many. Throws when the mail server refuses it.
+     */
+    public function now(string $address, User $user, AccountMessage $message, ?string $url = null): void
+    {
+        $this->mail->mailer()->to($address)->sendNow($this->message($user, $message, $url));
+    }
+
+    private function message(User $user, AccountMessage $message, ?string $url): AccountMail
+    {
         $locale = $user->locale ?? Locale::from(config()->string('app.locale'));
 
-        $this->mail->mailer()->to($address)->queue(
-            new AccountMail($message, $this->formatName->full($user, $locale), $url)->locale($locale->value),
-        );
+        return new AccountMail($message, $this->formatName->full($user, $locale), $url)->locale($locale->value);
     }
 }

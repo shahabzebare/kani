@@ -70,6 +70,7 @@
     "courses.item.watch": "دیتن ل YouTube",
     "courses.items": ":count بابەت|:count بابەت",
     "courses.member_from_sis": "سیستەمێ خوێندکاران ئەڤ کەسە زێدە کریە. ل ڤێرە ڕابگرە، یان د سیستەمێ خوێندکاران دا ژێ ببە.",
+    "courses.members.activate": "پسوولەیێن چالاککرنێ",
     "courses.members.add": "زێدەکرنا کەسان",
     "courses.members.add_hint": "ناڤ، ژمارە یان ناڤێ بکارهێنەری بنڤیسە.",
     "courses.members.added": "کەسێن هاتینە زێدەکرن: :count.",
