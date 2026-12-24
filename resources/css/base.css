@@ -8,12 +8,27 @@ html {
   text-size-adjust: 100%;
 }
 
+/* What a phone's camera, round corners and home bar cover once Kani is on the home screen. */
+:root {
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-inline: max(env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px));
+}
+
 body {
   margin: 0;
   background: var(--paper);
   color: var(--ink);
   font: 400 var(--type-body) var(--font-sans);
   -webkit-font-smoothing: antialiased;
+}
+
+/* Code reads from left to right, also inside a Kurdish or Arabic sentence. */
+code,
+kbd,
+samp {
+  direction: ltr;
+  unicode-bidi: isolate;
 }
 
 /* A lang change inside the page picks up the right script size. */

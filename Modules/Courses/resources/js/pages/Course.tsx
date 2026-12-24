@@ -1,6 +1,7 @@
 import { lazy, Suspense, type ReactNode } from 'react';
 
-import { useFormat } from '@/i18n';
+import { joinFacts, useFormat } from '@/i18n';
+import { loadWhenOnline } from '@/lib/loadWhenOnline';
 import { useAppearance } from '@/shell';
 import { Alert, AppLink, Badge, ButtonLink, CourseFrame, CourseOutline, EmptyState, Loading, Prose, Row, Skeleton, type CourseSection } from '@/ui';
 
@@ -10,7 +11,7 @@ import type { CoursePageProps, OutlineItem } from '../components/types';
 import { useCourseT } from '../components/words';
 
 // Students never edit, so they never download this.
-const EditOutline = lazy(() => import('../components/EditOutline').then((module) => ({ default: module.EditOutline })));
+const EditOutline = lazy(async () => ({ default: (await loadWhenOnline(() => import('../components/EditOutline'))).EditOutline }));
 
 export default function Course(props: CoursePageProps): ReactNode {
     const { course, altTitle, summary, notices, people, mode, canEdit, seesHidden, sections } = props;
@@ -25,7 +26,7 @@ export default function Course(props: CoursePageProps): ReactNode {
             meta={
                 <>
                     {altTitle === null ? null : <bdi>{altTitle}</bdi>}
-                    {people.teachers.length === 0 ? null : <span>{people.teachers.join(' · ')}</span>}
+                    {people.teachers.length === 0 ? null : <span>{joinFacts(people.teachers)}</span>}
                     <span>{t.plural('courses.students', people.students)}</span>
                 </>
             }
@@ -56,7 +57,7 @@ export default function Course(props: CoursePageProps): ReactNode {
             ) : null}
             {notices.map((notice) => (
                 <Alert key={notice.url} tone={notice.isUrgent ? 'danger' : 'info'} icon="megaphone" title={notice.title}>
-                    <p>{notice.text}</p>
+                    <p dir="auto">{notice.text}</p>
                     <AppLink href={notice.url} prefetch={false}>
                         {t('courses.read_notice')}
                     </AppLink>
@@ -123,9 +124,7 @@ function ReadOutline({ sections, highlightedSectionId, startsOn, today, types, s
                     return {
                         key: String(section.id),
                         title: names.title(section),
-                        meta: [names.dates(section), section.items.length === 0 ? null : t.plural('courses.items', section.items.length)]
-                            .filter((part) => part !== null)
-                            .join(' · '),
+                        meta: joinFacts([names.dates(section), section.items.length === 0 ? null : t.plural('courses.items', section.items.length)]),
                         // "03" beside "Section 3" would say it twice.
                         ...(section.number === 0 || section.title === null ? {} : { number: String(section.number).padStart(2, '0') }),
                         ...(section.summary === null ? {} : { summary: <Prose html={section.summary} /> }),

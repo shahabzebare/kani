@@ -43,10 +43,8 @@
   .k-file__name {
     flex: 1;
     min-inline-size: 0;
-    overflow: hidden;
+    overflow-wrap: anywhere;
     text-align: start;
-    text-overflow: ellipsis;
-    white-space: nowrap;
   }
 
   .k-file__size {

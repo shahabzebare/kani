@@ -2,6 +2,7 @@ import { router, usePage } from '@inertiajs/react';
 import { lazy, Suspense, useEffect, useMemo, useState, useSyncExternalStore, type ReactNode } from 'react';
 
 import { useT } from '@/i18n';
+import { loadWhenOnline } from '@/lib/loadWhenOnline';
 import { Alert, isIconName, type IconName } from '@/ui';
 import type { PaletteGroup, PaletteItem } from '@/ui/CommandPalette';
 
@@ -14,7 +15,7 @@ import type { NavItem, SharedProps } from './types';
 
 import './shell.css';
 
-const CommandPalette = lazy(async () => ({ default: (await import('@/ui/CommandPalette')).CommandPalette }));
+const CommandPalette = lazy(async () => ({ default: (await loadWhenOnline(() => import('@/ui/CommandPalette'))).CommandPalette }));
 
 export interface ShellFrameProps {
     readonly shared: SharedProps;
@@ -59,7 +60,8 @@ export function AppShell({ children }: { readonly children: ReactNode }): ReactN
     const { style } = useAppearance();
     const [overlay, setOverlay] = useState<'menu' | 'search' | null>(null);
     const { navigation } = shared;
-    const current = currentKey(navigation, url);
+    // Work inside a course has an address of its own, such as /quizzes/…, and still belongs to the courses.
+    const current = currentKey(navigation, url) ?? ('course' in shared ? currentKey(navigation, '/courses') : null);
 
     const close = (): void => {
         setOverlay(null);

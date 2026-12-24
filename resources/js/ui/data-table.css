@@ -101,11 +101,13 @@
 
     .k-table-wrap--cards td {
       display: flex;
+      align-items: baseline;
       gap: var(--space-3);
       justify-content: space-between;
     }
 
-    .k-table-wrap--cards td:empty {
+    .k-table-wrap--cards td:empty,
+    .k-table-wrap--cards td:has(> .k-row:empty) {
       display: none;
     }
 

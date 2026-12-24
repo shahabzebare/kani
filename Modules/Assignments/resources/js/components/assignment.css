@@ -98,7 +98,7 @@
   .k-save-bar,
   .k-grader__save {
     position: sticky;
-    inset-block-end: calc(var(--k-bottom-bar, 0px) + env(safe-area-inset-bottom));
+    inset-block-end: calc(var(--k-bottom-bar, 0px) + var(--safe-bottom));
     z-index: var(--layer-sticky);
     display: flex;
     flex-wrap: wrap;

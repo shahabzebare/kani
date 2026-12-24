@@ -78,6 +78,8 @@ export function CommandPalette({ onClose, onOpenItem, groups, search }: CommandP
 
     const local = groups.map((group) => ({ ...group, items: group.items.filter((item) => matchesSearch(item.label, trimmed)) }));
     const shown = [...remote, ...local].map((group) => ({ ...group, items: group.items.slice(0, perGroup) })).filter((group) => group.items.length > 0);
+    // Promises courses and people only where the server is asked for them.
+    const hint = t(search === undefined ? 'ui.pages_group' : 'ui.search_hint');
     const flat = shown.flatMap((group) => group.items);
     const selected = flat[Math.min(active, flat.length - 1)];
     const optionId = (item: PaletteItem): string => `${id}-${item.key}`;
@@ -114,8 +116,8 @@ export function CommandPalette({ onClose, onOpenItem, groups, search }: CommandP
                     role="combobox"
                     autoComplete="off"
                     enterKeyHint="go"
-                    aria-label={t('ui.search_hint')}
-                    placeholder={t('ui.search_hint')}
+                    aria-label={hint}
+                    placeholder={hint}
                     aria-expanded={flat.length > 0}
                     aria-controls={`${id}-list`}
                     aria-activedescendant={selected === undefined ? undefined : optionId(selected)}
@@ -126,8 +128,9 @@ export function CommandPalette({ onClose, onOpenItem, groups, search }: CommandP
                     }}
                     onKeyDown={onKeyDown}
                 />
-                <button type="button" className="k-kbd" aria-label={t('ui.close')} onClick={onClose}>
-                    Esc
+                <button type="button" className="k-palette__close" aria-label={t('ui.close')} onClick={onClose}>
+                    <kbd className="k-kbd">Esc</kbd>
+                    <Icon name="close" />
                 </button>
             </div>
             <div className="k-palette__list" role="listbox" id={`${id}-list`} aria-label={t('ui.results')}>

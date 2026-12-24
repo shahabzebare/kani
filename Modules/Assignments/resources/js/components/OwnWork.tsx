@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 
-import { useFormat } from '@/i18n';
+import { joinFacts, useFormat } from '@/i18n';
 import { Alert, Button, Card, Code, FileList, Prose, Row, Stack, useToast } from '@/ui';
 
 import { useLateWords } from './lateWords';
@@ -90,7 +90,7 @@ export function OwnGrade({ grade, maxPoints }: { readonly grade: Grade; readonly
                 )}
                 {feedback === null || feedback === '' ? null : <Prose html={feedback} />}
                 {files.length === 0 ? null : <FileList files={files} />}
-                <p className="k-grade__note">{[gradedBy, releasedAt === null ? null : date(releasedAt)].filter((part) => part !== null).join(' · ')}</p>
+                <p className="k-grade__note">{joinFacts([gradedBy, releasedAt === null ? null : date(releasedAt)])}</p>
             </Stack>
         </Card>
     );

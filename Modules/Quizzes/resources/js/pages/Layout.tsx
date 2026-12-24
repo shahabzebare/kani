@@ -107,7 +107,9 @@ function Editor({ course, item, slots, version, perPage, isLocked, categories }:
                                     {row.questionId === null ? (
                                         <span>{t(row.withSubcategories ? 'quizzes.layout.random_below' : 'quizzes.layout.random_from', { category: row.name })}</span>
                                     ) : (
-                                        <AppLink href={`/questions/${row.questionId}`}>{row.name}</AppLink>
+                                        <AppLink href={`/questions/${row.questionId}`}>
+                                            <bdi>{row.name}</bdi>
+                                        </AppLink>
                                     )}
                                     <Row gap={2}>
                                         <span className="k-field__hint">{row.kind === null ? t('quizzes.random_question') : t(`question.kind.${row.kind}`)}</span>

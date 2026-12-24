@@ -104,6 +104,12 @@ The type then appears in "Add content", on the course page, in the recycle bin a
 
 The session driver is `revocable`. It keeps the contents in the store that `SESSION_DRIVER` names, Redis by default, and lists each signed-in session in `user_sessions`, so that a person can see and end them. Ended ones are pruned every hour. Read that table through the Users module only.
 
+## Errors and lost connections
+
+`abort(403)` and `abort(404)` show a page inside the app (`ShowErrorPage`). Every other error shows a plain page from `resources/views/errors`, which needs no session or database. Words passed to `abort` are never shown. When an answer to a click fails, the person gets a short message and stays on the page, so nothing they typed is lost.
+
+`public/sw.js` keeps one page on the device: `/offline`, which says that there is no connection. It is the same for everybody and is fetched without cookies. Never let the service worker keep or repeat anything else. Phones and computers are shared, and an old exam page could cost a student their answers. For the same reason `KeepOutOfCaches` sends every page with `no-store`.
+
 ## Code rules
 
 The tests in `tests/Architecture` enforce these:

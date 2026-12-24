@@ -1,6 +1,7 @@
 import { Head, router } from '@inertiajs/react';
 import type { ReactNode } from 'react';
 
+import { joinFacts } from '@/i18n';
 import { AppLink, Badge, Button, ButtonLink, Code, DataTable, EmptyState, FilterChips, PageHeader, Pagination, Row, Select, Stack } from '@/ui';
 
 import { listUrl } from '../components/listUrl';
@@ -97,12 +98,12 @@ export default function AllCourses({ courses, pages, filter, units, terms, canCr
                             {
                                 key: 'title',
                                 header: t('courses.all.course'),
-                                cell: (course) => (isBin ? course.title : <AppLink href={course.url}>{course.title}</AppLink>),
+                                cell: (course) => (isBin ? <bdi>{course.title}</bdi> : <AppLink href={course.url}><bdi>{course.title}</bdi></AppLink>),
                             },
                             { key: 'code', header: t('courses.all.code'), cell: ({ code }) => <Code>{code}</Code> },
                             { key: 'unit', header: t('courses.all.unit'), cell: ({ orgUnit }) => orgUnit },
                             { key: 'term', header: t('courses.all.term'), cell: ({ term }) => term },
-                            { key: 'teachers', header: t('courses.all.teachers'), cell: ({ teachers }) => teachers.join(' · ') },
+                            { key: 'teachers', header: t('courses.all.teachers'), cell: ({ teachers }) => joinFacts(teachers) },
                             {
                                 key: 'status',
                                 header: t('courses.all.status'),

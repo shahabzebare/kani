@@ -72,9 +72,14 @@
   }
 
   .k-course-row__code {
-    inline-size: 80px;
+    min-inline-size: 80px;
     color: var(--ink-muted);
     font: 400 var(--type-small) var(--font-mono);
+  }
+
+  /* Codes are left-to-right text, so their end is where a right-to-left line starts. */
+  [dir="rtl"] .k-course-row__code {
+    text-align: end;
   }
 
   .k-course-row__main {
@@ -313,7 +318,7 @@
     align-items: center;
     justify-content: center;
     flex: none;
-    inline-size: 52px;
+    inline-size: 60px;
     min-block-size: 48px;
     padding: 2px;
     border-radius: var(--radius-md);

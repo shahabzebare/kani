@@ -172,11 +172,11 @@ export default function LateRules({ course, scope, name, own, inherited, action,
 
     return course === null ? (
         <Stack>
-            <PageHeader title={t('assignments.late.title')} meta={name} />
+            <PageHeader title={t('assignments.late.title')} meta={<bdi>{name}</bdi>} />
             {body}
         </Stack>
     ) : (
-        <CourseFrame course={course} title={t('assignments.late.title')} meta={scope === 'assignment' ? name : t('assignments.late.whole_course')}>
+        <CourseFrame course={course} title={t('assignments.late.title')} meta={scope === 'assignment' ? <bdi>{name}</bdi> : t('assignments.late.whole_course')}>
             {body}
         </CourseFrame>
     );

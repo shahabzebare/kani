@@ -55,7 +55,6 @@ export default function Rules({ types, channels: working, rulesUrl, typesUrl, lo
                             header: t('notifications.rules.sent'),
                             cell: (type) => (
                                 <Switch
-                                    label=""
                                     aria-label={t('notifications.rules.sent_type', { type: type.name })}
                                     checked={type.isOn}
                                     onChange={(event) => {

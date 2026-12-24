@@ -1,4 +1,4 @@
-import { useFormat } from '@/i18n';
+import { joinFacts, useFormat } from '@/i18n';
 import { Badge, type Status, type UpcomingItem } from '@/ui';
 
 import type { AgendaRow } from './types';
@@ -42,7 +42,7 @@ export function useUpcoming(now: string): (row: AgendaRow) => UpcomingItem {
             title: row.title,
             courseCode: row.courseCode,
             at: row.at,
-            detail: detail.join(' · '),
+            detail: joinFacts(detail),
             ...(status === undefined ? {} : { status }),
             ...(row.status === 'in_progress' ? { badge: <Badge icon="clock">{t('dashboard.in_progress')}</Badge> } : {}),
             ...(row.isVisible ? {} : { badge: <Badge icon="lock">{t('ui.hidden')}</Badge> }),

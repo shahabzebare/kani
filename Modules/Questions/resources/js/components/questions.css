@@ -24,8 +24,7 @@
     margin-block-start: var(--space-5);
   }
 
-  .k-choice-row__right input,
-  .k-bank__name input {
+  .k-choice-row__right input {
     flex: none;
     inline-size: 20px;
     block-size: 20px;

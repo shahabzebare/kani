@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 
-import { useFormat } from '@/i18n';
+import { joinFacts, useFormat } from '@/i18n';
 import { Alert, Badge, Button, Card, Columns, EmptyState, ProgressBar, Stack } from '@/ui';
 
 import { Flags, markText } from './flags';
@@ -102,17 +102,17 @@ function ReportLine({ item, onOpen }: { readonly item: ReportItem } & Pick<Repor
     return (
         <li className="k-report__item">
             <div className="k-report__name">
-                <strong>{item.title}</strong>
+                <strong>
+                    <bdi>{item.title}</bdi>
+                </strong>
                 <span className="k-note">
-                    {[
+                    {joinFacts([
                         item.releasedAt === null || !item.isShown ? null : t('grades.released_at', { date: date(item.releasedAt) }),
                         item.isExtraCredit ? t('grades.field.extra') : null,
                         item.countsTowardsTotal ? null : t('grades.does_not_count'),
                         item.contribution === null ? null : t('grades.adds', { points: item.contribution }),
                         onOpen === undefined || item.isShown ? null : t('grades.not_released'),
-                    ]
-                        .filter((text) => text !== null)
-                        .join(' · ')}
+                    ])}
                 </span>
                 {item.reason === null ? null : <span className="k-note">{t('grades.reason_is', { reason: item.reason })}</span>}
                 {item.feedback === null ? null : (

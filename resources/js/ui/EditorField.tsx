@@ -1,6 +1,7 @@
 import { lazy, Suspense, useId, type ReactNode } from 'react';
 
 import { cx } from '@/lib/cx';
+import { loadWhenOnline } from '@/lib/loadWhenOnline';
 
 import { Icon } from './Icon';
 import { Skeleton } from './Skeleton';
@@ -10,7 +11,7 @@ import './field.css';
 import './prose.css';
 
 // Large, and only people who write need it.
-const RichTextEditor = lazy(() => import('./RichTextEditor').then((module) => ({ default: module.RichTextEditor })));
+const RichTextEditor = lazy(async () => ({ default: (await loadWhenOnline(() => import('./RichTextEditor'))).RichTextEditor }));
 
 interface EditorFieldProps {
     readonly label: string;

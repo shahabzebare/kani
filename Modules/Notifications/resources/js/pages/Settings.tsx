@@ -128,7 +128,6 @@ function ChannelCell({ name, channel, choice, onChange }: ChannelCellProps): Rea
 
     return (
         <Switch
-            label=""
             aria-label={t('notifications.settings.switch', { type: name, channel: t(`notifications.channel.${channel}`) })}
             checked={choice.isOn}
             onChange={(event) => {

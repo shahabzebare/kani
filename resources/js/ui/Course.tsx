@@ -39,7 +39,9 @@ export function CourseCard({ course }: { readonly course: CourseSummary }): Reac
                 <bdi dir="ltr">{course.code}</bdi>
             </span>
             <span className="k-course__body">
-                <span className="k-course__title">{course.title}</span>
+                <span className="k-course__title">
+                    <bdi>{course.title}</bdi>
+                </span>
                 <span className="k-course__meta">{course.teacher}</span>
                 {course.nextStatus === undefined ? null : <StatusBadge status={course.nextStatus} />}
                 {course.badge}
@@ -69,7 +71,9 @@ export function CourseRow({ course }: { readonly course: CourseSummary }): React
                 {course.code}
             </bdi>
             <span className="k-course-row__main">
-                <span className="k-course-row__title">{course.title}</span>
+                <span className="k-course-row__title">
+                    <bdi>{course.title}</bdi>
+                </span>
                 <span className="k-course__meta">
                     {course.teacher}
                     {course.next === undefined ? null : ` · ${course.next}`}
@@ -131,7 +135,9 @@ export function CourseOutline({ sections, look }: CourseOutlineProps): ReactNode
                 <details key={section.key} className={cx('k-section', section.current === true && 'k-section--current')} open={section.open}>
                     <summary className="k-section__head">
                         {section.number === undefined ? null : <span className="k-section__num">{section.number}</span>}
-                        <h2 className="k-section__title">{section.title}</h2>
+                        <h2 className="k-section__title">
+                            <bdi>{section.title}</bdi>
+                        </h2>
                         {section.badge}
                         <span className="k-section__meta">{section.meta}</span>
                         <Icon name="chevron-down" />
@@ -177,7 +183,9 @@ function ActivityRow({ activity }: { readonly activity: Activity }): ReactNode {
 export function ActivityText({ title, meta }: Pick<Activity, 'title' | 'meta'>): ReactNode {
     return (
         <span className="k-activity__body">
-            <span className="k-activity__title">{title}</span>
+            <span className="k-activity__title">
+                <bdi>{title}</bdi>
+            </span>
             {meta === '' ? null : <span className="k-activity__meta">{meta}</span>}
         </span>
     );
