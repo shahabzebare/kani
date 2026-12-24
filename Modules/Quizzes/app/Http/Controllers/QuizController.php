@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Modules\Quizzes\Http\Controllers;
 
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -46,7 +45,7 @@ final readonly class QuizController
             'attempts' => $access->course->can(Ability::AttemptQuizzes) ? $attempts->of($found, $this->user->id()) : null,
             'staff' => $isStaff ? [
                 'problem' => $this->problem($builder, $found),
-                'states' => (object) Attempt::query()->ofQuiz($quiz)->toBase()->groupBy('state')->pluck(DB::raw('count(*)'), 'state')->all(),
+                'states' => (object) Attempt::query()->ofQuiz($quiz)->toBase()->groupBy('state')->selectRaw('state, count(*) AS attempts')->pluck('attempts', 'state')->all(),
                 'canEdit' => $access->course->can(Ability::EditCourseContent),
                 'canGrade' => $access->course->can(Ability::GradeQuizzes),
                 'canSeeResults' => $access->course->can(Ability::ViewQuizReports),

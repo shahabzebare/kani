@@ -15,6 +15,8 @@ use Modules\Quizzes\Jobs\RunReleaseMarks;
 use Modules\Quizzes\Jobs\RunSweepDeadlines;
 use Modules\Quizzes\ReadModels\QuizQuestionUses;
 use Modules\Quizzes\Services\QuizActivity;
+use Modules\Quizzes\Services\QuizRecords;
+use Modules\Users\Contracts\KeepsAccounts;
 
 final class QuizzesServiceProvider extends ServiceProvider
 {
@@ -22,6 +24,7 @@ final class QuizzesServiceProvider extends ServiceProvider
     {
         $this->app->tag(QuizActivity::class, ActivityType::class);
         $this->app->tag(QuizQuestionUses::class, UsesQuestions::class);
+        $this->app->tag(QuizRecords::class, KeepsAccounts::class);
     }
 
     public function boot(): void

@@ -187,12 +187,9 @@ function Marks({ categories, ...part }: PartProps & { readonly categories: QuizF
                 {categories.length === 0 ? null : (
                     <Select
                         label={t('quizzes.form.category')}
-                        value={draft.categoryId}
+                        value={draft.categoryId === '' ? String(categories[0]?.id) : draft.categoryId}
                         error={errors['categoryId']}
-                        options={[
-                            { value: '', label: t('quizzes.form.no_category') },
-                            ...categories.map(({ id, name, depth }) => ({ value: String(id), label: '\u00A0\u00A0\u00A0'.repeat(depth) + name })),
-                        ]}
+                        options={categories.map(({ id, name, depth }) => ({ value: String(id), label: '\u00A0\u00A0\u00A0'.repeat(depth) + name }))}
                         onChange={(event) => {
                             onChange({ categoryId: event.target.value });
                         }}
