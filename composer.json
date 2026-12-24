@@ -10,6 +10,7 @@
     ],
     "require": {
         "php": "^8.4.1",
+        "ext-bcmath": "*",
         "ext-intl": "*",
         "ext-pdo_pgsql": "*",
         "ext-redis": "*",
@@ -18,8 +19,10 @@
         "laravel/horizon": "^5.52",
         "laravel/octane": "^2.28",
         "laravel/tinker": "^3.2",
+        "maennchen/zipstream-php": "^3.2",
         "nunomaduro/essentials": "^1.2",
         "nwidart/laravel-modules": "^13.7",
+        "openspout/openspout": "^5.0",
         "spatie/laravel-data": "^4.24",
         "symfony/html-sanitizer": "^8.2"
     },

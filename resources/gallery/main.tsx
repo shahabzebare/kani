@@ -10,6 +10,18 @@ import { Providers } from '@/shell/Providers';
 import { Controls } from './Controls';
 import { onSaved, setPage, usePage } from './inertia';
 import { AdminAccess, AdminAccount, AdminAccountForm, AdminAccounts, AdminRoles, AdminUnits, OwnPassword, OwnProfile, OwnSettings, SignInPage } from './pages/Accounts';
+import {
+    AssignmentList,
+    EditAssignment,
+    GradeStudent,
+    GradingQueue,
+    LateRulesOfAssignment,
+    LateRulesOfUniversity,
+    ReturnedWork,
+    StudentAssignment,
+    SubmittedWork,
+    TeacherAssignment,
+} from './pages/Assignments';
 import { Components } from './pages/Components';
 import {
     AddFiles,
@@ -30,10 +42,12 @@ import {
     WritePage,
 } from './pages/Courses';
 import { Dashboard } from './pages/Dashboard';
-import { Grades } from './pages/Grades';
-import { Quiz } from './pages/Quiz';
+import { BankQuestion, EditQuestion, NewQuestion, QuestionBank } from './pages/Questions';
+import { ExamPage, MarkingQueue, NewQuiz, QuizForStaff, QuizLayout, QuizReceipt, QuizResults, QuizReview, QuizStart } from './pages/Quizzes';
+import { GradebookSetup, GradeColumn, GradeHistory, Grades, OwnCourseGrades, OwnGrades, StudentGrades } from './pages/Grades';
 import { SyncConnection, SyncOverview, SyncProblems, SyncRun, SyncStart } from './pages/StudentSystem';
 import { sharedProps } from './samples';
+import { answerRequests } from './server';
 
 import '../css/app.css';
 
@@ -42,8 +56,26 @@ const files = import.meta.glob<Messages>(['../../lang/*.json', '../../Modules/*/
 const pages: Readonly<Record<string, ComponentType>> = {
     dashboard: Dashboard,
     course: Course,
-    quiz: Quiz,
-    grades: Grades,
+    quiz: ExamPage,
+    'quiz-start': QuizStart,
+    'quiz-receipt': QuizReceipt,
+    'quiz-staff': QuizForStaff,
+    'quiz-form': NewQuiz,
+    'quiz-questions': QuizLayout,
+    'quiz-results': QuizResults,
+    'quiz-review': QuizReview,
+    'quiz-marking': MarkingQueue,
+    questions: QuestionBank,
+    question: BankQuestion,
+    'new-question': NewQuestion,
+    'edit-question': EditQuestion,
+    gradebook: Grades,
+    'grade-column': GradeColumn,
+    'gradebook-setup': GradebookSetup,
+    'grade-history': GradeHistory,
+    'student-grades': StudentGrades,
+    grades: OwnGrades,
+    'own-course-grades': OwnCourseGrades,
     components: Components,
     courses: OwnCourses,
     'edit-course': CourseEditing,
@@ -60,6 +92,16 @@ const pages: Readonly<Record<string, ComponentType>> = {
     'link-form': AddLink,
     video: WatchVideo,
     'video-form': AddVideo,
+    assignment: StudentAssignment,
+    submitted: SubmittedWork,
+    returned: ReturnedWork,
+    assignments: AssignmentList,
+    'assignment-teacher': TeacherAssignment,
+    'assignment-form': EditAssignment,
+    submissions: GradingQueue,
+    grader: GradeStudent,
+    'late-rules': LateRulesOfUniversity,
+    'late-rules-assignment': LateRulesOfAssignment,
     'sign-in': SignInPage,
     users: AdminAccounts,
     'new-user': AdminAccountForm,
@@ -77,7 +119,20 @@ const pages: Readonly<Record<string, ComponentType>> = {
     'sync-connection': SyncConnection,
 };
 
-const focusPages: ReadonlySet<string> = new Set(['quiz', 'sign-in', 'change-password']);
+const focusPages: ReadonlySet<string> = new Set(['quiz', 'quiz-receipt', 'sign-in', 'change-password']);
+/** Pages whose links are made in the browser keep their real addresses. */
+const addresses: readonly (readonly [pattern: RegExp, name: string])[] = [
+    [/^\/courses\/\d+\/grades\/columns/, 'grade-column'],
+    [/^\/courses\/\d+\/grades\/students/, 'student-grades'],
+    [/^\/courses\/\d+\/grades\/setup/, 'gradebook-setup'],
+    [/^\/courses\/\d+\/grades\/history/, 'grade-history'],
+    [/^\/courses\/\d+\/grades/, 'gradebook'],
+];
+
+function pageName(url: string): string {
+    return addresses.find(([pattern]) => pattern.test(url))?.[1] ?? url.split('/')[1] ?? '';
+}
+
 
 interface Choice {
     readonly locale: Locale;
@@ -104,7 +159,7 @@ async function show(next: Choice): Promise<void> {
 function Gallery(): ReactNode {
     const { props, url } = usePage();
     const [name, setName] = useState('dashboard');
-    const asked = url.split('/')[1] ?? '';
+    const asked = pageName(url);
 
     // Anchors such as the skip link also change the hash. Only page names change the page.
     if (asked !== name && asked in pages) {
@@ -139,6 +194,8 @@ function Gallery(): ReactNode {
 onSaved((saved) => {
     void show({ ...choice, ...saved });
 });
+
+answerRequests();
 
 const root = document.querySelector('#app');
 

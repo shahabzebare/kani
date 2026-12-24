@@ -1,4 +1,4 @@
-import { useEffect, useEffectEvent, useId, useState, type ReactNode } from 'react';
+import { useEffect, useEffectEvent, useState, type ReactNode } from 'react';
 
 import { useT } from '@/i18n';
 
@@ -8,93 +8,53 @@ import { Icon } from './Icon';
 import './navigation.css';
 import './quiz.css';
 
-export interface QuizOption {
-    readonly value: string;
-    readonly label: ReactNode;
-}
-
-interface QuizQuestionProps {
+interface QuestionCardProps {
     readonly number: number;
-    readonly total: number;
-    readonly points: number;
+    readonly total: number | null;
+    /** Null where it may not be shown. */
+    readonly points: number | null;
+    /** The id for the text of the question, which names the answer below it. */
+    readonly stemId: string;
     readonly stem: ReactNode;
-    readonly options: readonly QuizOption[];
-    /** Checkboxes in place of radio buttons. */
-    readonly multiple?: boolean;
-    readonly value: readonly string[];
-    readonly onChange: (value: readonly string[]) => void;
-    readonly flagged: boolean;
-    readonly onFlag: (flagged: boolean) => void;
-    /** Save status, timer and the Previous and Next buttons. */
+    /** Left out where nothing can be flagged, such as in a review. */
+    readonly flagged?: boolean;
+    readonly onFlag?: (flagged: boolean) => void;
+    /** More about the question on the right of its number, such as the result. */
+    readonly badge?: ReactNode;
+    /** The answer. */
+    readonly children: ReactNode;
     readonly footer?: ReactNode;
 }
 
-const markers = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
-
-export function QuizQuestion({
-    number,
-    total,
-    points,
-    stem,
-    options,
-    multiple = false,
-    value,
-    onChange,
-    flagged,
-    onFlag,
-    footer,
-}: QuizQuestionProps): ReactNode {
+export function QuestionCard({ number, total, points, stemId, stem, flagged = false, onFlag, badge, children, footer }: QuestionCardProps): ReactNode {
     const t = useT();
-    const id = useId();
-
-    const toggle = (option: string, checked: boolean): void => {
-        if (multiple) {
-            onChange(checked ? [...value, option] : value.filter((chosen) => chosen !== option));
-        } else {
-            onChange([option]);
-        }
-    };
 
     return (
-        <article className="k-question" aria-labelledby={`${id}-stem`}>
+        <article className="k-question" aria-labelledby={stemId} id={`question-${number}`}>
             <div className="k-question__head">
                 <span>
-                    {t('ui.question_of', { number, total })} · {t.plural('ui.points', points)}
+                    {total === null ? t('ui.question_number', { number }) : t('ui.question_of', { number, total })}
+                    {points === null ? null : ` · ${t.plural('ui.points', points)}`}
                 </span>
-                <Button
-                    variant="ghost"
-                    size="sm"
-                    icon="flag"
-                    aria-pressed={flagged}
-                    onClick={() => {
-                        onFlag(!flagged);
-                    }}
-                >
-                    {flagged ? t('ui.flagged') : t('ui.flag')}
-                </Button>
+                {badge}
+                {onFlag === undefined ? null : (
+                    <Button
+                        variant="ghost"
+                        size="sm"
+                        icon="flag"
+                        aria-pressed={flagged}
+                        onClick={() => {
+                            onFlag(!flagged);
+                        }}
+                    >
+                        {flagged ? t('ui.flagged') : t('ui.flag')}
+                    </Button>
+                )}
             </div>
-            <div className="k-question__stem" id={`${id}-stem`}>
+            <div className="k-question__stem" id={stemId}>
                 {stem}
             </div>
-            <fieldset className="k-options" aria-labelledby={`${id}-stem`}>
-                {options.map((option, index) => (
-                    <label key={option.value} className="k-option">
-                        <input
-                            type={multiple ? 'checkbox' : 'radio'}
-                            name={id}
-                            value={option.value}
-                            checked={value.includes(option.value)}
-                            onChange={(event) => {
-                                toggle(option.value, event.target.checked);
-                            }}
-                        />
-                        <span className="k-option__marker" aria-hidden="true">
-                            {markers.charAt(index)}
-                        </span>
-                        <span>{option.label}</span>
-                    </label>
-                ))}
-            </fieldset>
+            {children}
             {footer === undefined ? null : <div className="k-question__foot">{footer}</div>}
         </article>
     );

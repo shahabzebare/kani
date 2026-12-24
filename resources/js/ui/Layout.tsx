@@ -25,9 +25,15 @@ export function Stack({ gap = 5, children }: FlowProps): ReactNode {
     );
 }
 
-export function Row({ gap = 3, between = false, children }: FlowProps & { readonly between?: boolean }): ReactNode {
+type RowProps = FlowProps & {
+    readonly between?: boolean;
+    /** For fields with a button behind them: lines up the boxes, not the labels. */
+    readonly fields?: boolean;
+};
+
+export function Row({ gap = 3, between = false, fields = false, children }: RowProps): ReactNode {
     return (
-        <div className={cx('k-row', between && 'k-row--between')} style={cssVars({ '--k-gap': `var(--space-${gap})` })}>
+        <div className={cx('k-row', between && 'k-row--between', fields && 'k-row--fields')} style={cssVars({ '--k-gap': `var(--space-${gap})` })}>
             {children}
         </div>
     );

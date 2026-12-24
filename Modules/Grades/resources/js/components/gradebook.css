@@ -1,0 +1,427 @@
+@layer components {
+  .k-marks .k-table th,
+  .k-marks .k-table td {
+    padding: var(--space-1) var(--space-3);
+  }
+
+  .k-marks .k-table thead th {
+    padding-block: var(--space-2);
+    vertical-align: bottom;
+  }
+
+  .k-marks .k-table tbody th,
+  .k-marks .k-table tfoot th {
+    min-inline-size: 180px;
+    max-inline-size: 260px;
+  }
+
+  .k-marks .k-table tfoot > tr > * {
+    padding-block: var(--space-3);
+    border-block-start: var(--stroke-hairline) solid var(--line-strong);
+    border-block-end: 0;
+    background: var(--paper-sunken);
+    color: var(--ink-muted);
+    font: 500 var(--type-small) var(--font-sans);
+  }
+
+  .k-marks .k-table tbody tr:last-child > * {
+    border-block-end: 0;
+  }
+
+  .k-marks__sum {
+    background: var(--paper);
+  }
+
+  .k-head {
+    display: flex;
+    align-items: flex-end;
+    justify-content: flex-end;
+    gap: var(--space-1);
+  }
+
+  .k-head__text {
+    display: flex;
+    flex-direction: column;
+    min-inline-size: 104px;
+    max-inline-size: 180px;
+    white-space: normal;
+  }
+
+  .k-head__text a,
+  .k-student a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .k-head__text a:hover,
+  .k-student a:hover {
+    text-decoration: underline;
+  }
+
+  .k-head__title {
+    color: var(--ink);
+    font: 600 var(--type-small) var(--font-sans);
+    overflow-wrap: break-word;
+  }
+
+  .k-student {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+  }
+
+  .k-student__number {
+    display: block;
+    color: var(--ink-muted);
+    font: 400 var(--type-caption) var(--font-mono);
+    text-align: start;
+  }
+
+  [dir="rtl"] .k-student__number {
+    text-align: end;
+  }
+
+  .k-mark {
+    display: inline-flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: var(--space-1);
+    min-inline-size: 48px;
+    min-block-size: 36px;
+    padding-inline: var(--space-2);
+    border: 0;
+    border-radius: var(--radius-sm);
+    background: none;
+    color: inherit;
+    font: inherit;
+    font-variant-numeric: tabular-nums;
+    cursor: pointer;
+  }
+
+  .k-mark:hover {
+    background: var(--primary-tint);
+  }
+
+  .k-mark--out {
+    color: var(--ink-muted);
+    text-decoration: line-through;
+  }
+
+  .k-mark-cell {
+    display: inline-flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: var(--space-1);
+  }
+
+  /* Numbers line up on the right in every language, with their signs on the left. */
+  [dir="rtl"] :is(.k-mark, .k-mark-cell, .k-mark-field) {
+    direction: ltr;
+  }
+
+  .k-mark-more {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-1);
+    min-inline-size: 28px;
+    min-block-size: 36px;
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-sm);
+    background: none;
+    color: var(--ink-muted);
+    cursor: pointer;
+  }
+
+  .k-mark-more:hover {
+    background: var(--primary-tint);
+  }
+
+  @media (hover: hover) {
+    .k-mark-more--quiet {
+      opacity: 0;
+    }
+
+    .k-mark-more--quiet:focus-visible,
+    tr:hover .k-mark-more--quiet,
+    .k-mark-cell:focus-within .k-mark-more--quiet {
+      opacity: 1;
+    }
+  }
+
+  .k-mark-field {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: flex-end;
+  }
+
+  .k-mark-input {
+    inline-size: 72px;
+    min-block-size: 36px;
+    padding: var(--space-1) var(--space-2);
+    border: var(--stroke-hairline) solid var(--line);
+    border-radius: var(--radius-sm);
+    background: var(--paper-raised);
+    color: var(--ink);
+    font: 400 var(--type-control) var(--font-sans);
+    font-variant-numeric: tabular-nums;
+    text-align: end;
+  }
+
+  .k-mark-input:hover {
+    border-color: var(--line-strong);
+  }
+
+  .k-mark-input--saving {
+    color: var(--ink-muted);
+    font-style: italic;
+  }
+
+  .k-mark-input--refused {
+    border-color: var(--danger);
+  }
+
+  .k-mark-problem {
+    max-inline-size: 180px;
+    color: var(--danger);
+    font: 400 var(--type-caption) var(--font-sans);
+    text-align: end;
+  }
+
+  [dir="rtl"] .k-mark-problem {
+    direction: rtl;
+  }
+
+  .k-letter {
+    display: block;
+    color: var(--ink-muted);
+    font: 400 var(--type-caption) var(--font-sans);
+  }
+
+  .k-flag {
+    display: inline-flex;
+    align-items: center;
+    color: var(--ink-muted);
+  }
+
+  .k-flag--override {
+    color: var(--primary);
+  }
+
+  .k-flag--activity_changed,
+  .k-flag--withheld {
+    color: var(--warning);
+  }
+
+  .k-flag--below_pass {
+    color: var(--danger);
+  }
+
+  .k-flag--word {
+    font: 500 var(--type-caption) var(--font-sans);
+  }
+
+  .k-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2) var(--space-4);
+    margin: 0;
+    padding: 0;
+    color: var(--ink-muted);
+    font: 400 var(--type-small) var(--font-sans);
+    list-style: none;
+  }
+
+  .k-legend li {
+    display: flex;
+    align-items: center;
+    gap: var(--space-1);
+  }
+
+  .k-tool {
+    display: flex;
+    align-items: flex-end;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: var(--space-3);
+  }
+
+  .k-tool form {
+    flex: 1 1 280px;
+  }
+
+  .k-find {
+    display: flex;
+    align-items: flex-end;
+    gap: var(--space-2);
+  }
+
+  .k-links {
+    display: flex;
+    flex-direction: column;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .k-links li {
+    border-block-end: var(--stroke-hairline) solid var(--line);
+  }
+
+  .k-links li:last-child {
+    border-block-end: 0;
+  }
+
+  .k-links__row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+    min-block-size: var(--hit-target);
+    padding: var(--space-3) var(--space-4);
+    color: inherit;
+    text-decoration: none;
+  }
+
+  a.k-links__row:hover {
+    background: var(--paper);
+  }
+
+  .k-links__text {
+    display: flex;
+    flex-direction: column;
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .k-note {
+    color: var(--ink-muted);
+    font: 400 var(--type-small) var(--font-sans);
+  }
+
+  .k-links__value {
+    display: flex;
+    flex: none;
+    flex-direction: column;
+    align-items: flex-end;
+  }
+
+  .k-fraction {
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .k-fraction > span {
+    color: var(--ink-muted);
+    font-weight: 400;
+  }
+
+  .k-total {
+    align-self: flex-start;
+    font: 600 var(--type-display) var(--font-sans);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .k-history {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .k-history li {
+    padding-inline-start: var(--space-4);
+    border-inline-start: 2px solid var(--line);
+  }
+
+  .k-history p,
+  .k-report p {
+    margin: 0;
+  }
+
+  .k-history__changes {
+    margin: var(--space-1) 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .k-history .k-history__changes li {
+    padding: 0;
+    border: 0;
+  }
+
+  .k-old {
+    color: var(--ink-muted);
+    text-decoration: line-through;
+  }
+
+  /* On a phone the total comes before the marks. */
+  @media (max-width: 1023px) {
+    .k-report-page > .k-columns > :last-child {
+      order: -1;
+    }
+  }
+
+  .k-report__item {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--space-3);
+    padding: var(--space-3) var(--space-4);
+    border-block-end: var(--stroke-hairline) solid var(--line);
+  }
+
+  .k-report__item:last-child {
+    border-block-end: 0;
+  }
+
+  .k-report__name {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .k-report__mark {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: var(--space-2);
+    align-self: flex-start;
+  }
+
+  .k-feedback {
+    padding: var(--space-2) var(--space-3);
+    border-radius: var(--radius-md);
+    background: var(--paper-sunken);
+    font: 400 var(--type-small) var(--font-sans);
+    white-space: pre-line;
+  }
+
+  .k-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+  }
+
+  @media (pointer: coarse) {
+    .k-mark,
+    .k-mark-more,
+    .k-mark-input {
+      min-block-size: var(--hit-target);
+    }
+
+    .k-mark-more {
+      min-inline-size: var(--hit-target);
+    }
+
+    /* 16px stops iOS from zooming the page. */
+    .k-mark-input {
+      font-size: 16px;
+    }
+  }
+}
