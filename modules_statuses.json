@@ -6,5 +6,6 @@
     "Grades": true,
     "Assignments": true,
     "Questions": true,
-    "Quizzes": true
+    "Quizzes": true,
+    "Notifications": true
 }
