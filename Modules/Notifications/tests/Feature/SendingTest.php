@@ -182,6 +182,22 @@ it('says why an email failed, and tries again only when it surely did not leave'
     'a fault of ours' => [new RuntimeException('Oops'), DeliveryStatus::Failed, Reason::Unconfirmed],
 ]);
 
+it('sends nothing to an address that was removed while the message waited', function (): void {
+    Queue::fake([RunSendDelivery::class]);
+    $this->outbox->whatsAppWorks();
+    $person = $this->outbox->person(devices: 0);
+    notify('quiz.time_changed', [$person]);
+    $person->update(['email_verified_at' => null, 'phone_verified_at' => null]);
+
+    foreach (Delivery::query()->pluck('id') as $id) {
+        resolve(SendDelivery::class)->handle($id);
+    }
+
+    expect(Delivery::query()->whereIn('channel', [Channel::Email, Channel::WhatsApp])->pluck('reason')->unique()->all())->toBe([Reason::NotConfigured])
+        ->and($this->outbox->emails())->toBe([])
+        ->and($this->outbox->whatsApps())->toBe([]);
+});
+
 it('tries three more times, longer apart each time, then stops', function (): void {
     brokenMail(new UnexpectedResponseException('451', 451));
     notify('quiz.submission_confirmation', [$this->outbox->person(devices: 0)]);
@@ -508,6 +524,18 @@ describe('quiet hours', function (): void {
         resolve(ReleaseDeliveries::class)->handle();
         expect($this->outbox->pushRequests())->toHaveCount(1);
     });
+
+    it('do not touch the rest of the day', function (string $from, string $to): void {
+        $this->outbox->pushServiceSays(201);
+
+        notify('grades.released', [$this->outbox->person(settings: ['quiet_hours_enabled' => true, 'quiet_from' => $from, 'quiet_to' => $to])]);
+
+        expect($this->outbox->pushRequests())->toHaveCount(1);
+    })->with([
+        'over midnight, before' => ['23:45', '07:00'],
+        'over midnight, just ended' => ['23:45', '23:30'],
+        'within a day' => ['13:00', '15:00'],
+    ]);
 
     it('do not hold back a new exam time', function (): void {
         $this->outbox->whatsAppWorks()->pushServiceSays(201);

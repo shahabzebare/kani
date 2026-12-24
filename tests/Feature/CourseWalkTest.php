@@ -17,6 +17,7 @@ use Modules\Users\Models\User;
 use Tests\Support\Campus;
 use Tests\Support\Exam;
 use Tests\Support\MoodleFile;
+use Tests\Support\Outbox;
 use Tests\Support\Student;
 
 /*
@@ -175,4 +176,22 @@ it('keeps the account of a person who only tried a quiz', function (): void {
     $this->actingAs($admin())->delete("/admin/users/{$tried->id}")->assertSessionHasErrors(['account' => __('users.has_records')]);
 
     expect(User::query()->whereKey($tried->id)->exists())->toBeTrue();
+});
+
+it('tells the student that a grade is there, once and without the grade', function (): void {
+    // Quiet hours would hold the push back at night.
+    $this->travelTo(now('Asia/Baghdad')->addDay()->setTime(12, 0));
+    $outbox = new Outbox();
+    $outbox->pushServiceSays(201);
+    $outbox->reachable($this->student);
+
+    $assignment = ($this->addAssignment)();
+    ($this->gradeAssignment)($assignment, '13.25');
+    $this->post("/assignments/{$assignment}/releases");
+
+    $rows = (string) json_encode($this->actingAs($this->student)->get('/notifications')->assertOk()->inertiaProps('rows'));
+    expect(mb_substr_count($rows, '"category":"grades"'))->toBe(1)
+        ->and($rows)->not->toContain('13.25')
+        ->and($outbox->pushes())->not->toBeEmpty()
+        ->and((string) json_encode([$outbox->pushes(), $outbox->emails()]))->not->toContain('13.25');
 });

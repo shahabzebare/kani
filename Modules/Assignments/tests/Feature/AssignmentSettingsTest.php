@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Bus;
+use Illuminate\Support\Facades\Event;
+use Modules\Assignments\Events\DueDateMovedEarlier;
 use Modules\Assignments\Jobs\RunRecalculatePenalties;
 use Modules\Assignments\Models\Assignment;
 use Modules\Courses\Enums\CourseRole;
@@ -166,4 +168,38 @@ it('lists the assignments of a course with what waits', function (): void {
 it('keeps the list from students', function (): void {
     $this->actingAs($this->student)->get("/courses/{$this->course->id}/assignments")->assertForbidden();
     $this->get('/courses/999999/assignments')->assertNotFound();
+});
+
+it('announces an earlier due date to students who still have work to do', function (?string $before, ?string $after, bool $announces): void {
+    $this->post("/sections/{$this->section->id}/assignments", [...$this->form, 'dueAt' => $before])->assertSessionHasNoErrors();
+    $id = Assignment::query()->sole()->id;
+    Event::fake([DueDateMovedEarlier::class]);
+
+    $this->put("/assignments/{$id}", [...$this->form, 'dueAt' => $after])->assertSessionHasNoErrors();
+
+    if ($announces) {
+        Event::assertDispatched(fn (DueDateMovedEarlier $event): bool => $event->assignmentId === $id
+            && $event->actorId === $this->teacher->id
+            && $event->studentIds === [$this->student->id]);
+    } else {
+        Event::assertNotDispatched(DueDateMovedEarlier::class);
+    }
+})->with([
+    'earlier' => ['2027-01-08T23:59', '2027-01-07T23:59', true],
+    'a first one' => [null, '2027-01-07T23:59', true],
+    'later' => ['2027-01-08T23:59', '2027-01-09T23:59', false],
+    'the same' => ['2027-01-08T23:59', '2027-01-08T23:59', false],
+    'already over' => ['2027-01-08T23:59', '2026-12-30T23:59', false],
+    'none any more' => ['2027-01-08T23:59', null, false],
+]);
+
+it('announces nothing when nobody has work to do', function (): void {
+    $empty = Campus::course();
+    $this->actingAs(Campus::member($empty, CourseRole::Teacher));
+    $this->post('/sections/'.Campus::section($empty)->id.'/assignments', $this->form)->assertSessionHasNoErrors();
+    Event::fake([DueDateMovedEarlier::class]);
+
+    $this->put('/assignments/'.Assignment::query()->sole()->id, [...$this->form, 'dueAt' => '2027-01-07T23:59'])->assertSessionHasNoErrors();
+
+    Event::assertNotDispatched(DueDateMovedEarlier::class);
 });

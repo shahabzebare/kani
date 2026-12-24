@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Event;
 use Inertia\Testing\AssertableInertia;
 use Modules\Courses\Enums\CourseRole;
 use Modules\Courses\Models\ContentItem;
@@ -12,6 +13,7 @@ use Modules\Questions\Enums\VersionStatus;
 use Modules\Questions\Models\Question;
 use Modules\Questions\Models\Version;
 use Modules\Quizzes\Actions\DeleteOldPreviews;
+use Modules\Quizzes\Events\QuizRescheduled;
 use Modules\Quizzes\Exam\AttemptBuilder;
 use Modules\Quizzes\Exam\ExamStore;
 use Modules\Quizzes\Models\Attempt;
@@ -317,4 +319,20 @@ it('tells the question bank what it uses', function (): void {
     $this->delete("/courses/{$this->course->id}/questions", ['ids' => [$question->id, $drawn->id]]);
     expect(Question::query()->count())->toBe(2)
         ->and(resolve(QuestionBank::class)->currentVersions([$question->id]))->toHaveCount(1);
+});
+
+it('announces new times, and nothing else', function (): void {
+    $this->post("/sections/{$this->section->id}/quizzes", ($this->form)())->assertSessionHasNoErrors();
+    $quiz = Quiz::query()->sole()->id;
+    Event::fake([QuizRescheduled::class]);
+
+    $this->put("/quizzes/{$quiz}", ($this->form)(['attempts' => 2]))->assertSessionHasNoErrors();
+    Event::assertNotDispatched(QuizRescheduled::class);
+
+    $this->put("/quizzes/{$quiz}", ($this->form)(['opensAt' => '2027-01-20T10:00']))->assertSessionHasNoErrors();
+    Event::assertDispatched(fn (QuizRescheduled $event): bool => $event->quizId === $quiz
+        && $event->courseId === $this->course->id
+        && $event->actorId === $this->teacher->id
+        && $event->openedAt?->toIso8601ZuluString() === '2027-01-20T06:00:00Z'
+        && $event->opensAt?->toIso8601ZuluString() === '2027-01-20T07:00:00Z');
 });
