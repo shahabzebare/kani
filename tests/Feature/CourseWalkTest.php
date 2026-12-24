@@ -3,10 +3,12 @@
 declare(strict_types=1);
 
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Storage;
 use Inertia\Testing\AssertableInertia;
 use Modules\Courses\Enums\CourseRole;
 use Modules\Courses\Models\ContentItem;
 use Modules\Questions\Enums\QuestionKind;
+use Modules\Questions\Models\Question;
 use Modules\Quizzes\Actions\ReleaseMarks;
 use Modules\Quizzes\Models\Quiz;
 use Modules\Users\Enums\StaffRole;
@@ -14,6 +16,7 @@ use Modules\Users\Models\StaffRoleAssignment;
 use Modules\Users\Models\User;
 use Tests\Support\Campus;
 use Tests\Support\Exam;
+use Tests\Support\MoodleFile;
 use Tests\Support\Student;
 
 /*
@@ -104,6 +107,31 @@ it('takes the marks of a deleted activity out of the total, and brings them back
 
     expect(ContentItem::query()->whereKey([$assignment, $quiz->id])->exists())->toBeFalse()
         ->and(($this->ownGrades)())->running->toBeNull()->total->toBe(2);
+});
+
+it('gives students the questions of a Moodle file, with their pictures', function (): void {
+    Storage::fake('local');
+    $this->actingAs($this->teacher);
+    $picture = '<file name="fall.png" path="/" encoding="base64">'.MoodleFile::PNG.'</file>';
+    $batch = MoodleFile::confirm(MoodleFile::import($this->course, MoodleFile::xml(
+        MoodleFile::question('truefalse', MoodleFile::answer('true', 100).MoodleFile::answer('false', 0), '<p>Heavy things fall faster. <img src="@@PLUGINFILE@@/fall.png" alt=""></p>', 'Falling', $picture),
+        MoodleFile::essay('Not in the quiz'),
+    )));
+    [$used, $unused] = Question::query()->orderBy('id')->get()->all();
+    $quiz = Exam::quiz($this->course, ['review' => 'practice'], [$used]);
+
+    $attempt = Student::begin($this, $this->student, $quiz);
+    preg_match('#/files/[0-9a-f-]{36}#', (string) json_encode($attempt->open(), JSON_UNESCAPED_SLASHES), $address);
+    $this->get($address[0])->assertOk();
+    $this->actingAs(User::factory()->createOne())->get($address[0])->assertNotFound();
+
+    $this->actingAs($this->student);
+    $attempt->submit([1 => ['choice' => 'true']])->assertOk();
+    expect(($this->ownGrades)()['running'])->toBe('100');
+
+    // Undoing the import leaves what a quiz needs.
+    $this->actingAs($this->teacher)->post("/question-imports/{$batch->id}/undo")->assertSessionHasNoErrors();
+    expect(Question::query()->pluck('id')->all())->toBe([$used->id])->not->toContain($unused->id);
 });
 
 it('gives everyone the course tabs of their role, always in the same order', function (CourseRole $role, array $tabs): void {

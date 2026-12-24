@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { locales } from '@/i18n';
 
 import { router } from '../../../../resources/gallery/inertia';
-import { BankQuestion, bankPage, EditQuestion, NewQuestion, QuestionBank } from '../../../../resources/gallery/pages/Questions';
+import { BankQuestion, bankPage, EditQuestion, ImportCheck, ImportDone, ImportLetters, ImportQuestions, NewQuestion, QuestionBank } from '../../../../resources/gallery/pages/Questions';
 import { renderPage } from '../../../../tests/js/render';
 import Index from '../../resources/js/pages/Index';
 
@@ -21,7 +21,7 @@ afterEach(() => {
 });
 
 describe('every page', () => {
-    const all = Object.entries({ BankQuestion, EditQuestion, NewQuestion, QuestionBank }).flatMap(([name, Page]) => locales.map((locale) => ({ name, Page, locale })));
+    const all = Object.entries({ BankQuestion, EditQuestion, ImportCheck, ImportDone, ImportLetters, ImportQuestions, NewQuestion, QuestionBank }).flatMap(([name, Page]) => locales.map((locale) => ({ name, Page, locale })));
 
     it.each(all)('$name has one main heading and all its texts in $locale', async ({ Page, locale }) => {
         const { container } = await renderPage(<Page />, { locale });

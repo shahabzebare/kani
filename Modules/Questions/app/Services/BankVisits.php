@@ -6,6 +6,7 @@ namespace Modules\Questions\Services;
 
 use Modules\Courses\Contracts\CourseAccess;
 use Modules\Courses\Data\CourseAccessData;
+use Modules\Questions\Models\ImportBatch;
 use Modules\Questions\Models\Question;
 use Modules\Users\Contracts\CurrentUser;
 use Modules\Users\Enums\Ability;
@@ -39,6 +40,16 @@ final readonly class BankVisits
         $question = Question::query()->with(['bank', 'latest', 'tags'])->findOrFail($questionId);
 
         return [$question, $this->open((int) $question->bank->course_id, $ability)];
+    }
+
+    /**
+     * @return array{ImportBatch, CourseAccessData}
+     */
+    public function import(int $batchId): array
+    {
+        $batch = ImportBatch::query()->with('bank')->findOrFail($batchId);
+
+        return [$batch, $this->change((int) $batch->bank->course_id)];
     }
 
     private function open(int $courseId, Ability $ability): CourseAccessData
