@@ -1,6 +1,7 @@
 import { Head, router } from '@inertiajs/react';
 import type { ReactNode } from 'react';
 
+import { joinFacts } from '@/i18n';
 import { useAppearance } from '@/shell';
 import { Badge, Card, CourseCard, CourseRow, EmptyState, Grid, PageHeader, Pagination, Stack, type CourseSummary } from '@/ui';
 
@@ -27,7 +28,7 @@ export default function MyCourses({ courses, pages, search }: MyCoursesProps): R
         href: course.url,
         code: course.code,
         title: course.title,
-        teacher: [course.teachers.join(' · '), course.term].filter((part) => part !== null && part !== '').join(' · '),
+        teacher: joinFacts([...course.teachers, course.term]),
         band: bands[course.id % bands.length] ?? 1,
         ...(course.isArchived ? { badge: <Badge>{t('ui.archived')}</Badge> } : {}),
         ...(course.isVisible || course.isArchived ? {} : { badge: <Badge icon="lock">{t('ui.hidden')}</Badge> }),

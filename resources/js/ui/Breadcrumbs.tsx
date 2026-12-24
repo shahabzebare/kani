@@ -21,12 +21,14 @@ export function Breadcrumbs({ trail, current }: { readonly trail: readonly Crumb
             <ol className="k-crumbs">
                 {trail.map((crumb) => (
                     <li key={crumb.href}>
-                        <AppLink href={crumb.href}>{crumb.label}</AppLink>
+                        <AppLink href={crumb.href}>
+                            <bdi>{crumb.label}</bdi>
+                        </AppLink>
                         <Icon name="chevron-forward" size="sm" />
                     </li>
                 ))}
                 <li>
-                    <span aria-current="page">{current}</span>
+                    <bdi aria-current="page">{current}</bdi>
                 </li>
             </ol>
         </nav>

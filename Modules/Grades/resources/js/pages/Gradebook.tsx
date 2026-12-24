@@ -38,7 +38,7 @@ export default function Gradebook({ course, gradebook, rows, pages, filter, canE
     const heading = (part: Part): ReactNode => (
         <span className="k-head">
             <span className="k-head__text">
-                <span className="k-head__title">{isItem(part) ? <AppLink href={partUrl(course.id, part)}>{part.title}</AppLink> : part.title}</span>
+                <span className="k-head__title">{isItem(part) ? <AppLink href={partUrl(course.id, part)}><bdi>{part.title}</bdi></AppLink> : <bdi>{part.title}</bdi>}</span>
                 <span>
                     {isItem(part) ? <bdi dir="ltr">/ {part.item.maxPoints}</bdi> : null}
                     {isItem(part) ? ' · ' : null}
@@ -100,7 +100,9 @@ export default function Gradebook({ course, gradebook, rows, pages, filter, canE
                             <li key={part.id}>
                                 <AppLink className="k-links__row" href={partUrl(course.id, part)}>
                                     <span className="k-links__text">
-                                        <strong>{part.title}</strong>
+                                        <strong>
+                                            <bdi>{part.title}</bdi>
+                                        </strong>
                                         <span className="k-note">
                                             {t('grades.of_course', { percent: percent(part.share) })}
                                             {part.isShown ? null : ` · ${t('grades.not_released')}`}
@@ -130,7 +132,9 @@ export default function Gradebook({ course, gradebook, rows, pages, filter, canE
                             <li key={row.id}>
                                 <AppLink className="k-links__row" href={gradesUrl(course.id, `/students/${row.id}`)}>
                                     <span className="k-links__text">
-                                        <strong>{row.name}</strong>
+                                        <strong>
+                                            <bdi>{row.name}</bdi>
+                                        </strong>
                                         {row.studentNumber === null ? null : (
                                             <bdi dir="ltr" className="k-student__number">
                                                 {row.studentNumber}

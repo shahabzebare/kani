@@ -1,4 +1,5 @@
 import { AppShell } from './AppShell';
+import { ErrorShell } from './ErrorShell';
 import { FocusShell } from './FocusShell';
 import { Providers } from './Providers';
 
@@ -11,3 +12,5 @@ export const appLayout = [Providers, AppShell];
 
 /** `QuizAttempt.layout = focusLayout` */
 export const focusLayout = [Providers, FocusShell];
+
+export const errorLayout = [Providers, ErrorShell];

@@ -1,7 +1,7 @@
 import { Head, router } from '@inertiajs/react';
 import { useState, type ReactNode } from 'react';
 
-import { useFormat } from '@/i18n';
+import { joinFacts, useFormat } from '@/i18n';
 import { Alert, Breadcrumbs, Button, Card, Code, ConfirmDialog, DataTable, Details, EmptyState, FilterChips, PageHeader, Pagination, Row, Stack } from '@/ui';
 
 import { RunStatus } from '../components/RunStatus';
@@ -93,7 +93,7 @@ export default function Run({ run, holdReason, held, changes, pages, filter }: R
                         {
                             key: 'what',
                             header: t('sis.what'),
-                            cell: (change) => (change.course === null ? (change.name ?? t('sis.gone')) : `${change.name ?? t('sis.gone')} · ${change.course}`),
+                            cell: (change) => joinFacts([change.name ?? t('sis.gone'), change.course]),
                         },
                         { key: 'happened', header: t('sis.happened'), cell: (change) => t(`sis.action.${change.action}`) },
                         { key: 'values', header: t('sis.values'), cell: (change) => <Values values={change.values} /> },

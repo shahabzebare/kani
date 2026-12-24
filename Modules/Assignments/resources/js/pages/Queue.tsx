@@ -1,7 +1,7 @@
 import { router } from '@inertiajs/react';
 import { useState, type ReactNode } from 'react';
 
-import { useFormat } from '@/i18n';
+import { joinFacts, useFormat } from '@/i18n';
 import {
     Alert,
     AppLink,
@@ -163,7 +163,9 @@ export default function Queue({ course, assignment, counts, rows, pages, filter,
             <span className="k-student">
                 <Avatar name={name} initials={initials} size="sm" />
                 <span>
-                    <AppLink href={url}>{name}</AppLink>
+                    <AppLink href={url}>
+                        <bdi>{name}</bdi>
+                    </AppLink>
                     {studentNumber === null ? null : (
                         <span className="k-student__number">
                             <Code>{studentNumber}</Code>
@@ -249,13 +251,11 @@ export default function Queue({ course, assignment, counts, rows, pages, filter,
         <CourseFrame
             course={course}
             title={assignment.title}
-            meta={[
+            meta={joinFacts([
                 dueAt === null ? null : t('assignments.queue.due', { time: deadline(dueAt) }),
                 maxPoints === null ? null : t.plural('ui.points', maxPoints),
                 lateRules === null ? null : `${t('assignments.facts.late')}: ${late.rules(lateRules.steps)}`,
-            ]
-                .filter((part) => part !== null)
-                .join(' · ')}
+            ])}
             actions={
                 <Row gap={2}>
                     {editUrl === null ? null : (

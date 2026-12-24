@@ -49,7 +49,7 @@ export function ModernShell({ shared, current, homeHref, onOpenMenu, onOpenSearc
                 </nav>
                 <button type="button" className="k-search" onClick={onOpenSearch}>
                     <Icon name="search" size="sm" />
-                    <span>{t('ui.search_hint')}</span>
+                    <span>{t('ui.pages_group')}</span>
                     <kbd className="k-search__key" dir="ltr">
                         Ctrl K
                     </kbd>

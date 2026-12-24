@@ -5,6 +5,7 @@ import { loadMessages, type Locale, type Messages } from '@/i18n';
 import type { SharedProps } from '@/shell';
 import { AppShell } from '@/shell/AppShell';
 import { FocusShell } from '@/shell/FocusShell';
+import ErrorPage from '@/pages/Error';
 import { Providers } from '@/shell/Providers';
 
 import { Controls } from './Controls';
@@ -158,6 +159,8 @@ const pages: Readonly<Record<string, ComponentType>> = {
     sync: SyncRun,
     'sync-problems': SyncProblems,
     'sync-connection': SyncConnection,
+    'not-found': () => <ErrorPage status={404} />,
+    'no-access': () => <ErrorPage status={403} />,
 };
 
 const focusPages: ReadonlySet<string> = new Set(['quiz', 'quiz-receipt', 'sign-in', 'activate', 'change-password']);

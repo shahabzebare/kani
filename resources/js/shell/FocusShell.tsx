@@ -18,7 +18,9 @@ export function FocusShell({ children }: { readonly children: ReactNode }): Reac
 export function FocusBar({ title, end }: { readonly title: ReactNode; readonly end?: ReactNode }): ReactNode {
     return (
         <header className="k-focus-bar">
-            <h1 className="k-bar__title">{title}</h1>
+            <h1 className="k-bar__title">
+                <bdi>{title}</bdi>
+            </h1>
             {end}
         </header>
     );

@@ -47,7 +47,7 @@ export default function Review({ course, item, student, attempt, maxPoints, ques
             title={student}
             meta={
                 <>
-                    <span>{item.title}</span>
+                    <bdi>{item.title}</bdi>
                     <Badge tone={stateTones[attempt.state]}>{t(`quizzes.state.${attempt.state}`)}</Badge>
                 </>
             }

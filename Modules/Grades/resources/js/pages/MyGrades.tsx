@@ -1,6 +1,7 @@
 import { Head } from '@inertiajs/react';
 import type { ReactNode } from 'react';
 
+import { joinFacts } from '@/i18n';
 import { AppLink, Card, Code, EmptyState, PageHeader, Pagination, ProgressBar, Stack } from '@/ui';
 
 import type { Pages } from '../components/types';
@@ -42,11 +43,11 @@ export default function MyGrades({ courses, pages }: { readonly courses: readonl
                                 <AppLink className="k-links__row" href={course.url}>
                                     <span className="k-links__text">
                                         <Code>{course.code}</Code>
-                                        <strong>{course.title}</strong>
+                                        <strong>
+                                            <bdi>{course.title}</bdi>
+                                        </strong>
                                         <span className="k-note">
-                                            {[course.isStudent ? t('grades.counted', { count: course.counted, total: course.total }) : t('grades.title'), course.isArchived ? t('ui.archived') : null]
-                                                .filter((text) => text !== null)
-                                                .join(' · ')}
+                                            {joinFacts([course.isStudent ? t('grades.counted', { count: course.counted, total: course.total }) : t('grades.title'), course.isArchived ? t('ui.archived') : null])}
                                         </span>
                                         {course.running === null ? null : <ProgressBar label={t('grades.total_so_far')} value={Number(course.running) / 100} />}
                                     </span>

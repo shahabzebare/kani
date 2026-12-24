@@ -1,5 +1,7 @@
 import type { ComponentProps, ReactNode } from 'react';
 
+import { useScrollStrip } from './useScrollStrip';
+
 import './choice.css';
 
 type NativeInput = Omit<ComponentProps<'input'>, 'type' | 'children'>;
@@ -65,13 +67,14 @@ export function ChoiceGroup({ legend, children }: { readonly legend: string; rea
 }
 
 /** A setting that applies at once. Label the setting, not the state. */
-export function Switch({ label, ...props }: NativeInput & { readonly label: ReactNode }): ReactNode {
+/** In a table, where the row says what it is for, leave the label out and give an aria-label. */
+export function Switch({ label, ...props }: NativeInput & { readonly label?: ReactNode }): ReactNode {
     return (
         <label className="k-switch">
             {/* A native checkbox already reports its own checked state. */}
             {/* oxlint-disable-next-line jsx-a11y/role-has-required-aria-props */}
             <input {...props} type="checkbox" role="switch" />
-            <span>{label}</span>
+            {label === undefined ? null : <span>{label}</span>}
         </label>
     );
 }
@@ -85,8 +88,10 @@ interface FilterChipsProps<Value extends string> {
 
 /** One quick filter above a list. */
 export function FilterChips<Value extends string>({ label, value, options, onChange }: FilterChipsProps<Value>): ReactNode {
+    const strip = useScrollStrip<HTMLDivElement>(value);
+
     return (
-        <div className="k-chips" role="group" aria-label={label}>
+        <div ref={strip} className="k-chips k-strip" role="group" aria-label={label}>
             {options.map((option) => (
                 <button
                     key={option.value}

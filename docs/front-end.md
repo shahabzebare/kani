@@ -53,6 +53,9 @@ export default function Index({ dueAt }: { readonly dueAt: string }): ReactNode 
 - Built style sheets load in any order. The line in `app.blade.php` that names the `@layer` order must stay before them.
 - Digits are Western in every language. Format with `useFormat`, never `toLocaleString`.
 - Plurals are `one|other`. Arabic has six forms, in this order: `zero|one|two|few|many|other`. Read them with `t.plural(key, count)`.
+- Titles, names and other words that people wrote can be in any language. Put them in `<bdi>`, or `Prose` for formatted text, or their letters and digits change places. `joinFacts([name, term])` does it for facts on one line and leaves out what is missing.
+- Load a late part with `lazy` and `loadWhenOnline`, so that a lost connection doesn't break the page.
+- Kani also runs from the home screen of a phone. What sticks to an edge of the screen adds `--safe-top`, `--safe-bottom` or `--safe-inline`. What sticks below the top bar uses `--k-top-bar`.
 - `npm run test:size` fails when a first visit gets too heavy. Load rare, large parts with `lazy`, as the shell does with search.
 
 ## Commands

@@ -1,7 +1,7 @@
 import { Head, usePage } from '@inertiajs/react';
 import type { ReactNode } from 'react';
 
-import { useFormat } from '@/i18n';
+import { joinFacts, useFormat } from '@/i18n';
 import { useAppearance } from '@/shell';
 import {
     Alert,
@@ -71,7 +71,7 @@ export default function Home(props: HomeProps): ReactNode {
     return (
         <Stack>
             <Head title={t('home.title')} />
-            <PageHeader title={useGreeting(now)} meta={[longDate(now), termText(term, t)].filter((part) => part !== '').join(' · ')} />
+            <PageHeader title={useGreeting(now)} meta={joinFacts([longDate(now), termText(term, t)])} />
             {urgent === null ? null : (
                 <Alert tone="warning" icon="megaphone" title={urgent.title}>
                     <AppLink href={urgent.url}>{t('dashboard.read')}</AppLink>
@@ -169,7 +169,7 @@ function NewsCard({ news }: { readonly news: readonly News[] }): ReactNode {
                           key={item.id}
                           href={item.url}
                           title={item.title}
-                          meta={[item.place, item.publishedAt === null ? null : date(item.publishedAt)].filter((part) => part !== null).join(' · ')}
+                          meta={joinFacts([item.place, item.publishedAt === null ? null : date(item.publishedAt)])}
                       >
                           {item.isRead ? null : <Badge tone="accent">{t('dashboard.new')}</Badge>}
                       </ListLink>
@@ -188,9 +188,9 @@ function Courses({ courses }: { readonly courses: readonly HomeCourse[] }): Reac
         href: url,
         code,
         title,
-        teacher: teachers.join(' · '),
+        teacher: joinFacts(teachers),
         band: bands[id % bands.length] ?? 1,
-        ...(next === null ? {} : { next: next.status === 'overdue' ? next.title : `${next.title} · ${deadline(next.at)}` }),
+        ...(next === null ? {} : { next: joinFacts([next.title, next.status === 'overdue' ? null : deadline(next.at)]) }),
         ...(next?.status === 'overdue' ? { nextStatus: 'overdue' } : {}),
         ...(isVisible ? {} : { badge: <Badge icon="lock">{t('ui.hidden')}</Badge> }),
     }));

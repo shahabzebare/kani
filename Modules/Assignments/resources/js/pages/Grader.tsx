@@ -55,7 +55,7 @@ export default function Grader(props: GraderProps): ReactNode {
             meta={
                 <Row gap={2}>
                     <AppLink href={queueUrl} prefetch={false}>
-                        {assignment.title}
+                        <bdi>{assignment.title}</bdi>
                     </AppLink>
                     {position === null ? null : <span>{t('assignments.grader.position', { position: number(position), total: number(total) })}</span>}
                 </Row>
@@ -102,7 +102,7 @@ export default function Grader(props: GraderProps): ReactNode {
                             <span className="k-student">
                                 <Avatar name={student.name} initials={student.initials} />
                                 <span>
-                                    {student.name}
+                                    <bdi>{student.name}</bdi>
                                     {student.studentNumber === null ? null : (
                                         <span className="k-student__number">
                                             <Code>{student.studentNumber}</Code>

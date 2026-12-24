@@ -119,8 +119,8 @@
 
   .k-toasts {
     position: fixed;
-    inset-block-end: calc(var(--space-4) + var(--k-bottom-bar, 0px) + env(safe-area-inset-bottom));
-    inset-inline: var(--space-4);
+    inset-block-end: calc(var(--space-4) + var(--k-bottom-bar, 0px) + var(--safe-bottom));
+    inset-inline: max(var(--space-4), var(--safe-inline));
     z-index: var(--layer-toast);
     display: flex;
     flex-direction: column;

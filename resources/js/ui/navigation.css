@@ -60,6 +60,7 @@
   }
 
   .k-crumbs a {
+    display: inline-block;
     color: var(--ink-muted);
     text-decoration: none;
   }
@@ -117,6 +118,12 @@
   }
 
   @media (pointer: coarse) {
+    /* Easier to touch, without moving the lines apart. */
+    .k-crumbs a {
+      margin-block: calc(-1 * var(--space-2));
+      padding-block: var(--space-2);
+    }
+
     .k-page {
       min-inline-size: 40px;
       block-size: var(--hit-target);

@@ -22,11 +22,13 @@
     inline-size: 100%;
     max-inline-size: calc(var(--content-max) + 2 * var(--space-6));
     margin-inline: auto;
-    padding: var(--space-4);
+    padding-block: var(--space-4);
+    padding-inline: max(var(--space-4), var(--safe-inline));
     outline: none;
   }
 
   .k-main--focus {
+    padding-block: max(var(--space-4), var(--safe-top)) max(var(--space-4), var(--safe-bottom));
     max-inline-size: calc(var(--reading-max) + 2 * var(--space-6));
   }
 
@@ -107,7 +109,7 @@
     align-items: center;
     gap: var(--space-2);
     min-block-size: var(--topbar-height);
-    padding: 0 var(--space-4);
+    padding: 0 max(var(--space-4), var(--safe-inline));
     border-block-end: var(--stroke-hairline) solid var(--line);
   }
 
@@ -116,7 +118,13 @@
     position: sticky;
     inset-block-start: 0;
     z-index: var(--layer-sticky);
+    padding-block-start: var(--safe-top);
     background: var(--paper-raised);
+  }
+
+  /* For parts of a page that stick below the bar. */
+  :root:has(.k-bar, .k-topbar) {
+    --k-top-bar: calc(var(--topbar-height) + var(--safe-top));
   }
 
   .k-bar__title {
@@ -168,7 +176,7 @@
     gap: var(--space-1);
     inline-size: min(300px, 85vw);
     min-block-size: 100%;
-    padding: var(--space-3);
+    padding: calc(var(--space-3) + var(--safe-top)) max(var(--space-3), var(--safe-inline)) calc(var(--space-3) + var(--safe-bottom));
     background: var(--paper-sunken);
     box-shadow: var(--shadow-pop);
     color: var(--ink);
@@ -187,7 +195,7 @@
     --k-bottom-bar: 64px;
 
     min-block-size: 100dvh;
-    padding-block-end: calc(var(--k-bottom-bar) + env(safe-area-inset-bottom));
+    padding-block-end: calc(var(--k-bottom-bar) + var(--safe-bottom));
   }
 
   /* Toasts sit outside the shell, so they look for the bar themselves. */
@@ -261,7 +269,8 @@
     inset-inline: 0;
     z-index: var(--layer-sticky);
     display: flex;
-    padding-block-end: env(safe-area-inset-bottom);
+    padding-inline: var(--safe-inline);
+    padding-block-end: var(--safe-bottom);
     border-block-start: var(--stroke-hairline) solid var(--line);
     background: var(--paper-raised);
   }
@@ -301,7 +310,7 @@
 
   @media (min-width: 768px) {
     .k-main {
-      padding: var(--space-5) var(--space-6);
+      padding: var(--space-5) max(var(--space-6), var(--safe-inline));
     }
 
     .k-tabs {
@@ -319,7 +328,7 @@
 
     .k-topbar {
       gap: var(--space-4);
-      padding: 0 var(--space-5);
+      padding: var(--safe-top) max(var(--space-5), var(--safe-inline)) 0;
     }
   }
 
