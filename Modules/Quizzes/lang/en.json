@@ -65,7 +65,6 @@
     "quizzes.form.networks_hint": "One address or range on each line. Empty for everywhere.",
     "quizzes.form.new": "New quiz",
     "quizzes.form.next": "Save and choose questions",
-    "quizzes.form.no_category": "No category",
     "quizzes.form.optional": "You can leave this empty.",
     "quizzes.form.password_hint": "Students type it to start. Empty for none.",
     "quizzes.form.per_page": "Questions on a page",

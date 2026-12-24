@@ -111,6 +111,7 @@ By convention:
 
 - HTML from an editor goes through `Modules\Core\Contracts\RichText` before it is stored, and can then be shown as it is.
 - Tests of any module make courses and members with `Tests\Support\Campus`.
+- `tests/Feature/CourseWalkTest.php` walks one course through all modules. Extend it when your module touches what others show.
 - Input is validated by the Data object the controller receives. There are no form requests.
 - Models are unguarded, so never pass raw request input to a model.
 - Anything that needs several writes runs in `DB::transaction()`. Jobs are sent only after the commit.
