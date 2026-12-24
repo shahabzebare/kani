@@ -33,3 +33,17 @@ export interface Unit {
     readonly name: string;
     readonly depth: number;
 }
+
+export type ActivationAudience = 'all' | 'students' | 'staff';
+
+/** ActivationRunData on the server. */
+export interface ActivationRun {
+    readonly url: string;
+    readonly name: string | null;
+    readonly audience: ActivationAudience;
+    readonly people: number;
+    readonly activated: number;
+    readonly days: number;
+    readonly createdBy: string | null;
+    readonly createdAt: string;
+}

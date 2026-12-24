@@ -10,7 +10,22 @@ import { Providers } from '@/shell/Providers';
 
 import { Controls } from './Controls';
 import { onSaved, setPage, usePage } from './inertia';
-import { AdminAccess, AdminAccount, AdminAccountForm, AdminAccounts, AdminRoles, AdminUnits, OwnPassword, OwnProfile, OwnSettings, SignInPage } from './pages/Accounts';
+import {
+    ActivateAccount,
+    ActivationList,
+    AdminAccess,
+    AdminAccount,
+    AdminAccountForm,
+    AdminAccounts,
+    AdminRoles,
+    AdminUnits,
+    NewActivation,
+    OneActivation,
+    OwnPassword,
+    OwnProfile,
+    OwnSettings,
+    SignInPage,
+} from './pages/Accounts';
 import {
     AssignmentList,
     EditAssignment,
@@ -126,7 +141,11 @@ const pages: Readonly<Record<string, ComponentType>> = {
     'notification-rules': NotificationRules,
     'notification-log': NotificationLog,
     'sign-in': SignInPage,
+    activate: ActivateAccount,
     users: AdminAccounts,
+    activations: ActivationList,
+    activation: OneActivation,
+    'activation-form': NewActivation,
     'new-user': AdminAccountForm,
     user: AdminAccount,
     access: AdminAccess,
@@ -144,7 +163,7 @@ const pages: Readonly<Record<string, ComponentType>> = {
     'no-access': () => <ErrorPage status={403} />,
 };
 
-const focusPages: ReadonlySet<string> = new Set(['quiz', 'quiz-receipt', 'sign-in', 'change-password']);
+const focusPages: ReadonlySet<string> = new Set(['quiz', 'quiz-receipt', 'sign-in', 'activate', 'change-password']);
 /** Pages whose links are made in the browser keep their real addresses. */
 const addresses: readonly (readonly [pattern: RegExp, name: string])[] = [
     [/^\/discussions\/\d+\/topics\/create/, 'new-topic'],

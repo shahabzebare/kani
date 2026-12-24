@@ -19,6 +19,7 @@ final readonly class SignInController
         return Inertia::render('Users::SignIn', [
             'signInUrl' => route('login.store'),
             'forgottenPasswordUrl' => route('password.request'),
+            'activateUrl' => route('activate'),
         ]);
     }
 

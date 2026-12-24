@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use Modules\Courses\Enums\CourseRole;
 use Modules\Courses\Enums\MemberStatus;
@@ -40,6 +41,20 @@ it('lists people with their details for a teacher', function (): void {
         ->where('counts', ['teacher' => 1, 'assistant' => 0, 'student' => 1, 'viewer' => 0])
         ->where('showsIdentity', true)
         ->where('roles', ['assistant', 'student', 'viewer']));
+});
+
+it('lets staff who may reset passwords activate the new accounts of a course', function (): void {
+    $new = Campus::member($this->course, CourseRole::Student);
+    $new->update(['status' => 'pending', 'password' => null]);
+    Campus::member($this->course, CourseRole::Student, ['status' => MemberStatus::Suspended, 'status_reason' => 'staff'])->update(['status' => 'pending', 'password' => null]);
+
+    expect($this->get("/courses/{$this->course->id}/members")->inertiaProps('activationUrl'))->toBeNull();
+
+    $url = $this->actingAs($this->registrar)->get("/courses/{$this->course->id}/members")->inertiaProps('activationUrl');
+    $this->get($url)->assertInertia(fn ($page) => $page->where('included', 1)->where('groupName', "{$this->course->code} · {$this->course->title}"));
+
+    $this->post('/admin/activations', ['group' => 'course', 'groupId' => $this->course->id])->assertRedirect();
+    expect(DB::table('activation_people')->pluck('user_id')->all())->toBe([$new->id]);
 });
 
 it('shows classmates only names', function (): void {

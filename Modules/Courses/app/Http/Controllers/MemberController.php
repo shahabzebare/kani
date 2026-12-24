@@ -19,6 +19,7 @@ use Modules\Courses\Data\MemberFilterData;
 use Modules\Courses\Data\PageLinksData;
 use Modules\Courses\Enums\CourseRole;
 use Modules\Courses\Models\CourseMember;
+use Modules\Courses\Services\CourseAccounts;
 use Modules\Courses\Services\CourseVisit;
 use Modules\Courses\Services\CourseVisits;
 use Modules\Courses\Services\MemberList;
@@ -48,6 +49,8 @@ final readonly class MemberController
             'showsIdentity' => $visit->access->can(Ability::ViewMemberIdentity),
             // The roles this person may give to others. Nobody else gets the "Add people" button.
             'roles' => $visit->access->can(Ability::ManageMembers) ? $this->rolesToGive($managesTeachers) : [],
+            // Slips for members whose account is new. Only people who may reset every password.
+            'activationUrl' => $this->user->can(Ability::ResetPasswords) ? route('admin.activations.create', ['group' => CourseAccounts::KEY, 'groupId' => $course]) : null,
         ]);
     }
 

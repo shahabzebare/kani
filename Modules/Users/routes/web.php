@@ -3,9 +3,11 @@
 declare(strict_types=1);
 
 use Illuminate\Support\Facades\Route;
+use Modules\Users\Http\Controllers\ActivationCodeController;
 use Modules\Users\Http\Controllers\Admin\AccountAccessController;
 use Modules\Users\Http\Controllers\Admin\AccountController;
 use Modules\Users\Http\Controllers\Admin\AccountStatusController;
+use Modules\Users\Http\Controllers\Admin\ActivationController;
 use Modules\Users\Http\Controllers\Admin\OrgUnitController;
 use Modules\Users\Http\Controllers\Admin\StaffRoleController;
 use Modules\Users\Http\Controllers\OwnEmailController;
@@ -16,13 +18,15 @@ use Modules\Users\Http\Controllers\SettingsController;
 use Modules\Users\Http\Controllers\SignInController;
 
 // Anything else in these places is a page that doesn't exist, not an error.
-Route::patterns(['user' => '[0-9]{1,18}', 'assignment' => '[0-9]{1,18}', 'unit' => '[0-9]{1,18}']);
+Route::patterns(['user' => '[0-9]{1,18}', 'assignment' => '[0-9]{1,18}', 'unit' => '[0-9]{1,18}', 'activation' => '[0-9]{1,18}', 'sheet' => '[0-9]{1,18}']);
 
 Route::middleware('guest')->group(function (): void {
     Route::get('login', [SignInController::class, 'create'])->name('login');
     Route::post('login', [SignInController::class, 'store'])->name('login.store');
     Route::get('forgot-password', [PasswordRecoveryController::class, 'create'])->name('password.request');
     Route::post('forgot-password', [PasswordRecoveryController::class, 'store'])->name('password.email');
+    Route::get('activate', [ActivationCodeController::class, 'create'])->name('activate');
+    Route::post('activate', [ActivationCodeController::class, 'store'])->name('activate.store');
 });
 
 // Links from emails. They also work for somebody who is still signed in.
@@ -57,6 +61,10 @@ Route::middleware('auth')->group(function (): void {
             Route::post('password-link', 'passwordLink')->name('password-link');
         });
         Route::get('users/{user}/access', AccountAccessController::class)->name('users.access');
+
+        Route::resource('activations', ActivationController::class)->only(['index', 'create', 'store', 'show']);
+        Route::post('activations/{activation}/links', [ActivationController::class, 'sendLinks'])->name('activations.links');
+        Route::post('activations/sheets/{sheet}/print', [ActivationController::class, 'print'])->name('activations.print');
 
         Route::get('roles', [StaffRoleController::class, 'index'])->name('roles.index');
         Route::post('users/{user}/roles', [StaffRoleController::class, 'store'])->name('roles.store');

@@ -70,6 +70,7 @@
     "courses.item.watch": "Watch on YouTube",
     "courses.items": ":count item|:count items",
     "courses.member_from_sis": "The student system added this person. Suspend them here, or remove them in the student system.",
+    "courses.members.activate": "Access slips",
     "courses.members.add": "Add people",
     "courses.members.add_hint": "Type a name, number or username.",
     "courses.members.added": "People added: :count.",

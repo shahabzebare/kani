@@ -41,6 +41,8 @@ return Application::configure(basePath: dirname(__DIR__))
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
+        // A form with an error keeps its input in the session, but not these. Laravel itself leaves out "password".
+        $exceptions->dontFlash(['passwordAgain', 'currentPassword', 'code']);
         $exceptions->shouldRenderJsonWhen(
             fn (Request $request): bool => $request->is('api/*') || $request->expectsJson(),
         );

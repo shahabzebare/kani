@@ -1,0 +1,95 @@
+@layer components {
+  .k-slips {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
+    gap: var(--space-3);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .k-slip {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+    padding: var(--space-3);
+    border: var(--stroke-hairline) dashed var(--line-strong);
+    background: var(--paper-raised);
+    break-inside: avoid;
+  }
+
+  .k-slip > * {
+    margin: 0;
+  }
+
+  .k-slip__university,
+  .k-slip__note,
+  .k-slip dt {
+    color: var(--ink-muted);
+    font: var(--text-small);
+  }
+
+  .k-slip__name {
+    font: var(--text-heading-3);
+  }
+
+  .k-slip__facts {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 0 var(--space-3);
+    align-items: baseline;
+  }
+
+  .k-slip dd {
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .k-slip__code .k-mono {
+    font-size: 1.125em;
+    font-weight: 600;
+  }
+}
+
+/*
+ * Prints only the slips. .k-print can't do it: it is fixed to one page. What isn't on the way to the slips disappears,
+ * and what is loses its box, so that the slips use the whole sheet of paper.
+ */
+@media print {
+  @page {
+    size: a4;
+    margin: 10mm;
+  }
+
+  body:has(.k-slips) *:not(:has(.k-slips), .k-slips, .k-slips *) {
+    display: none;
+  }
+
+  body:has(.k-slips),
+  body :has(.k-slips) {
+    display: block;
+    min-block-size: 0;
+    max-inline-size: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+  }
+
+  body .k-slips {
+    grid-template-columns: 1fr 1fr;
+    gap: 0;
+  }
+
+  body .k-slip {
+    block-size: 69mm;
+    overflow: hidden;
+    color-scheme: light;
+    color: canvastext;
+  }
+
+  /* Black on paper, also for somebody who uses the dark theme. */
+  body .k-slip * {
+    color: inherit;
+  }
+}
