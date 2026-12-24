@@ -7,7 +7,8 @@
         "Core",
         "Users",
         "Files",
-        "Courses"
+        "Courses",
+        "Notifications"
     ],
     "providers": [
         "Modules\\Communication\\Providers\\CommunicationServiceProvider"
