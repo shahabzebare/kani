@@ -4,6 +4,7 @@
     "Files": true,
     "Courses": true,
     "Grades": true,
+    "Assignments": true,
     "Questions": true,
     "Quizzes": true
 }

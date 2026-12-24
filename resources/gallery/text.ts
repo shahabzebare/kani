@@ -240,6 +240,21 @@ const text = {
         'عمل جيد. اشرح سبب 3NF بدقة أكثر.',
         'Good work. Explain why it is in 3NF in more detail.',
     ],
+    assignmentText: [
+        'نەخشێ داتابەیسا پەرتووکخانەکێ چێکە، و بلا هەمی خشتە د فۆرما سێیێ دا بن.',
+        'نەخشەی داتابەیسی کتێبخانەیەک دروست بکە، و با هەموو خشتەکان لە فۆرمی سێیەم بن.',
+        'Şemaya danegeha pirtûkxaneyekê çêbike, û bila hemû tablo di forma sêyem de bin.',
+        'صمّم مخطط قاعدة بيانات لمكتبة، على أن تكون كل الجداول في الصيغة الثالثة.',
+        'Design the database of a library, with every table in third normal form.',
+    ],
+    feedbackText: [
+        'نەخشە گەلەک یا باشە. کلیلا خشتێ قەرزکرنێ کێم بوو.',
+        'نەخشەکە زۆر باشە. کلیلی خشتەی خواستن کەم بوو.',
+        'Şema pir baş e. Mifteya tabloya deynkirinê kêm bû.',
+        'مخطط جيد جداً. كان مفتاح جدول الإعارة ناقصاً.',
+        'A very good schema. The key of the loans table was missing.',
+    ],
+    homework: ['ئەرک', 'ئەرک', 'Erk', 'الواجبات', 'Coursework'],
 } as const satisfies Record<string, Words>;
 
 export type TextKey = keyof typeof text;

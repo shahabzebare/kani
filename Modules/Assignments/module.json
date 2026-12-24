@@ -1,0 +1,17 @@
+{
+    "name": "Assignments",
+    "alias": "assignments",
+    "description": "Assignments, submissions, late rules and grading.",
+    "priority": 60,
+    "dependencies": [
+        "Core",
+        "Users",
+        "Files",
+        "Courses",
+        "Grades"
+    ],
+    "providers": [
+        "Modules\\Assignments\\Providers\\AssignmentsServiceProvider"
+    ],
+    "files": []
+}

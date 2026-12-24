@@ -10,6 +10,18 @@ import { Providers } from '@/shell/Providers';
 import { Controls } from './Controls';
 import { onSaved, setPage, usePage } from './inertia';
 import { AdminAccess, AdminAccount, AdminAccountForm, AdminAccounts, AdminRoles, AdminUnits, OwnPassword, OwnProfile, OwnSettings, SignInPage } from './pages/Accounts';
+import {
+    AssignmentList,
+    EditAssignment,
+    GradeStudent,
+    GradingQueue,
+    LateRulesOfAssignment,
+    LateRulesOfUniversity,
+    ReturnedWork,
+    StudentAssignment,
+    SubmittedWork,
+    TeacherAssignment,
+} from './pages/Assignments';
 import { Components } from './pages/Components';
 import {
     AddFiles,
@@ -79,6 +91,16 @@ const pages: Readonly<Record<string, ComponentType>> = {
     'link-form': AddLink,
     video: WatchVideo,
     'video-form': AddVideo,
+    assignment: StudentAssignment,
+    submitted: SubmittedWork,
+    returned: ReturnedWork,
+    assignments: AssignmentList,
+    'assignment-teacher': TeacherAssignment,
+    'assignment-form': EditAssignment,
+    submissions: GradingQueue,
+    grader: GradeStudent,
+    'late-rules': LateRulesOfUniversity,
+    'late-rules-assignment': LateRulesOfAssignment,
     'sign-in': SignInPage,
     users: AdminAccounts,
     'new-user': AdminAccountForm,
