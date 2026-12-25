@@ -2,8 +2,10 @@
 
 declare(strict_types=1);
 
+use Illuminate\Support\Facades\Event;
 use Modules\Courses\Contracts\CourseGroups;
 use Modules\Courses\Enums\CourseRole;
+use Modules\Courses\Events\GroupMembersChanged;
 use Modules\Courses\Models\CourseGroup;
 use Modules\Courses\Models\CourseMember;
 use Modules\Users\Models\User;
@@ -166,4 +168,29 @@ it('leaves changes to people who manage the participants', function (): void {
     $this->actingAs($this->teacher)->put("/groups/{$lab->id}", ['name' => 'Late'])->assertForbidden();
     $this->get("/courses/{$this->course->id}/groups")->assertInertia(fn ($page) => $page->where('canManage', false));
     $this->actingAs($this->assistant)->get("/courses/{$this->course->id}/groups")->assertOk();
+});
+
+it('tells other modules who joined or left a group', function (): void {
+    [$lab1, $lab2] = [Campus::group($this->course, 'Lab 1', $this->azad), Campus::group($this->course, 'Lab 2')];
+    [$azad, $berivan] = [($this->membership)($this->azad), ($this->membership)($this->berivan)];
+    Event::fake([GroupMembersChanged::class]);
+    $sent = fn (): array => Event::dispatched(GroupMembersChanged::class)->map(fn (array $call): array => [$call[0]->courseId, $call[0]->groupId, $call[0]->userIds])->all();
+    $course = $this->course->id;
+
+    $this->post("/groups/{$lab1->id}/members", ['memberIds' => [$azad, $berivan]]);
+    $this->put("/groups/{$lab1->id}/members/{$berivan}", ['groupId' => $lab2->id]);
+    $this->delete("/groups/{$lab1->id}");
+    $changes = [
+        [$course, $lab1->id, [$this->berivan->id]],
+        [$course, $lab1->id, [$this->berivan->id]],
+        [$course, $lab2->id, [$this->berivan->id]],
+        [$course, $lab1->id, [$this->azad->id]],
+    ];
+    expect($sent())->toBe($changes);
+
+    // Nobody joined or left.
+    $this->post("/groups/{$lab2->id}/members", ['memberIds' => [$berivan]]);
+    $this->delete("/groups/{$lab2->id}/members/{$azad}");
+    $this->delete('/groups/'.Campus::group($this->course, 'Empty')->id);
+    expect($sent())->toBe($changes);
 });
