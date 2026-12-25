@@ -2,17 +2,16 @@
 
 declare(strict_types=1);
 
-namespace Modules\Questions\Import;
+namespace Modules\Core\Services;
 
-use Modules\Questions\Enums\TextEncoding;
+use Modules\Core\Contracts\TextEncodings;
+use Modules\Core\Enums\TextEncoding;
 use UConverter;
 
 /**
- * Finds out how a file is encoded and writes it again as UTF-8, one megabyte at a time.
- *
- * Old versions of Notepad on Arabic Windows save as Windows-1256, and nothing in such a file says so.
+ * Reads files one megabyte at a time.
  */
-final readonly class Encodings
+final readonly class Encodings implements TextEncodings
 {
     private const int CHUNK = 1_048_576;
 
@@ -24,9 +23,6 @@ final readonly class Encodings
     /** Characters that XML forbids and that no text needs. Copied from Word, some files have them. */
     private const string CONTROL = '/[\x00-\x08\x0B\x0C\x0E-\x1F]+/';
 
-    /**
-     * Null when only a person can tell.
-     */
     public function detect(string $path): ?TextEncoding
     {
         $start = $this->start($path);
@@ -45,11 +41,6 @@ final readonly class Encodings
         return array_find(TextEncoding::uncertain(), fn (TextEncoding $encoding): bool => mb_strtolower($encoding->value) === mb_strtolower($declared[1]));
     }
 
-    /**
-     * The first lines with letters that differ, as each encoding shows them. The likeliest comes first.
-     *
-     * @return list<array{encoding: string, lines: list<string>}>
-     */
     public function samples(string $path): array
     {
         $lines = [];
@@ -77,9 +68,6 @@ final readonly class Encodings
         ], $encodings);
     }
 
-    /**
-     * Writes a copy in UTF-8, without a byte order mark and without control characters.
-     */
     public function convert(string $from, TextEncoding $encoding, string $to): void
     {
         $output = fopen($to, 'wb');

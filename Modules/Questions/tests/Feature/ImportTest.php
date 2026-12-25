@@ -22,7 +22,7 @@ use Modules\Questions\Enums\ImportFailure;
 use Modules\Questions\Enums\ImportItemStatus;
 use Modules\Questions\Enums\ImportStatus;
 use Modules\Questions\Enums\QuestionKind;
-use Modules\Questions\Enums\TextEncoding;
+use Modules\Core\Enums\TextEncoding;
 use Modules\Questions\Enums\VersionSource;
 use Modules\Questions\Enums\VersionStatus;
 use Modules\Questions\Jobs\RunDeleteOldImports;

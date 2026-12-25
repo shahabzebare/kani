@@ -12,7 +12,7 @@ use Modules\Questions\Actions\ConfirmImport;
 use Modules\Questions\Actions\MapImportCategory;
 use Modules\Questions\Actions\UndoImport;
 use Modules\Questions\Data\ImportChoiceData;
-use Modules\Questions\Enums\TextEncoding;
+use Modules\Core\Enums\TextEncoding;
 use Modules\Questions\Services\BankVisits;
 use Modules\Users\Contracts\CurrentUser;
 

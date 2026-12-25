@@ -20,6 +20,7 @@ use Modules\Users\Contracts\OrgUnitDirectory;
 use Modules\Users\Contracts\StaffAccess;
 use Modules\Users\Contracts\SyncsAccounts;
 use Modules\Users\Contracts\SyncsOrgUnits;
+use Modules\Users\Contracts\UploadsAccounts;
 use Modules\Users\Contracts\UserContacts;
 use Modules\Users\Contracts\UserDirectory;
 use Modules\Users\Services\AccountPreferences;
@@ -33,6 +34,7 @@ use Modules\Users\Services\SessionCurrentUser;
 use Modules\Users\Services\ShareCurrentUser;
 use Modules\Users\Services\StudentSystemAccounts;
 use Modules\Users\Services\StudentSystemUnits;
+use Modules\Users\Services\UploadedAccounts;
 use Modules\Users\Services\UsersNavigation;
 use UnexpectedValueException;
 
@@ -48,6 +50,7 @@ final class UsersServiceProvider extends ServiceProvider
         StaffAccess::class => RoleBasedStaffAccess::class,
         SyncsAccounts::class => StudentSystemAccounts::class,
         SyncsOrgUnits::class => StudentSystemUnits::class,
+        UploadsAccounts::class => UploadedAccounts::class,
         UserContacts::class => EloquentUserContacts::class,
         UserDirectory::class => EloquentUserDirectory::class,
     ];

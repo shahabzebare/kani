@@ -12,7 +12,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Modules\Questions\Enums\ImportFailure;
 use Modules\Questions\Enums\ImportFormat;
 use Modules\Questions\Enums\ImportStatus;
-use Modules\Questions\Enums\TextEncoding;
+use Modules\Core\Enums\TextEncoding;
 use Modules\Questions\Queries\ImportBatchQuery;
 
 /**
