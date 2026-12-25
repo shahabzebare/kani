@@ -4,10 +4,12 @@ import { describe, expect, it } from 'vitest';
 
 import { nextIndex, toVerticalKey } from '@/lib/keyboard';
 import { pageAddress } from '@/lib/resolvePage';
-import { matchesSearch } from '@/lib/search';
+import { foldText, matchesSearch } from '@/lib/search';
 import { currentKey, phoneTabs } from '@/shell/navigation';
 import type { NavItem } from '@/shell/types';
 import { pageNumbers } from '@/ui/Pagination';
+
+import spellings from '../search-text.json';
 
 const item = (key: string, href: string): NavItem => ({ key, href, label: key, icon: 'file', badge: null });
 
@@ -15,11 +17,17 @@ describe('search', () => {
     it.each([
         ['كاروان', 'کاروان'],
         ['ڕێزان', 'ریزان'],
+        ['CS-301', '301 cs'],
         ['Şîlan', 'silan'],
         ['CS ٣٠١', 'cs 301'],
         ['Database Systems', 'sys data'],
     ])('finds %s when typing %s', (text, query) => {
         expect(matchesSearch(text, query)).toBe(true);
+    });
+
+    it.each(spellings)('makes $stored equal to $typed, as the server does', ({ typed, stored, folded }) => {
+        expect(foldText(typed)).toBe(folded);
+        expect(foldText(stored)).toBe(folded);
     });
 
     it('does not match other words', () => {

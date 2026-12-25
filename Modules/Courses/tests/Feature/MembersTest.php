@@ -143,3 +143,29 @@ it('keeps accounts with a course history', function (): void {
     expect(array_any($keepers, fn (KeepsAccounts $keeper): bool => $keeper->hasRecordsOf($this->student->id)))->toBeTrue()
         ->and(array_any($keepers, fn (KeepsAccounts $keeper): bool => $keeper->hasRecordsOf(999)))->toBeFalse();
 });
+
+it('lets students search classmates by name only, and sends them no contact details', function (): void {
+    $zana = User::factory()->createOne([
+        'username' => 'z.ali', 'given_name' => 'زانا', 'given_name_latin' => 'Zana', 'father_name' => 'Ali',
+        'student_number' => 'N-778', 'staff_number' => 'T-889', 'email' => 'reach@mail.test', 'phone' => '+9647501234567',
+    ]);
+    CourseMember::factory()->createOne(['course_id' => $this->course->id, 'user_id' => $zana->id, 'role' => CourseRole::Student]);
+    $found = fn (User $as, string $search): int => count($this->actingAs($as)->get("/courses/{$this->course->id}/members?".http_build_query(['search' => $search]))->inertiaProps('members'));
+    $secrets = ['7501234567', 'reach@mail', 'z.ali', 'N-778', 'T-889', 'ali 7501234567'];
+
+    foreach ($secrets as $secret) {
+        expect($found($this->student, $secret))->toBe(0, $secret)
+            ->and($found($this->teacher, $secret))->toBe(1, $secret);
+    }
+
+    expect($found($this->student, 'zana ali'))->toBe(1)
+        ->and($found($this->student, 'زانا'))->toBe(1);
+
+    $page = json_encode($this->actingAs($this->student)->get("/courses/{$this->course->id}/members")->inertiaProps(), JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES);
+
+    expect($page)->toContain('Zana');
+
+    foreach (['7501234567', 'reach@mail.test', 'z.ali', 'N-778', 'T-889'] as $secret) {
+        expect($page)->not->toContain($secret);
+    }
+});

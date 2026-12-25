@@ -33,4 +33,11 @@ interface OrgUnitDirectory
      * @return list<int>
      */
     public function withDescendants(int $id): array;
+
+    /**
+     * Units that are hidden, or under a hidden one. Only staff see what belongs to them.
+     *
+     * @return list<int>
+     */
+    public function hidden(): array;
 }

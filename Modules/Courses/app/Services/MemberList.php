@@ -39,7 +39,7 @@ final readonly class MemberList
             $byUser[$member->user_id] = $member;
         }
 
-        $page = $this->users->page(array_keys($byUser), $filter->search ?? '', $filter->page, self::PER_PAGE);
+        $page = $this->users->page(array_keys($byUser), $filter->search ?? '', $filter->page, self::PER_PAGE, namesOnly: ! $identified);
         $rows = [];
 
         foreach ($page->people as $person) {
