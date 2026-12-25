@@ -12,6 +12,9 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
+env:
+  COMPOSER_CACHE_DIR: /tmp/composer-cache
+
 jobs:
   static:
     name: Lint and types
@@ -24,6 +27,12 @@ jobs:
           php-version: '8.5'
           extensions: bcmath, intl, pdo_pgsql, redis, zip
           coverage: none
+      # Without it, every job downloads all packages, and GitHub refuses that when several pull requests are open.
+      - uses: actions/cache@v6
+        with:
+          path: ${{ env.COMPOSER_CACHE_DIR }}
+          key: composer-${{ hashFiles('composer.lock') }}
+          restore-keys: composer-
       - run: composer install --no-interaction --no-progress
       - run: composer audit --abandoned=ignore
       - run: composer test:lint
@@ -79,6 +88,12 @@ jobs:
           php-version: ${{ matrix.php }}
           extensions: bcmath, intl, pdo_pgsql, redis, zip
           coverage: pcov
+      # Without it, every job downloads all packages, and GitHub refuses that when several pull requests are open.
+      - uses: actions/cache@v6
+        with:
+          path: ${{ env.COMPOSER_CACHE_DIR }}
+          key: composer-${{ hashFiles('composer.lock') }}
+          restore-keys: composer-
       - run: composer install --no-interaction --no-progress
       - run: composer test:unit
 
