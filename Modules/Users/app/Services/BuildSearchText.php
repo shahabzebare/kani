@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\Users\Services;
 
+use Modules\Core\Contracts\SearchText;
 use Modules\Users\Models\User;
 use Modules\Users\Queries\UserQuery;
 
@@ -12,7 +13,7 @@ use Modules\Users\Queries\UserQuery;
  */
 final readonly class BuildSearchText
 {
-    public function __construct(private NormaliseText $normalise) {}
+    public function __construct(private SearchText $text) {}
 
     /**
      * @param  array<string, mixed>  $attributes  the account's columns after the change
@@ -29,7 +30,7 @@ final readonly class BuildSearchText
             }
         }
 
-        return $this->normalise->forSearch(implode(' ', $parts));
+        return $this->text->fold(implode(' ', $parts));
     }
 
     public function of(User $user): string

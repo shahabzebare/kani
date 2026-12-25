@@ -2,6 +2,7 @@ import { router, usePage } from '@inertiajs/react';
 import { lazy, Suspense, useEffect, useMemo, useState, useSyncExternalStore, type ReactNode } from 'react';
 
 import { useT } from '@/i18n';
+import { findEverywhere } from '@/lib/findEverywhere';
 import { loadWhenOnline } from '@/lib/loadWhenOnline';
 import { Alert, isIconName, type IconName } from '@/ui';
 import type { PaletteGroup, PaletteItem } from '@/ui/CommandPalette';
@@ -118,6 +119,7 @@ export function AppShell({ children }: { readonly children: ReactNode }): ReactN
                 <Suspense fallback={null}>
                     <CommandPalette
                         groups={groups}
+                        search={shared.user === null ? undefined : findEverywhere}
                         onClose={close}
                         onOpenItem={(item) => {
                             close();

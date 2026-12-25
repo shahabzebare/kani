@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\Users\Services;
 
+use Modules\Core\Contracts\SearchText;
 use Modules\Users\Contracts\UserDirectory;
 use Modules\Users\Data\UserPageData;
 use Modules\Users\Data\UserSummaryData;
@@ -12,7 +13,10 @@ use Modules\Users\Models\User;
 
 final readonly class EloquentUserDirectory implements UserDirectory
 {
-    public function __construct(private FormatUserName $formatName) {}
+    public function __construct(
+        private FormatUserName $formatName,
+        private SearchText $searchText,
+    ) {}
 
     public function findMany(array $ids): array
     {
@@ -40,11 +44,20 @@ final readonly class EloquentUserDirectory implements UserDirectory
 
     public function search(string $text, int $limit = 20): array
     {
-        if (mb_trim($text) === '') {
+        if ($this->searchText->words($text) === []) {
             return [];
         }
 
         return $this->summaries(User::query()->selectSummary()->active()->matching($text)->orderByName()->limit($limit)->get()->all());
+    }
+
+    public function searchAmong(array $ids, string $text, int $limit = 20): array
+    {
+        if ($ids === [] || $this->searchText->words($text) === []) {
+            return [];
+        }
+
+        return $this->summaries(User::query()->selectSummary()->whereIntegerInRaw('id', $ids)->matching($text)->bestFirst($text)->limit($limit)->get()->all());
     }
 
     /**

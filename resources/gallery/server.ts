@@ -2,6 +2,7 @@
  * Answers the requests that pages send themselves, so that they work in the gallery. Everything else goes on as before.
  */
 import { localeInfo, locales, type Locale } from '@/i18n';
+import { matchesSearch } from '@/lib/search';
 
 import type { PrintedSheet } from '../../Modules/Users/resources/js/components/printSheet';
 import { pickedQuestions } from './pages/Quizzes';
@@ -23,6 +24,32 @@ function sampleSlips(locale: Locale): PrintedSheet {
     };
 }
 
+function pageLocale(): Locale {
+    const { lang } = document.documentElement;
+
+    return locales.find((locale) => localeInfo[locale].lang === lang) ?? 'en';
+}
+
+/** What a member of staff finds. */
+function searchResults(locale: Locale, search: string): unknown {
+    const people = (['avin', 'zana', 'lana'] as const).map((key, index) => ({
+        key: `person-${index}`,
+        label: sample(locale, key),
+        icon: 'users',
+        href: '/user',
+        detail: sample(locale, 'computing'),
+        hint: `2026${1001 + index}`,
+    }));
+    const courses = [{ key: 'course-1', label: sample(locale, 'databases'), icon: 'courses', href: '/course', detail: sample(locale, 'term'), hint: 'CS-301' }];
+    const matching = <Item extends { readonly label: string; readonly hint: string }>(items: readonly Item[]): readonly Item[] =>
+        items.filter(({ label, hint }) => matchesSearch(`${label} ${hint}`, search));
+
+    return [
+        { key: 'courses', label: sample(locale, 'courses'), items: matching(courses) },
+        { key: 'people', label: sample(locale, 'participants'), items: matching(people) },
+    ];
+}
+
 /** As in the sample of the exam page. */
 const deadline = Date.now() + 18 * 60_000;
 
@@ -42,13 +69,15 @@ function reply(url: string, body: string): unknown {
     }
 
     if (/^\/admin\/activations\/sheets\/\d+\/print$/.test(url)) {
-        const { lang } = document.documentElement;
-
-        return sampleSlips(locales.find((locale) => localeInfo[locale].lang === lang) ?? 'en');
+        return sampleSlips(pageLocale());
     }
 
     if (url.endsWith('/try')) {
         return { result: 'correct', fraction: 1, feedback: [] };
+    }
+
+    if (url.startsWith('/search?')) {
+        return searchResults(pageLocale(), new URLSearchParams(url.split('?')[1]).get('search') ?? '');
     }
 
     return url.includes('/questions/pick') ? pickedQuestions('en') : null;

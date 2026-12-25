@@ -11,7 +11,6 @@ use Modules\Users\Models\OrgUnit;
 use Modules\Users\Models\StaffRoleAssignment;
 use Modules\Users\Models\User;
 use Modules\Users\Services\BuildSearchText;
-use Modules\Users\Services\NormaliseText;
 
 /**
  * @extends Factory<User>
@@ -61,6 +60,6 @@ final class UserFactory extends Factory
      */
     private function searchText(array $attributes): string
     {
-        return new BuildSearchText(new NormaliseText)->from($attributes);
+        return resolve(BuildSearchText::class)->from($attributes);
     }
 }

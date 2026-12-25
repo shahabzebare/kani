@@ -194,6 +194,15 @@ describe('quiz', () => {
     });
 });
 
+async function typeInSearch(text: string, options: Parameters<typeof renderPage>[1] = {}): Promise<HTMLElement> {
+    await renderPage(<AppShell>Page</AppShell>, options);
+    fireEvent.keyDown(globalThis.window, { key: 'k', ctrlKey: true });
+    const box = await screen.findByRole('combobox');
+    fireEvent.change(box, { target: { value: text } });
+
+    return box;
+}
+
 describe('app shell', () => {
     it('changes style at once', async () => {
         const { container } = await renderPage(<AppShell>Page</AppShell>, { props: { appearance: { style: 'modern', theme: 'dark', updateUrl: null } } });
@@ -228,6 +237,54 @@ describe('app shell', () => {
         fireEvent.keyDown(box, { key: 'Enter' });
         expect(location.hash).toBe('#grades');
         expect(screen.queryByRole('combobox')).toBeNull();
+    });
+
+    describe('search on the server', () => {
+        const course = { key: 'course-7', label: 'Databases', icon: 'courses', href: '/courses/7', detail: 'Autumn 2026', hint: 'CS-301' };
+        const person = { key: 'person-3', label: 'زانا', icon: 'users', href: '/admin/users/3', detail: null, hint: null };
+
+        afterEach(() => {
+            vi.unstubAllGlobals();
+        });
+
+        it('shows courses and people before pages, and keeps the choice when results arrive', async () => {
+            const send = vi.fn<typeof fetch>(async () => Response.json([{ key: 'courses', label: 'Courses', items: [course] }, { key: 'people', label: 'People', items: [person] }]));
+            vi.stubGlobal('fetch', send);
+            const box = await typeInSearch('gr');
+            const chosen = screen.getByRole('option', { selected: true }).textContent;
+
+            fireEvent.keyDown(box, { key: 'ArrowDown' });
+            fireEvent.keyDown(box, { key: 'ArrowUp' });
+            expect((await screen.findByRole('option', { name: /Databases/ })).textContent).toBe('DatabasesAutumn 2026CS-301');
+            expect(screen.getByRole('option', { selected: true }).textContent).toBe(chosen);
+            expect(within(screen.getByRole('listbox')).getAllByRole('group').map((group) => group.firstChild?.textContent).slice(0, 2)).toEqual(['Courses', 'People']);
+            expect(send).toHaveBeenCalledExactlyOnceWith('/search?search=gr', expect.anything());
+        });
+
+        it('says that it is searching, and then that nothing was found', async () => {
+            vi.stubGlobal('fetch', async () => Response.json([]));
+            await typeInSearch('qqq');
+
+            expect(screen.getByText('Searching…')).toBeTruthy();
+            expect(await screen.findByText('Nothing found. Try another word.')).toBeTruthy();
+        });
+
+        it('says when the search does not answer', async () => {
+            vi.stubGlobal('fetch', async () => new Response('', { status: 503 }));
+            await typeInSearch('qqq');
+
+            expect(await screen.findByText(/We couldn't search/)).toBeTruthy();
+        });
+
+        it('finds only pages before anyone signs in', async () => {
+            const send = vi.fn<typeof fetch>();
+            vi.stubGlobal('fetch', send);
+            const box = await typeInSearch('qqq', { props: { user: null } });
+
+            expect(box.getAttribute('placeholder')).toBe('Go to');
+            expect(screen.getByText('Nothing found. Try another word.')).toBeTruthy();
+            expect(send).not.toHaveBeenCalled();
+        });
     });
 });
 

@@ -36,4 +36,12 @@ interface UserDirectory
      * @return list<UserSummaryData>
      */
     public function search(string $text, int $limit = 20): array;
+
+    /**
+     * The best matches among these people, whatever the state of their accounts. Empty text finds nobody.
+     *
+     * @param  list<int>  $ids
+     * @return list<UserSummaryData>
+     */
+    public function searchAmong(array $ids, string $text, int $limit = 20): array;
 }
