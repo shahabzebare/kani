@@ -121,7 +121,7 @@ As a student, I want to see my deadline, time remaining, status and receipt on t
 
 Acceptance scenarios:
 1. Given now is 2027-02-12 20:00 and my due is 2027-02-14 23:59, Then I see "Due in 2 days 3 hours" and status "No submission".
-2. Given due has passed and I have not submitted, Then I see "Overdue by 1 day 2 hours" in brick colour (not red, per brand) and, if a cut-off exists, "Submissions close 16 February 2027, 23:59".
+2. Given due has passed and I have not submitted, Then I see "Overdue by 1 day 2 hours" in the warning colour with an icon (not red or brick, per brand) and, if a cut-off exists, "Submissions close 16 February 2027, 23:59".
 3. Given I submitted, Then I see "Submitted for grading, 14 February 2027 21:15" with my files, the receipt code and "Graded: not yet".
 4. Given "Always show description" is off and the open date is in the future, Then I see only the title and "Opens 1 February 2027, 08:00"; instructions and brief files are hidden.
 
@@ -571,7 +571,7 @@ Moodle: events in `classes/event/` (`assessable_submitted`, `submission_created`
 
 - **Teacher settings form**: sections General, Availability (dates with university time zone label), Submission types, Feedback and grading, Late penalties (shows "Using College of Engineering rules: ≤ 2 days 5%, later 50%" with "Edit for this assignment" and "Edit for this course"). Classic: long form with sidebar section links. Modern: stepped card layout with a summary card.
 - **Student assignment page** (phone first): top card with status chip, effective due date and countdown; instructions; submit area (file list with progress bars and retry per chunk; online-text editor with live word counter); sticky bottom bar with "Save draft" and "Submit". Submit opens a confirmation sheet with the statement checkbox and file list. After submit, a receipt card with the receipt code and "Copy".
-- **States**: not open yet; open; due soon (≤ 48 h, ink highlight); overdue (brick accent, no red); closed; submitted; reverted to draft (banner "Your teacher returned this to draft"); locked; extended ("Your deadline: 20 Feb 23:59, extended").
+- **States**: not open yet; open; due soon (≤ 48 h, ink highlight); overdue (warning colour with an icon and the word, no red or brick); closed; submitted; reverted to draft (banner "Your teacher returned this to draft"); locked; extended ("Your deadline: 20 Feb 23:59, extended").
 - **Overrides page**: table of students with kind, dates, reason, by whom; "Add extension" (multi-select) and "Add override".
 - **Penalty rules editor**: rows "Late up to [n] [minutes/hours/days] → [p] %", plus "Later than that → [p] %"; inline validation; preview "A submission 26 hours late loses 30% of 20 = 6 points".
 - **RTL and locales**: Badini, Sorani, Arabic RTL, Kurmanji and English LTR; logical CSS only; file names shown with `dir="auto"`; dates and durations localised but always Western digits; the statement shown in the student's locale.

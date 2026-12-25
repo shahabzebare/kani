@@ -120,7 +120,7 @@ As a teacher, I want to see who has finished marking, so that I can chase marker
 Acceptance scenarios:
 1. Given 3 markers, When I open "Marking progress", Then I see per marker: allocated 100, not started 20, in marking 30, completed 50, and per state totals for the whole assignment.
 2. Given marking due date 2027-06-10 23:59 (Asia/Baghdad) and Hemin has 40 not completed, When it is 2027-06-08 09:00, Then Hemin gets one reminder "40 scripts left to mark for Final project, due 2027-06-10" (in-app, email).
-3. Given the marking due date has passed, Then markers with unfinished scripts appear with an "Overdue" badge (brick text, not colour only); no automatic action is taken.
+3. Given the marking due date has passed, Then markers with unfinished scripts appear with an "Overdue" badge (warning colour with the word, not colour only); no automatic action is taken.
 
 ### US-11 Change multi-marking settings after marks exist (P2)
 As a teacher, I want to change the agreement method safely, so that existing agreed grades are handled as I choose.
@@ -499,7 +499,7 @@ Moodle events (`mod/assign/classes/event/`): `submission_marked`, `agreed_grade_
 ## Interface notes
 
 - **Assignment settings** — a "Marking" section: Release mode (Immediate / Manual / Marking workflow), then, only in workflow mode, Review required, Marker allocation, Required and optional markers, Agreement method with rounding, Marks visibility, Discrepancy threshold, Marking due date, Sampling rule, Release on date. Settings that are locked show the reason ("Locked: 15 students have 2 markers").
-- **Grading queue** — Classic: extra columns State, Marker 1, Marker 2 (name + mark state chip; mark shown per FR-031), Agreed; filter chips for states. Modern: on phones each card shows the state chip and "2 of 2 marks"; a top segmented control "My scripts / All". Status chips use text and icon, not colour alone; no green or yellow (brief); brick only for overdue and AI.
+- **Grading queue** — Classic: extra columns State, Marker 1, Marker 2 (name + mark state chip; mark shown per FR-031), Agreed; filter chips for states. Modern: on phones each card shows the state chip and "2 of 2 marks"; a top segmented control "My scripts / All". Status chips use text and icon, not colour alone; no green or yellow (brief); overdue uses the warning colour, brick is only for the brand, "New" and AI.
 - **Grader page** — marker view: "Your mark" panel with Save and "Mark as complete"; other markers listed with their state (and marks after completion when independent). Agreeing view: marks side by side, discrepancy banner, "Agreed grade" input or computed value with method label, "Copy feedback from marker 1". Reviewer view: Approve, Return (comment sheet), Change agreed grade (reason).
 - **Allocation screen** — table of students (or codes when anonymous) with marker selectors per position; batch bar with "Distribute evenly", "Set marker", "Enable optional marker"; preview "Rawa 100, Hemin 100, Shilan 100" before applying.
 - **Marking progress** — per marker bars with counts (numbers always printed, Western digits), per state totals, overdue badges; export to XLSX.
