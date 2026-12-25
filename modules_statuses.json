@@ -10,5 +10,6 @@
     "Notifications": true,
     "Communication": true,
     "Sis": true,
-    "Dashboard": true
+    "Dashboard": true,
+    "Reports": true
 }

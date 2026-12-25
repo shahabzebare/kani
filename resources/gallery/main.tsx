@@ -63,6 +63,7 @@ import { Inbox, NotificationLog, NotificationRules, NotificationSettings } from 
 import { BankQuestion, EditQuestion, ImportCheck, ImportDone, ImportLetters, ImportQuestions, NewQuestion, QuestionBank } from './pages/Questions';
 import { ExamPage, MarkingQueue, NewQuiz, QuizForStaff, QuizLayout, QuizReceipt, QuizResults, QuizReview, QuizStart } from './pages/Quizzes';
 import { GradebookSetup, GradeColumn, GradeHistory, Grades, OwnCourseGrades, OwnGrades, StudentGrades } from './pages/Grades';
+import { InactiveInCourse, InactiveInUnit, MarksOfCourse, MarksOfUnit, MissingInCourse, MissingInUnit, ReportHasToWait } from './pages/Reports';
 import { SyncConnection, SyncOverview, SyncProblems, SyncRun, SyncStart } from './pages/StudentSystem';
 import { sharedProps } from './samples';
 import { answerRequests } from './server';
@@ -159,6 +160,13 @@ const pages: Readonly<Record<string, ComponentType>> = {
     sync: SyncRun,
     'sync-problems': SyncProblems,
     'sync-connection': SyncConnection,
+    'course-missing': MissingInCourse,
+    'course-spread': MarksOfCourse,
+    'course-inactive': InactiveInCourse,
+    'unit-missing': MissingInUnit,
+    'unit-spread': MarksOfUnit,
+    'unit-inactive': InactiveInUnit,
+    'report-busy': ReportHasToWait,
     'not-found': () => <ErrorPage status={404} />,
     'no-access': () => <ErrorPage status={403} />,
 };
@@ -169,6 +177,12 @@ const addresses: readonly (readonly [pattern: RegExp, name: string])[] = [
     [/^\/discussions\/\d+\/topics\/create/, 'new-topic'],
     [/^\/courses\/\d+\/announcements/, 'course-announcements'],
     [/^\/courses\/\d+\/discussions/, 'course-discussions'],
+    [/^\/courses\/\d+\/reports\/missing/, 'course-missing'],
+    [/^\/courses\/\d+\/reports\/grades/, 'course-spread'],
+    [/^\/courses\/\d+\/reports\/inactive/, 'course-inactive'],
+    [/^\/admin\/reports\/missing/, 'unit-missing'],
+    [/^\/admin\/reports\/grades/, 'unit-spread'],
+    [/^\/admin\/reports\/inactive/, 'unit-inactive'],
     [/^\/courses\/\d+\/grades\/columns/, 'grade-column'],
     [/^\/courses\/\d+\/grades\/students/, 'student-grades'],
     [/^\/courses\/\d+\/grades\/setup/, 'gradebook-setup'],
