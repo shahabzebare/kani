@@ -17,7 +17,6 @@ use Modules\Users\Enums\AccountStatus;
 use Modules\Users\Enums\UploadAction;
 use Modules\Users\Enums\UploadNote;
 use Modules\Users\Models\User;
-use Modules\Users\Queries\UserQuery;
 
 /**
  * Decides what each row of an uploaded file does. See UploadsAccounts for the rules.

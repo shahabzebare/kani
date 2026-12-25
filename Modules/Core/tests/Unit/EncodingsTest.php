@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
+use Modules\Core\Data\TemporaryFile;
 use Modules\Core\Enums\TextEncoding;
 use Modules\Core\Services\Encodings;
-use Modules\Core\Data\TemporaryFile;
 
 /**
  * @return array{TextEncoding|null, string} the encoding found, and the text read with it or with the given one

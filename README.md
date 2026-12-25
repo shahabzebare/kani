@@ -47,4 +47,5 @@ Kani also runs on an ordinary PHP-FPM server with `public/` as the web root. It 
 - [Architecture](docs/architecture.md): modules, how they talk to each other, performance rules
 - [Quizzes and exams](docs/exams.md): how answers are kept safe, server setup, load test
 - [Question import](docs/question-import.md): what comes in from Moodle files, safety, limits
+- [Uploading people](docs/user-upload.md): accounts from a CSV file, what real files look like, safety
 - [Feature specs](docs/specs/README.md)

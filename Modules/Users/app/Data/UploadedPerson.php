@@ -30,4 +30,24 @@ final readonly class UploadedPerson
         public ?string $unit = null,
         public ?int $defaultUnitId = null,
     ) {}
+
+    public function withoutEmail(): self
+    {
+        return new self(
+            studentNumber: $this->studentNumber,
+            staffNumber: $this->staffNumber,
+            username: $this->username,
+            givenName: $this->givenName,
+            fatherName: $this->fatherName,
+            grandfatherName: $this->grandfatherName,
+            familyName: $this->familyName,
+            givenNameLatin: $this->givenNameLatin,
+            fatherNameLatin: $this->fatherNameLatin,
+            grandfatherNameLatin: $this->grandfatherNameLatin,
+            familyNameLatin: $this->familyNameLatin,
+            phone: $this->phone,
+            unit: $this->unit,
+            defaultUnitId: $this->defaultUnitId,
+        );
+    }
 }
