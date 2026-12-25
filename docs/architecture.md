@@ -80,6 +80,14 @@ The type then appears in "Add content", on the course page, in the recycle bin a
 
 **Telling something at the top of a course.** Tag an implementation of `ProvidesCourseNotices`. It is asked on every visit of the course page, so one query at most. Communication shows new and pinned announcements there. For the latest announcements of one person, from all courses, use its `LatestAnnouncements` contract.
 
+**Using the groups of a course.** Teachers put people into groups, such as sections and lab groups. A person can be in several groups or in none, and a group gives nobody rights. Ask `Modules\Courses\Contracts\CourseGroups`:
+
+- `of($courseId)` lists the groups, for a form where a teacher picks one.
+- `memberIds($courseId, $groupId)` says who is in a group, and `idsByUser($courseId, $userIds)` which groups each person is in. Each costs one query for a whole class. Combine the ids with your own list of people, because a group also holds suspended members, teachers and assistants.
+- `choose($access, $userId, $groupId)` limits a list on a page to one group. Read `?group=` from the address, use `among()` on the ids of your list, and give the page the `picker` for `GroupSelect` from "@/ui". An action on "everyone in the list" must take the same group.
+
+A table that points to a group stores `group_id` and `course_id` and refers to `course_groups (id, course_id)`, so that it can't name the group of another course. Teachers can delete a group at any time, so decide what your rows do then. Members change every day: look them up when you need them and don't keep a copy.
+
 **Showing a date to students and teachers.** The home page and the page with all deadlines gather their rows from every module with dates. Tag an implementation of `Modules\Courses\Contracts\ProvidesDeadlines`, and one of `ProvidesWaitingWork` when people grade the work. Each gets all courses at once and may cost one query. A student's status comes only from what they handed in and from released grades, never from a grade that waits for its release. `OwnCourses` gives the courses a person takes part in now.
 
 **Telling the people who run the site something.** Tag an implementation of `Modules\Core\Contracts\ProvidesAttention`. Its notices are on top of the home page. It runs on every visit of everybody, so check the ability before the first query.
