@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Modules\Questions\Contracts;
 
 use Modules\Questions\Data\BankCategoryData;
+use Modules\Questions\Data\QuestionHistoryData;
 use Modules\Questions\Data\UsableQuestionData;
 
 /**
@@ -42,6 +43,14 @@ interface QuestionBank
      * @return array<int, int> question id => version id
      */
     public function currentVersions(array $questionIds): array;
+
+    /**
+     * The questions that these versions belong to.
+     *
+     * @param  list<int>  $versionIds
+     * @return array<int, QuestionHistoryData> keyed by question id
+     */
+    public function histories(array $versionIds): array;
 
     /**
      * Freezes versions that are now part of an attempt: from here on, a change makes a new version.

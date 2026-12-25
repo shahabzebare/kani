@@ -16,6 +16,7 @@ use Modules\Quizzes\Queries\MarkChangeQuery;
  * @property-read int $id
  * @property-read int $attempt_id
  * @property-read int|null $actor_id
+ * @property-read int|null $regrade_id
  * @property-read int $position
  * @property-read MarkChangeKind $kind
  * @property-read float|null $old_mark

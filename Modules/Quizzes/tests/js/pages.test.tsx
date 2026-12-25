@@ -8,9 +8,10 @@ import * as pages from '../../../../resources/gallery/pages/Quizzes';
 import { renderPage } from '../../../../tests/js/render';
 import AttemptPageView from '../../resources/js/pages/Attempt';
 import Quiz from '../../resources/js/pages/Quiz';
+import RegradePreview from '../../resources/js/pages/RegradePreview';
 
-const { attemptPage, quizPage, pickedQuestions, ...allPages } = pages;
-const { ExamPage, MarkingQueue, NewQuiz, QuizForStaff, QuizLayout, QuizResults, QuizReview } = allPages;
+const { attemptPage, quizPage, pickedQuestions, regradeRow, regradePage, ...allPages } = pages;
+const { CorrectMarks, CorrectMarksPreview, ExamPage, MarkingQueue, NewQuiz, QuizForStaff, QuizLayout, QuizResults, QuizReview } = allPages;
 
 const press = (name: string | RegExp): void => {
     fireEvent.click(screen.getByRole('button', { name }));
@@ -258,5 +259,65 @@ describe('marking', () => {
         press('Search');
 
         expect(visit).toHaveBeenCalledWith('/quizzes/7/results?search=lana', expect.anything());
+    });
+});
+
+describe('correcting marks', () => {
+    it('sends only the questions that change', async () => {
+        const post = vi.spyOn(router, 'post').mockReturnValue(undefined);
+        await renderPage(<CorrectMarks />);
+        const check = screen.getByRole<HTMLButtonElement>('button', { name: 'Show what would change' });
+        expect(check.disabled).toBe(true);
+        expect(screen.getByText('Changed since')).toBeDefined();
+
+        const [first, second] = screen.getAllByRole('combobox', { name: /What to do/ });
+        fireEvent.change(first ?? document.body, { target: { value: 'either' } });
+        expect(screen.getByText(/No mark goes down/)).toBeDefined();
+        fireEvent.change(second ?? document.body, { target: { value: 'full_marks' } });
+        fireEvent.change(second ?? document.body, { target: { value: '' } });
+        type('Reason', 'Wrong key');
+        fireEvent.click(check);
+
+        expect(post.mock.calls[0]?.slice(0, 2)).toEqual(['/quizzes/7/regrades', { reason: 'Wrong key', changes: [{ questionId: 1, correction: 'either' }] }]);
+    });
+
+    it('asks before it changes the marks, and says which numbers were seen', async () => {
+        const post = vi.spyOn(router, 'post').mockReturnValue(undefined);
+        await renderPage(<CorrectMarksPreview />);
+        expect(screen.getByText('No mark has changed yet')).toBeDefined();
+
+        press('Change the marks');
+        expect(post).not.toHaveBeenCalled();
+        fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Change the marks' }));
+
+        expect(post).toHaveBeenCalledWith('/quiz-regrades/4/confirm', { checks: 1 }, expect.anything());
+    });
+
+    it('drops it', async () => {
+        const drop = vi.spyOn(router, 'delete').mockReturnValue(undefined);
+        await renderPage(<CorrectMarksPreview />);
+        press("Don't correct");
+        expect(drop).toHaveBeenCalledWith('/quiz-regrades/4');
+    });
+
+    it.each([
+        ['checking', 'Working out the new points', false],
+        ['applying', 'Changing the marks', true],
+        ['applied', 'The marks are corrected', true],
+        ['cancelled', 'This correction was dropped', false],
+        ['failed', 'The marks could not be corrected', false],
+    ] as const)('offers no decision while it is %s', async (status, title, hasNumbers) => {
+        await renderPage(<RegradePreview {...regradePage('en')} regrade={{ ...regradeRow('en'), status }} />);
+
+        expect(screen.getByText(title)).toBeDefined();
+        expect(screen.queryByRole('button', { name: 'Change the marks' })).toBeNull();
+        expect(screen.queryAllByRole('table')).toHaveLength(hasNumbers ? 1 : 0);
+    });
+
+    it('says when the numbers are new, and when nobody is affected', async () => {
+        await renderPage(<RegradePreview {...regradePage('en')} regrade={{ ...regradeRow('en'), wasOutdated: true }} students={[]} />);
+
+        expect(screen.getByText('These numbers are new')).toBeDefined();
+        expect(screen.getByText("Nobody's points change")).toBeDefined();
     });
 });

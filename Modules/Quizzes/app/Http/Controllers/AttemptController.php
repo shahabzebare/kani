@@ -90,7 +90,7 @@ final readonly class AttemptController
             'review' => $found->quiz->review_preset,
             'closesAt' => $found->quiz->closes_at,
             'answered' => AttemptQuestion::query()->ofAttempt($attempt)->where('answered', true)->count(),
-            'questions' => $options->attempt ? $review->of(AttemptQuestion::query()->ofAttempt($attempt)->inOrder(), $options) : [],
+            'questions' => $options->attempt ? $review->of($found->quiz_id, AttemptQuestion::query()->ofAttempt($attempt)->inOrder(), $options) : [],
             'total' => AttemptQuestion::query()->ofAttempt($attempt)->count(),
         ]);
     }

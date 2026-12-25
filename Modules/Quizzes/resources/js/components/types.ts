@@ -62,6 +62,25 @@ export interface ReviewQuestion {
     readonly key: AnswerKey | null;
     readonly revision: number | null;
     readonly isManual: boolean;
+    readonly correction: Exclude<Correction, 'original'> | null;
+}
+
+export type Correction = 'version' | 'either' | 'full_marks' | 'not_counted' | 'original';
+
+/** RegradeRowData */
+export interface Regrade {
+    readonly id: number;
+    readonly status: 'checking' | 'ready' | 'applying' | 'applied' | 'cancelled' | 'failed';
+    readonly reason: string;
+    readonly changes: readonly { readonly questionId: number; readonly correction: Correction; readonly name: string; readonly number: number | null }[];
+    /** RegradeSummaryData */
+    readonly summary: Readonly<Record<'students' | 'up' | 'down' | 'other' | 'nowPass' | 'nowFail' | 'seen' | 'seenDown' | 'kept' | 'byHand' | 'running', number>> | null;
+    /** Goes up each time the numbers are worked out. */
+    readonly checks: number;
+    readonly wasOutdated: boolean;
+    readonly author: string | null;
+    readonly createdAt: string;
+    readonly appliedAt: string | null;
 }
 
 /** PageLinksData */

@@ -17,6 +17,7 @@ use Modules\Notifications\Models\Notification;
 use Modules\Notifications\Models\NotificationSettings;
 use Modules\Notifications\Models\PushSubscription;
 use Modules\Quizzes\Events\AttemptSubmitted;
+use Modules\Quizzes\Events\QuizRegraded;
 use Modules\Quizzes\Events\QuizRescheduled;
 use Modules\Users\Events\AccountAnonymised;
 use Modules\Users\Events\PasswordChanged;
@@ -136,6 +137,14 @@ describe('a quiz', function (): void {
 
         expect(told())->toBe([['quiz.submission_confirmation', $this->student->id]])
             ->and($this->outbox->emails())->toBe(['Handed in: Midterm']);
+    });
+
+    it('tells a student that a mark they had seen was corrected, once and without the mark', function (): void {
+        event(new QuizRegraded($this->course->id, $this->quiz->id, 3, [$this->student->id]));
+        event(new QuizRegraded($this->course->id, $this->quiz->id, 3, [$this->student->id]));
+
+        expect(told())->toBe([['grades.changed_after_release', $this->student->id]])
+            ->and($this->outbox->emails())->toBe(['Grade changed: Midterm']);
     });
 
     it('warns students when it moves and is near', function (): void {
