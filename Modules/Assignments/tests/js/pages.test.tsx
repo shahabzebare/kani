@@ -186,6 +186,22 @@ describe('the grading queue', () => {
         expect(points('Lana Yousif')).toHaveProperty('value', '');
     });
 
+    it('works with one group at a time', async () => {
+        const send = vi.spyOn(router, 'post').mockReturnValue(undefined);
+        const visit = vi.spyOn(router, 'visit').mockReturnValue(undefined);
+        const page = queueProps('en');
+        await renderPage(<Queue {...page} filter={{ ...page.filter, group: 2 }} groups={{ ...page.groups, selected: 2 }} />);
+
+        fireEvent.change(screen.getByLabelText('Group'), { target: { value: '1' } });
+        expect(visit).toHaveBeenCalledWith('/assignments/7/submissions?group=1', expect.anything());
+        expect(screen.getByRole('link', { name: 'Grade next' }).getAttribute('href')).toContain('?filter=needs_grading&group=2');
+        expect(screen.getByRole('link', { name: 'Download all' }).getAttribute('href')).toBe('/assignments/7/submissions/download?group=2');
+
+        press('Release 1 grade');
+        fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Release 1 grade' }));
+        expect(send).toHaveBeenCalledWith('/assignments/7/releases', { group: 2 }, expect.anything());
+    });
+
     it('asks before it releases every grade, and releases one at once', async () => {
         const send = post();
         await renderPage(<GradingQueue />);
@@ -193,7 +209,7 @@ describe('the grading queue', () => {
         press('Release 1 grade');
         expect(send).not.toHaveBeenCalled();
         fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Release 1 grade' }));
-        expect(send).toHaveBeenCalledWith('/assignments/7/releases', {}, expect.anything());
+        expect(send).toHaveBeenCalledWith('/assignments/7/releases', { group: null }, expect.anything());
 
         openMenu('Zana Ahmed');
         fireEvent.click(screen.getByRole('menuitem', { name: 'Release grade' }));

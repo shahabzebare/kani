@@ -15,7 +15,7 @@ import QuizForm from '../../../Modules/Quizzes/resources/js/pages/QuizForm';
 import Receipt from '../../../Modules/Quizzes/resources/js/pages/Receipt';
 import Results from '../../../Modules/Quizzes/resources/js/pages/Results';
 import Review from '../../../Modules/Quizzes/resources/js/pages/Review';
-import { sample, type TextKey } from '../text';
+import { groupPicker, sample, type TextKey } from '../text';
 import { bankCategories, courseWithBank } from './Questions';
 
 const minute = 60_000;
@@ -175,12 +175,12 @@ export function quizExtensionsProps(locale: Locale): ComponentProps<typeof Exten
         item: item(locale),
         times: { opensAt: facts.opensAt, closesAt: facts.closesAt, timeLimit: facts.timeLimit },
         holdsAnswers: true,
-        groups: [{ id: 2, name: sample(locale, 'labGroup') }],
+        groups: [{ id: 2, name: sample(locale, 'lab2') }],
         chosen: [],
         pages: { page: 1, perPage: 50, total: 2 },
         extensions: [
             {
-                id: 2, studentId: null, groupId: 2, name: sample(locale, 'labGroup'), initials: null, studentNumber: null, reason: sample(locale, 'powerCut'), ...by,
+                id: 2, studentId: null, groupId: 2, name: sample(locale, 'lab2'), initials: null, studentNumber: null, reason: sample(locale, 'powerCut'), ...by,
                 opensAt: null, closesAt: '2027-01-07T18:00:00Z', opensAtLocal: null, closesAtLocal: '2027-01-07T21:00', extraMinutes: null,
             },
             {
@@ -248,6 +248,7 @@ export function QuizResults(): ReactNode {
             ]}
             pages={{ page: 1, perPage: 50, total: 3 }}
             search=""
+            groups={groupPicker(locale)}
         />
     );
 }
@@ -287,6 +288,7 @@ export function MarkingQueue(): ReactNode {
             isAll={false}
             answers={essay.map((answer) => ({ attemptId: 3, name: null, code: '7KQ2', answer: { ...answer, mark: null, result: 'needs_grading', comment: null } }))}
             pages={{ page: 1, perPage: 20, total: 12 }}
+            groups={groupPicker(locale)}
         />
     );
 }

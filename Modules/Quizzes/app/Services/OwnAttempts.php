@@ -8,7 +8,6 @@ use Modules\Grades\Contracts\ActivityColumns;
 use Modules\Grades\Contracts\ActivityMarks;
 use Modules\Grades\Data\GradeColumnData;
 use Modules\Quizzes\Data\AttemptRowData;
-use Modules\Quizzes\Data\ReviewOptionsData;
 use Modules\Quizzes\Models\Attempt;
 use Modules\Quizzes\Models\Quiz;
 
@@ -40,7 +39,7 @@ final readonly class OwnAttempts
 
         foreach ($attempts as $attempt) {
             // The same for every attempt that is finished.
-            $options = $attempt->submitted_at === null ? new ReviewOptionsData : $finished ??= $this->policy->options($quiz, $attempt);
+            $options = $attempt->submitted_at === null ? $this->policy->options($quiz, $attempt) : $finished ??= $this->policy->options($quiz, $attempt);
             $rows[] = $this->row($quiz, $attempt, $isShown && $options->marks ? $column->maxPoints : null, $options->attempt);
         }
 

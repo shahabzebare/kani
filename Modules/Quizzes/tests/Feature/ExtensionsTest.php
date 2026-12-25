@@ -131,6 +131,16 @@ describe('while the student is answering', function (): void {
             ->and((int) now()->diffInMinutes(Attempt::query()->findOrFail($other->attemptId)->deadline_at))->toBe(60);
     });
 
+    it('shows the student the new time on the page of the quiz', function (): void {
+        $student = Student::begin($this, $this->avin, $this->quiz);
+        ($this->give)();
+
+        $this->actingAs($this->avin)->get($this->path)->assertInertia(fn (AssertableInertia $page): AssertableInertia => $page
+            ->where('facts.timeLimit', 90)
+            ->where('attempts.running', $student->attemptId)
+            ->where('attempts.rows.0.canReview', false));
+    });
+
     it('takes the time back when the extension is removed', function (): void {
         ($this->give)();
         $student = Student::begin($this, $this->avin, $this->quiz);

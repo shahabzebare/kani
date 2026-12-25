@@ -12,7 +12,7 @@ import LateRules from '../../../Modules/Assignments/resources/js/pages/LateRules
 import LateRulesIndex from '../../../Modules/Assignments/resources/js/pages/LateRulesIndex';
 import Queue from '../../../Modules/Assignments/resources/js/pages/Queue';
 import Show from '../../../Modules/Assignments/resources/js/pages/Show';
-import { sample } from '../text';
+import { groupPicker, sample } from '../text';
 
 type QueueProps = ComponentProps<typeof Queue>;
 type GraderProps = ComponentProps<typeof Grader>;
@@ -184,7 +184,8 @@ export function queueProps(locale: Locale): QueueProps {
         assignment: sampleAssignment(locale),
         counts,
         pages: { page: 1, perPage: 50, total: 5 },
-        filter: { filter: 'all', sort: 'name', search: null },
+        filter: { filter: 'all', sort: 'name', search: null, group: null },
+        groups: groupPicker(locale),
         canGrade: true,
         canRelease: true,
         editUrl: '/assignment-form',
@@ -221,12 +222,12 @@ export function extensionsProps(locale: Locale): ComponentProps<typeof Extension
         dueAtLocal: '2026-12-27T23:59',
         groups: [
             { id: 1, name: sample(locale, 'group') },
-            { id: 2, name: sample(locale, 'labGroup') },
+            { id: 2, name: sample(locale, 'lab2') },
         ],
         chosen: [],
         pages: { page: 1, perPage: 50, total: 2 },
         extensions: [
-            { id: 2, studentId: null, groupId: 2, name: sample(locale, 'labGroup'), initials: null, studentNumber: null, dueAt: '2026-12-29T23:59:00+03:00', dueAtLocal: '2026-12-29T23:59', reason: sample(locale, 'powerCut'), ...by },
+            { id: 2, studentId: null, groupId: 2, name: sample(locale, 'lab2'), initials: null, studentNumber: null, dueAt: '2026-12-29T23:59:00+03:00', dueAtLocal: '2026-12-29T23:59', reason: sample(locale, 'powerCut'), ...by },
             { id: 1, studentId: 4, groupId: null, name: sample(locale, 'dilshad'), initials: sample(locale, 'dilshad').slice(0, 1), studentNumber: '20261004', dueAt: '2026-12-30T23:59:00+03:00', dueAtLocal: '2026-12-30T23:59', reason: sample(locale, 'medicalReport'), ...by },
         ],
     };

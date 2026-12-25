@@ -10,6 +10,7 @@ use Modules\Courses\Enums\CourseRole;
 use Modules\Courses\Enums\MemberStatus;
 use Modules\Courses\Models\CourseMember;
 use Modules\Users\Models\User;
+use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Tests\Support\Campus;
 
 beforeEach(function (): void {
@@ -79,4 +80,15 @@ it('offers students only the groups they are in', function (): void {
         ->and($choice->userIds)->toBeNull()
         ->and(($this->choose)($this->berivan, $this->lab10->id)->userIds)->toBe([$this->azad->id, $this->berivan->id])
         ->and(($this->choose)($this->cihan, GroupChoice::NO_GROUP)->picker->groups)->toBe([]);
+});
+
+it('gives names, and refuses to act on a group that is gone', function (): void {
+    $course = resolve(CourseAccess::class)->course($this->course->id, $this->teacher->id);
+    $limitTo = fn (?int $group): ?array => $this->groups->limitTo($course, $this->teacher->id, $group);
+
+    expect($this->groups->names([$this->lab2->id, 999_999]))->toBe([$this->lab2->id => 'Lab 2'])
+        ->and($this->groups->names([]))->toBe([])
+        ->and($limitTo(null))->toBeNull()
+        ->and($limitTo($this->lab10->id))->toBe([$this->azad->id, $this->berivan->id])
+        ->and(fn (): ?array => $limitTo(999_999))->toThrow(NotFoundHttpException::class);
 });

@@ -10,6 +10,7 @@ import CourseCreate from '../../../Modules/Courses/resources/js/pages/CourseCrea
 import CourseSettings from '../../../Modules/Courses/resources/js/pages/CourseSettings';
 import FileForm from '../../../Modules/Courses/resources/js/pages/FileForm';
 import FileItem from '../../../Modules/Courses/resources/js/pages/FileItem';
+import Groups from '../../../Modules/Courses/resources/js/pages/Groups';
 import LinkForm from '../../../Modules/Courses/resources/js/pages/LinkForm';
 import Members from '../../../Modules/Courses/resources/js/pages/Members';
 import MyCourses from '../../../Modules/Courses/resources/js/pages/MyCourses';
@@ -19,7 +20,7 @@ import RecycleBin from '../../../Modules/Courses/resources/js/pages/RecycleBin';
 import Terms from '../../../Modules/Courses/resources/js/pages/Terms';
 import VideoForm from '../../../Modules/Courses/resources/js/pages/VideoForm';
 import VideoItem from '../../../Modules/Courses/resources/js/pages/VideoItem';
-import { sample } from '../text';
+import { groupPicker, sample } from '../text';
 
 const today = '2026-12-22';
 const megabyte = 1_048_576;
@@ -203,9 +204,10 @@ export function EditCourseSettings(): ReactNode {
     );
 }
 
-export function CourseMembers(): ReactNode {
-    const { locale } = useLocale();
-    const member = (id: number, key: 'rezan' | 'avin' | 'zana' | 'lana'): ComponentProps<typeof Members>['members'][number] => {
+type MemberSample = ComponentProps<typeof Members>['members'][number];
+
+function membersPage(locale: Locale): ComponentProps<typeof Members> {
+    const member = (id: number, key: 'rezan' | 'avin' | 'zana' | 'lana'): MemberSample => {
         const name = sample(locale, key);
         const isTeacher = key === 'rezan';
 
@@ -218,20 +220,62 @@ export function CourseMembers(): ReactNode {
             username: key,
             studentNumber: isTeacher ? null : `2026100${id}`,
             lastAccessedAt: key === 'zana' ? null : '2026-12-21T19:30:00+03:00',
+            groups: key === 'zana' ? [] : [sample(locale, key === 'lana' ? 'lab2' : 'lab1')],
             canManage: !isTeacher,
         };
     };
 
+    return {
+        showsIdentity: true,
+        course: header(locale),
+        members: [member(1, 'avin'), member(2, 'lana'), member(3, 'rezan'), member(4, 'zana')],
+        pages: { page: 1, perPage: 50, total: 4 },
+        filter: { search: null, role: null },
+        counts: { teacher: 1, assistant: 0, student: 3, viewer: 0 },
+        groups: groupPicker(locale),
+        groupsUrl: '/groups',
+        roles: ['student', 'assistant'],
+        activationUrl: '/activation-form',
+    };
+}
+
+export function CourseMembers(): ReactNode {
+    return <Members {...membersPage(useLocale().locale)} />;
+}
+
+/** One group, with the people who could join it. */
+export function GroupMembers(): ReactNode {
+    const { locale } = useLocale();
+    const page = membersPage(locale);
+    const candidate = (id: number, key: 'zana' | 'lana' | 'dilshad', hasGroup: boolean): NonNullable<typeof page.candidates>[number] => {
+        const name = sample(locale, key);
+
+        return { id, name, initials: name.slice(0, 1), role: key === 'dilshad' ? 'assistant' : 'student', username: key, studentNumber: key === 'dilshad' ? null : `2026100${id}`, hasGroup };
+    };
+
     return (
         <Members
-            showsIdentity
+            {...page}
+            members={page.members.filter(({ groups }) => groups.includes(sample(locale, 'lab1')))}
+            counts={{ teacher: 1, assistant: 0, student: 1, viewer: 0 }}
+            groups={{ ...page.groups, selected: 1 }}
+            candidates={[candidate(5, 'dilshad', false), candidate(2, 'lana', true), candidate(4, 'zana', false)]}
+        />
+    );
+}
+
+export function CourseGroups(): ReactNode {
+    const { locale } = useLocale();
+
+    return (
+        <Groups
+            canManage
             course={header(locale)}
-            members={[member(1, 'avin'), member(2, 'lana'), member(3, 'rezan'), member(4, 'zana')]}
-            pages={{ page: 1, perPage: 50, total: 4 }}
-            filter={{ search: null, role: null }}
-            counts={{ teacher: 1, assistant: 0, student: 3, viewer: 0 }}
-            roles={['student', 'assistant']}
-            activationUrl="/activation-form"
+            withoutGroup={3}
+            groups={[
+                { id: 1, name: sample(locale, 'lab1'), students: 22, staff: [sample(locale, 'rezan')] },
+                { id: 2, name: sample(locale, 'lab2'), students: 21, staff: [] },
+            ]}
         />
     );
 }

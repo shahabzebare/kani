@@ -552,6 +552,26 @@ describe('one column', () => {
     });
 });
 
+describe('one group', () => {
+    it('stays chosen on the way through the gradebook', async () => {
+        const visit = vi.spyOn(router, 'visit');
+        const page = { ...marksPage('en'), filter: { search: 'a', group: 2 } };
+        const groups = { ...page.groups, selected: 2 };
+        const { unmount } = await renderPage(<Gradebook {...page} groups={groups} canExport averages={averages} />);
+
+        expect(screen.getByRole('link', { name: 'Export to Excel' }).getAttribute('href')).toBe('/courses/1/grades/export?group=2');
+        fireEvent.change(screen.getByLabelText('Group'), { target: { value: '0' } });
+        expect(visit).toHaveBeenLastCalledWith('/courses/1/grades?search=a&group=0', { preserveState: true, preserveScroll: true });
+        unmount();
+
+        await renderPage(<Column {...page} groups={groups} columnId={13} />);
+        fireEvent.change(screen.getByLabelText('Group'), { target: { value: '' } });
+        expect(visit).toHaveBeenLastCalledWith('/courses/1/grades/columns/13?search=a', { preserveState: true, preserveScroll: true });
+        fireEvent.change(screen.getByLabelText('Column'), { target: { value: '11' } });
+        expect(visit).toHaveBeenLastCalledWith('/courses/1/grades/columns/11?group=2');
+    });
+});
+
 describe('the setup', () => {
     it('adds a column with what the teacher filled in', async () => {
         const post = vi.spyOn(router, 'post');
