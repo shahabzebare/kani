@@ -26,9 +26,11 @@ interface UserDirectory
      * One page of these people in name order, for a participant list. Search matches names in either script, numbers,
      * the username, email and phone.
      *
+     * Set $namesOnly for a reader who may not see those. A match would tell them whose number or address it is.
+     *
      * @param  list<int>  $ids
      */
-    public function page(array $ids, string $search = '', int $page = 1, int $perPage = 25): UserPageData;
+    public function page(array $ids, string $search = '', int $page = 1, int $perPage = 25, bool $namesOnly = false): UserPageData;
 
     /**
      * Active accounts anywhere in the university, for picking a person. Empty text finds nobody.

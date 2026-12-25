@@ -20,9 +20,31 @@ final readonly class BuildSearchText
      */
     public function from(array $attributes): string
     {
+        return $this->fold($attributes, [...UserQuery::NAME_COLUMNS, 'username', 'student_number', 'staff_number', 'email', 'phone']);
+    }
+
+    /**
+     * Only the names, for a reader who may not see the rest.
+     */
+    public function names(User $user): string
+    {
+        return $this->fold($user->getAttributes(), UserQuery::NAME_COLUMNS);
+    }
+
+    public function of(User $user): string
+    {
+        return $this->from($user->getAttributes());
+    }
+
+    /**
+     * @param  array<string, mixed>  $attributes
+     * @param  list<string>  $columns
+     */
+    private function fold(array $attributes, array $columns): string
+    {
         $parts = [];
 
-        foreach ([...UserQuery::NAME_COLUMNS, 'username', 'student_number', 'staff_number', 'email', 'phone'] as $column) {
+        foreach ($columns as $column) {
             $value = $attributes[$column] ?? null;
 
             if (is_string($value)) {
@@ -31,10 +53,5 @@ final readonly class BuildSearchText
         }
 
         return $this->text->fold(implode(' ', $parts));
-    }
-
-    public function of(User $user): string
-    {
-        return $this->from($user->getAttributes());
     }
 }

@@ -16,6 +16,7 @@ final readonly class EloquentUserDirectory implements UserDirectory
     public function __construct(
         private FormatUserName $formatName,
         private SearchText $searchText,
+        private BuildSearchText $buildSearchText,
     ) {}
 
     public function findMany(array $ids): array
@@ -27,13 +28,26 @@ final readonly class EloquentUserDirectory implements UserDirectory
         return array_column($this->summaries(User::query()->selectSummary()->whereIntegerInRaw('id', $ids)->get()->all()), null, 'id');
     }
 
-    public function page(array $ids, string $search = '', int $page = 1, int $perPage = 25): UserPageData
+    public function page(array $ids, string $search = '', int $page = 1, int $perPage = 25, bool $namesOnly = false): UserPageData
     {
         if ($ids === []) {
             return new UserPageData([], 0);
         }
 
         $people = User::query()->whereIntegerInRaw('id', $ids)->matching($search);
+        $words = $namesOnly ? $this->searchText->words($search) : [];
+
+        if ($words !== []) {
+            // The search text also holds numbers and addresses, so look at the names of those it found. A course has
+            // a few hundred people at most.
+            $named = array_values(array_filter(
+                $people->selectSummary()->orderByName()->get()->all(),
+                fn (User $user): bool => array_all($words, fn (string $word): bool => str_contains($this->buildSearchText->names($user), $word)),
+            ));
+
+            return new UserPageData($this->summaries(array_slice($named, ($page - 1) * $perPage, $perPage)), count($named));
+        }
+
         $total = $people->count();
 
         return new UserPageData(
