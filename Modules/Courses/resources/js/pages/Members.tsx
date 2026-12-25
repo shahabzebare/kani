@@ -2,10 +2,9 @@ import { router, useForm } from '@inertiajs/react';
 import { useState, type ReactNode } from 'react';
 
 import { useFormat } from '@/i18n';
-import { Alert, Avatar, Badge, Button, ButtonLink, Code, ConfirmDialog, CourseFrame, DataTable, Dialog, EmptyState, FilterChips, Menu, Pagination, Row, Select, Stack, type Column, type CourseHeader } from '@/ui';
+import { Alert, Avatar, Badge, Button, ButtonLink, Code, ConfirmDialog, CourseFrame, DataTable, Dialog, EmptyState, FilterChips, Menu, Pagination, PeoplePicker, Row, Select, Stack, type Column, type CourseHeader, type Person } from '@/ui';
 
 import { listUrl } from '../components/listUrl';
-import { PeoplePicker, type Person } from '../components/PeoplePicker';
 import { SearchForm } from '../components/SearchForm';
 import type { Pages, Role } from '../components/types';
 import { useCourseT } from '../components/words';

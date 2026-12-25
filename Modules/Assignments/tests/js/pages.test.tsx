@@ -6,11 +6,13 @@ import { locales } from '@/i18n';
 import { router } from '../../../../resources/gallery/inertia';
 import * as pages from '../../../../resources/gallery/pages/Assignments';
 import { renderPage } from '../../../../tests/js/render';
+import Extensions from '../../resources/js/pages/Extensions';
 import Grader from '../../resources/js/pages/Grader';
 import Queue from '../../resources/js/pages/Queue';
+import Show from '../../resources/js/pages/Show';
 
-const { sampleAssignment, queueProps, graderProps, ...allPages } = pages;
-const { AssignmentList, EditAssignment, GradeStudent, GradingQueue, LateRulesOfAssignment, ReturnedWork, StudentAssignment, SubmittedWork, TeacherAssignment } = pages;
+const { sampleAssignment, queueProps, graderProps, extensionsProps, ...allPages } = pages;
+const { AssignmentExtensions, AssignmentList, EditAssignment, GradeStudent, GradingQueue, LateRulesOfAssignment, ReturnedWork, StudentAssignment, SubmittedWork, TeacherAssignment } = pages;
 
 const post = (): MockInstance<typeof router.post> => vi.spyOn(router, 'post').mockReturnValue(undefined);
 const put = (): MockInstance<typeof router.put> => vi.spyOn(router, 'put').mockReturnValue(undefined);
@@ -355,5 +357,100 @@ describe('teacher overviews', () => {
 
         await renderPage(<AssignmentList />);
         expect(screen.getByRole('link', { name: 'Assignment 4: Library schema' }).getAttribute('href')).toContain('submissions');
+    });
+});
+
+const send = (): void => {
+    fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Save extension' }));
+};
+
+describe('extensions', () => {
+    it('gives students who are found by name more time', async () => {
+        const saved = post();
+        vi.stubGlobal('fetch', vi.fn<() => Promise<Response>>().mockImplementation(async () => Promise.resolve(Response.json([{ id: 9, name: 'Avin Karim', initials: 'A', detail: '20261009' }]))));
+        await renderPage(<AssignmentExtensions />);
+
+        press('Give more time');
+        expect(within(screen.getByRole('dialog')).getByRole('button', { name: 'Save extension' })).toHaveProperty('disabled', true);
+        type('Find a student', 'avin');
+        fireEvent.click(await screen.findByRole('button', { name: /Avin Karim/ }));
+        type('New due date', '2026-12-31T12:00');
+        type('Reason', 'Medical report');
+        send();
+
+        expect(saved).toHaveBeenCalledWith('/assignments/7/extensions', { dueAt: '2026-12-31T12:00', reason: 'Medical report', studentIds: [9] }, expect.anything());
+        vi.unstubAllGlobals();
+    });
+
+    it('gives a group more time, and changes what somebody has', async () => {
+        const saved = post();
+        await renderPage(<AssignmentExtensions />);
+
+        press('Give more time');
+        fireEvent.click(screen.getByLabelText('A group', { selector: 'input' }));
+        fireEvent.change(within(screen.getByRole('dialog')).getByRole('combobox'), { target: { value: '2' } });
+        send();
+        expect(saved).toHaveBeenLastCalledWith('/assignments/7/extensions', { dueAt: '2026-12-27T23:59', reason: '', groupId: 2 }, expect.anything());
+        press('Cancel');
+
+        press('Actions for Mr. Dilshad Mustafa');
+        fireEvent.click(screen.getByRole('menuitem', { name: 'Change' }));
+        expect(screen.queryByLabelText('Find a student')).toBeNull();
+        send();
+        expect(saved).toHaveBeenLastCalledWith('/assignments/7/extensions', { dueAt: '2026-12-30T23:59', reason: 'Has a medical report', studentIds: [4] }, expect.anything());
+    });
+
+    it('asks before it takes one back, and says what happens to the work', async () => {
+        const remove = vi.spyOn(router, 'delete').mockReturnValue(undefined);
+        await renderPage(<AssignmentExtensions />);
+
+        press('Actions for Mr. Dilshad Mustafa');
+        fireEvent.click(screen.getByRole('menuitem', { name: 'Remove extension' }));
+        expect(remove).not.toHaveBeenCalled();
+        expect(screen.getByRole('dialog').textContent).toContain('Work that was handed in stays');
+        fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Remove extension' }));
+
+        expect(remove).toHaveBeenCalledWith('/assignments/7/extensions/1', expect.anything());
+    });
+
+    it('starts with the student the teacher came from', async () => {
+        await renderPage(<Extensions {...extensionsProps('en')} extensions={[]} chosen={[{ id: 3, name: 'Lana Ali', initials: 'L', detail: '' }]} />, { props: { errors: { studentIds: 'Choose again.' } } });
+
+        expect(within(screen.getByRole('dialog')).getByText('Lana Ali')).toBeDefined();
+        expect(within(screen.getByRole('dialog')).getByRole('alert').textContent).toContain('Choose again.');
+    });
+
+    it.each([
+        [{ dueAt: null }, /has no due date/],
+        [{ gradesAreFinal: true }, /are final/],
+    ])('offers nothing when it would change nothing: %o', async (changes, reason) => {
+        const props = extensionsProps('en');
+        await renderPage(<Extensions {...props} assignment={{ ...props.assignment, ...changes }} />);
+
+        expect(screen.getByText(reason)).toBeDefined();
+        expect(screen.queryByRole('button', { name: 'Give more time' })).toBeNull();
+    });
+
+    it('is one press away from the work of a student', async () => {
+        const visit = vi.spyOn(router, 'visit').mockReturnValue(undefined);
+        await renderPage(<GradingQueue />);
+        expect(screen.getByText(/^Extended until/)).toBeDefined();
+
+        openMenu('Lana Yousif');
+        fireEvent.click(screen.getByRole('menuitem', { name: 'Give more time' }));
+
+        expect(visit).toHaveBeenCalledWith('/assignments/7/extensions?student=3');
+    });
+
+    it('is named beside the date of the student', async () => {
+        const assignment = { ...sampleAssignment('en'), isExtended: true };
+        const { unmount } = await renderPage(
+            <Show course={queueProps('en').course} assignment={assignment} showsInstructions instructions={null} files={[]} editUrl={null} own={null} grading={null} />,
+        );
+        expect(screen.getByText('Extended')).toBeDefined();
+        unmount();
+
+        await renderPage(<Grader {...graderProps('en')} assignment={assignment} />);
+        expect(screen.getByText(/^Extended until/)).toBeDefined();
     });
 });

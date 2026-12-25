@@ -7,10 +7,12 @@ import { router } from '../../../../resources/gallery/inertia';
 import * as pages from '../../../../resources/gallery/pages/Quizzes';
 import { renderPage } from '../../../../tests/js/render';
 import AttemptPageView from '../../resources/js/pages/Attempt';
+import Extensions from '../../resources/js/pages/Extensions';
 import Quiz from '../../resources/js/pages/Quiz';
+import Receipt from '../../resources/js/pages/Receipt';
 
-const { attemptPage, quizPage, pickedQuestions, ...allPages } = pages;
-const { ExamPage, MarkingQueue, NewQuiz, QuizForStaff, QuizLayout, QuizResults, QuizReview } = allPages;
+const { attemptPage, quizPage, pickedQuestions, quizExtensionsProps, ...allPages } = pages;
+const { ExamPage, MarkingQueue, NewQuiz, QuizExtensions, QuizForStaff, QuizLayout, QuizResults, QuizReview } = allPages;
 
 const press = (name: string | RegExp): void => {
     fireEvent.click(screen.getByRole('button', { name }));
@@ -258,5 +260,76 @@ describe('marking', () => {
         press('Search');
 
         expect(visit).toHaveBeenCalledWith('/quizzes/7/results?search=lana', expect.anything());
+    });
+});
+
+describe('extensions', () => {
+    it('changes what one student has, and leaves the rest as for the class', async () => {
+        const save = vi.spyOn(router, 'post').mockReturnValue(undefined);
+        await renderPage(<QuizExtensions />);
+
+        press('Actions for Mr. Dilshad Mustafa');
+        fireEvent.click(screen.getByRole('menuitem', { name: 'Change' }));
+        type('Extra minutes', '20');
+        type('Opens', '2026-12-22T08:00');
+        fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Save extension' }));
+
+        expect(save).toHaveBeenCalledWith(
+            '/quizzes/7/extensions',
+            { opensAt: '2026-12-22T08:00', closesAt: '', extraMinutes: '20', reason: 'Has a medical report', studentIds: [4] },
+            expect.anything(),
+        );
+    });
+
+    it('gives a group another closing time', async () => {
+        const save = vi.spyOn(router, 'post').mockReturnValue(undefined);
+        await renderPage(<QuizExtensions />);
+
+        press('Give another time');
+        fireEvent.click(screen.getByLabelText('A group', { selector: 'input' }));
+        fireEvent.change(within(screen.getByRole('dialog')).getByRole('combobox'), { target: { value: '2' } });
+        type('Closes', '2027-01-08T10:00');
+        type('Reason', 'Power cut');
+        fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Save extension' }));
+
+        expect(save).toHaveBeenCalledWith('/quizzes/7/extensions', { opensAt: '', closesAt: '2027-01-08T10:00', extraMinutes: '', reason: 'Power cut', groupId: 2 }, expect.anything());
+    });
+
+    it('says what happens to somebody who is answering before it takes time back', async () => {
+        const remove = vi.spyOn(router, 'delete').mockReturnValue(undefined);
+        await renderPage(<QuizExtensions />);
+
+        press('Actions for Lab 2');
+        fireEvent.click(screen.getByRole('menuitem', { name: 'Remove extension' }));
+        expect(screen.getByRole('dialog').textContent).toContain('Answers that are saved stay.');
+        fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Remove extension' }));
+
+        expect(remove).toHaveBeenCalledWith('/quizzes/7/extensions/2', expect.anything());
+    });
+
+    it('asks for no minutes in a quiz without a time limit', async () => {
+        await renderPage(<Extensions {...quizExtensionsProps('en')} extensions={[]} groups={[]} holdsAnswers={false} times={{ opensAt: null, closesAt: null, timeLimit: null }} />, {
+            props: { errors: { extraMinutes: 'Change at least one time, or add minutes.' } },
+        });
+
+        press('Give another time');
+        expect(screen.queryByLabelText('Extra minutes')).toBeNull();
+        expect(screen.queryByText('Who is it for?')).toBeNull();
+        expect(screen.getByText('Change at least one time, or add minutes.')).toBeDefined();
+    });
+
+    it('is named beside the times, and says when answers are shown', async () => {
+        const { unmount } = await renderPage(<Quiz {...quizPage('en')} facts={{ ...quizPage('en').facts, isExtended: true }} />);
+        expect(screen.getByText('Extended')).toBeDefined();
+        unmount();
+
+        const [attempt] = quizPage('en').attempts?.rows ?? [];
+        expect(attempt).toBeDefined();
+        if (attempt !== undefined) {
+            await renderPage(
+                <Receipt title="Quiz" quizId={7} isPreview={false} attempt={attempt} maxPoints={20} review="exam" closesAt="2026-12-22T09:00:00Z" answersFrom="2099-12-22T09:00:00Z" answered={5} total={6} questions={[]} />,
+            );
+        }
+        expect(screen.getByText(/^You can see the right answers from/)).toBeDefined();
     });
 });

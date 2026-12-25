@@ -44,6 +44,7 @@ export function useUpcoming(now: string): (row: AgendaRow) => UpcomingItem {
             at: row.at,
             detail: joinFacts(detail),
             ...(status === undefined ? {} : { status }),
+            ...(row.isExtended ? { badge: <Badge tone="info">{t('dashboard.extended')}</Badge> } : {}),
             ...(row.status === 'in_progress' ? { badge: <Badge icon="clock">{t('dashboard.in_progress')}</Badge> } : {}),
             ...(row.isVisible ? {} : { badge: <Badge icon="lock">{t('ui.hidden')}</Badge> }),
         };

@@ -21,7 +21,7 @@ export function AssignmentFacts({ assignment, isWaiting }: AssignmentFactsProps)
     const { deadline, fileSize, number } = useFormat();
     const late = useLateWords();
     const [now] = useState(() => Date.now());
-    const { opensAt, dueAt, cutoffAt, maxPoints, acceptsFiles, acceptsText, maxFiles, maxFileBytes, allowedExtensions, wordLimit, lateRules } = assignment;
+    const { opensAt, dueAt, cutoffAt, isExtended, maxPoints, acceptsFiles, acceptsText, maxFiles, maxFileBytes, allowedExtensions, wordLimit, lateRules } = assignment;
     const minutesLeft = dueAt === null ? null : (Date.parse(dueAt) - now) / 60_000;
 
     return (
@@ -29,6 +29,7 @@ export function AssignmentFacts({ assignment, isWaiting }: AssignmentFactsProps)
             {opensAt !== null && Date.parse(opensAt) > now ? <Fact label={t('assignments.facts.opens')}>{deadline(opensAt)}</Fact> : null}
             <Fact label={t('assignments.facts.due')}>
                 {dueAt === null ? t('assignments.facts.no_due') : deadline(dueAt)}
+                {isExtended ? <Badge tone="info">{t('assignments.extensions.badge')}</Badge> : null}
                 {isWaiting && minutesLeft !== null && minutesLeft < 0 ? <StatusBadge status="overdue" /> : null}
                 {isWaiting && minutesLeft !== null && minutesLeft >= 0 ? <Badge icon="clock">{t('assignments.facts.left', { time: late.duration(minutesLeft) })}</Badge> : null}
             </Fact>

@@ -5,9 +5,11 @@ declare(strict_types=1);
 namespace Modules\Assignments\Providers;
 
 use Illuminate\Console\Scheduling\Schedule;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\ServiceProvider;
 use Modules\Assignments\Activities\AssignmentActivity;
 use Modules\Assignments\Jobs\RunSendDeadlineReminders;
+use Modules\Assignments\Listeners\UpdatePenaltiesOfGroup;
 use Modules\Assignments\ReadModels\AssignmentDeadlines;
 use Modules\Assignments\ReadModels\WaitingSubmissions;
 use Modules\Assignments\Services\AssignmentRecords;
@@ -20,6 +22,7 @@ use Modules\Courses\Contracts\ActivityType;
 use Modules\Courses\Contracts\ProvidesCourseTabs;
 use Modules\Courses\Contracts\ProvidesDeadlines;
 use Modules\Courses\Contracts\ProvidesWaitingWork;
+use Modules\Courses\Events\GroupMembersChanged;
 use Modules\Files\Contracts\GrantsFileAccess;
 use Modules\Users\Contracts\KeepsAccounts;
 
@@ -38,6 +41,7 @@ final class AssignmentsServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        Event::listen(GroupMembersChanged::class, UpdatePenaltiesOfGroup::class);
         $this->callAfterResolving(Schedule::class, function (Schedule $schedule): void {
             $schedule->job(new RunSendDeadlineReminders)->everyFifteenMinutes()->onOneServer();
         });

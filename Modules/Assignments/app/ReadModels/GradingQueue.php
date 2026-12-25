@@ -23,7 +23,9 @@ final readonly class GradingQueue
 {
     private const string SUBMITTED = "coalesce(s.status = 'submitted', false)";
 
-    private const string LATE = "coalesce(s.status = 'submitted' and s.submitted_at > a.due_at, false)";
+    private const string LATE = "coalesce(s.status = 'submitted' and s.submitted_at > ".ExtendedDates::DUE_AT.', false)';
+
+    public function __construct(private ExtendedDates $dates) {}
 
     /**
      * @param  list<int>|null  $within  limits the list to these people
@@ -113,6 +115,7 @@ final readonly class GradingQueue
             ->join('assignments as a', 'a.course_id', '=', 'm.course_id')
             ->leftJoin('assignment_submissions as s', fn (JoinClause $join) => $join->on('s.assignment_id', 'a.id')->on('s.student_id', 'm.user_id')->whereRaw('s.is_latest'))
             ->leftJoin('assignment_grades as g', 'g.submission_id', 's.id')
+            ->leftJoinSub($this->dates->ofAssignment($assignment->id), 'x', 'x.student_id', '=', 'm.user_id')
             ->where('a.id', $assignment->id)
             ->when($within !== null, fn (Builder $query): Builder => $query->whereIntegerInRaw('m.user_id', $within ?? []))
             ->tap($this->activeStudents(...));

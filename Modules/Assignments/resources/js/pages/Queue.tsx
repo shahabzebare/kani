@@ -123,6 +123,18 @@ export default function Queue({ course, assignment, counts, rows, pages, filter,
                       },
                   ]
                 : []),
+            ...(changes && dueAt !== null
+                ? [
+                      {
+                          key: 'extension',
+                          label: t('assignments.extensions.new'),
+                          icon: 'clock' as const,
+                          onSelect: () => {
+                              router.visit(`/assignments/${assignment.id}/extensions?student=${studentId}`);
+                          },
+                      },
+                  ]
+                : []),
             ...(changes && collects && assignment.requireSubmit && (status === 'graded' || status === 'needs_grading')
                 ? [
                       {
@@ -183,12 +195,13 @@ export default function Queue({ course, assignment, counts, rows, pages, filter,
     const submitted: Column<QueueRow> = {
         key: 'submitted',
         header: t('assignments.queue.submitted'),
-        cell: ({ submittedAt, lateBySeconds, fileCount }) =>
-            submittedAt === null ? (
+        cell: ({ submittedAt, lateBySeconds, extendedUntil, fileCount }) =>
+            submittedAt === null && extendedUntil === null ? (
                 '—'
             ) : (
                 <span className="k-student__when">
-                    {deadline(submittedAt)}
+                    {submittedAt === null ? '—' : deadline(submittedAt)}
+                    {extendedUntil === null ? null : <span className="k-student__number">{t('assignments.extensions.until', { time: deadline(extendedUntil) })}</span>}
                     {lateBySeconds > 0 ? <span className="k-student__number">{late.lateBy(lateBySeconds)}</span> : null}
                     {fileCount > 0 ? <span className="k-student__number">{t.plural('assignments.queue.files', fileCount)}</span> : null}
                 </span>
@@ -263,6 +276,11 @@ export default function Queue({ course, assignment, counts, rows, pages, filter,
                             {t('ui.edit')}
                         </ButtonLink>
                     )}
+                    {canGrade && dueAt !== null ? (
+                        <ButtonLink icon="clock" href={`/assignments/${assignment.id}/extensions`} prefetch={false}>
+                            {t('assignments.extensions.title')}
+                        </ButtonLink>
+                    ) : null}
                     {rows.some(({ fileCount }) => fileCount > 0) ? (
                         <ButtonAnchor icon="download" href={`${path}/download`}>
                             {t('assignments.queue.download_all')}

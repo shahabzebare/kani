@@ -6,6 +6,8 @@ export interface AgendaRow {
     readonly at: string;
     readonly moment: 'due' | 'opens' | 'closes';
     readonly lateUntil: string | null;
+    /** The time is the reader's own, because of an extension. */
+    readonly isExtended: boolean;
     /** Null when the reader teaches the course. */
     readonly status: 'open' | 'in_progress' | 'overdue' | 'submitted' | 'graded' | 'missed' | null;
     readonly submitted: number | null;

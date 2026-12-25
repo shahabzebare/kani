@@ -37,7 +37,7 @@ final readonly class GradingController
 
         return Inertia::render('Assignments::Grader', [
             'course' => $header->of($open->course),
-            ...$page->props($open, $student, $filter),
+            ...$page->props($this->assignments->asStudent($open, $student), $student, $filter),
         ]);
     }
 

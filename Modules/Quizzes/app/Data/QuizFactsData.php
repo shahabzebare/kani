@@ -11,7 +11,7 @@ use Modules\Quizzes\Enums\ReviewPreset;
 use Spatie\LaravelData\Data;
 
 /**
- * What everyone in the course may know about a quiz before they start.
+ * What everyone in the course may know about a quiz before they start. A student sees their own times.
  */
 final class QuizFactsData extends Data
 {
@@ -20,6 +20,8 @@ final class QuizFactsData extends Data
         public readonly ?CarbonImmutable $closesAt,
         /** In minutes. */
         public readonly ?int $timeLimit,
+        /** The times are those of a student with an extension. */
+        public readonly bool $isExtended,
         public readonly ?int $attemptsAllowed,
         public readonly GradeMethod $gradeMethod,
         public readonly Navigation $navigation,

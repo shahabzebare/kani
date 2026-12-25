@@ -16,6 +16,7 @@ use Modules\Assignments\Services\Gradebook;
 use Modules\Assignments\Services\GradeFeedback;
 use Modules\Assignments\Services\LatePenalties;
 use Modules\Assignments\Services\LateRules;
+use Modules\Assignments\Services\StudentDates;
 use Modules\Assignments\Services\SubmissionWindow;
 use Modules\Core\Contracts\RichText;
 use Modules\Users\Contracts\UserDirectory;
@@ -29,6 +30,7 @@ final readonly class SaveGrade
         private LateRules $lateRules,
         private LatePenalties $penalties,
         private SubmissionWindow $window,
+        private StudentDates $dates,
         private FeedbackFiles $files,
         private RichText $richText,
         private Gradebook $gradebook,
@@ -111,7 +113,8 @@ final readonly class SaveGrade
      */
     private function marks(Assignment $assignment, AssignmentSubmission $submission, ?float $points): array
     {
-        $lateBy = $submission->isSubmitted() ? $this->window->lateBy($assignment, $submission->submitted_at) : 0;
+        // Read while the submission is locked. A new extension waits for that lock and then corrects this grade.
+        $lateBy = $submission->isSubmitted() ? $this->window->lateBy($this->dates->of($assignment, $submission->student_id), $submission->submitted_at) : 0;
 
         $penalty = $this->penalties->for(
             $lateBy,

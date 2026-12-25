@@ -19,6 +19,7 @@ use Modules\Quizzes\Models\Quiz;
 use Modules\Quizzes\Models\QuizSlot;
 use Modules\Quizzes\Services\AttemptLog;
 use Modules\Quizzes\Services\AttemptRules;
+use Modules\Quizzes\Services\StudentTimes;
 
 /**
  * Starts an attempt, or returns the one that is running.
@@ -31,6 +32,7 @@ final readonly class StartAttempt
     public function __construct(
         private AttemptBuilder $builder,
         private AttemptRules $rules,
+        private StudentTimes $times,
         private QuestionBank $bank,
         private ExamStore $store,
         private AttemptLog $log,
@@ -63,11 +65,12 @@ final readonly class StartAttempt
     {
         $attempts = Attempt::query()->ofQuiz($quiz->id)->where('user_id', $userId)->get(['id', 'state', 'number']);
         $running = $attempts->firstWhere('state', AttemptState::InProgress);
+        $own = $this->times->of($quiz, $userId);
         $problem = match (true) {
             ! $this->rules->isInside($request->ip(), $quiz->allowed_networks) => 'network',
             $running !== null => null,
-            $quiz->opens_at?->isFuture() === true => 'not_open',
-            $quiz->isClosed() => 'closed',
+            $own->opens_at?->isFuture() === true => 'not_open',
+            $own->isClosed() => 'closed',
             $quiz->attempts_allowed !== null && $attempts->count() >= $quiz->attempts_allowed => 'none_left',
             $quiz->password !== null && ! hash_equals($quiz->password, mb_trim($password ?? '')) => 'password',
             default => null,
@@ -107,11 +110,12 @@ final readonly class StartAttempt
         $startedAt = CarbonImmutable::now();
 
         return DB::transaction(function () use ($quiz, $userId, $request, $number, $rows, $startedAt): ?int {
-            // A teacher who saves the quiz waits for this lock, so nothing below can be out of date.
+            // A teacher who saves the quiz or an extension waits for this lock, so nothing below can be out of date.
             if (! Quiz::query()->whereKey($quiz->id)->where('layout_version', $quiz->layout_version)->lock('for key share')->exists()) {
                 return null;
             }
 
+            $own = $number === 0 ? $quiz : $this->times->of($quiz, $userId);
             $attempt = Attempt::query()->create([
                 'quiz_id' => $quiz->id,
                 'user_id' => $userId,
@@ -119,7 +123,7 @@ final readonly class StartAttempt
                 'is_preview' => $number === 0,
                 'state' => AttemptState::InProgress,
                 'started_at' => $startedAt,
-                'deadline_at' => $this->rules->deadline($quiz, $startedAt, isPreview: $number === 0),
+                'deadline_at' => $this->rules->deadline($own, $startedAt, isPreview: $number === 0),
                 'layout_version' => $quiz->layout_version,
                 'start_ip' => $request->ip(),
             ]);

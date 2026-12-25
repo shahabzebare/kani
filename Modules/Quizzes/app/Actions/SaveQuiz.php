@@ -17,6 +17,8 @@ use Modules\Quizzes\Models\Quiz;
 use Modules\Quizzes\Models\QuizSection;
 use Modules\Quizzes\Services\CampusClock;
 use Modules\Quizzes\Services\ReviewPolicy;
+use Modules\Quizzes\Services\StudentTimes;
+use Modules\Quizzes\Services\TimeNotices;
 
 /**
  * Adds a quiz, or changes the settings of one. Students who are in the middle of it get the new times too.
@@ -30,6 +32,8 @@ final readonly class SaveQuiz
         private ReviewPolicy $policy,
         private RescheduleAttempts $reschedule,
         private CampusClock $clock,
+        private StudentTimes $times,
+        private TimeNotices $notices,
     ) {}
 
     /**
@@ -44,10 +48,14 @@ final readonly class SaveQuiz
 
             if ($quiz instanceof Quiz) {
                 $openedAt = $quiz->opens_at;
+                $extended = $this->times->studentIds($quiz);
+                $before = $this->times->ofMany(clone $quiz, $extended);
                 $quiz->update([...$this->values($form), 'layout_version' => $quiz->layout_version + 1]);
 
                 if ($quiz->wasChanged(['opens_at', 'closes_at', 'time_limit_seconds'])) {
-                    event(new QuizRescheduled($courseId, $id, $userId, $quiz->opens_at, $quiz->closes_at, $openedAt));
+                    event(new QuizRescheduled($courseId, $id, $userId, $quiz->opens_at, $quiz->closes_at, $openedAt, $extended));
+                    // Those with an extension may keep the times they had.
+                    $this->notices->send($before, $this->times->ofMany($quiz, $extended), $userId);
                 }
 
                 QuizSection::query()->where('quiz_id', $id)->update(['shuffle_questions' => $form->shuffleQuestions]);
