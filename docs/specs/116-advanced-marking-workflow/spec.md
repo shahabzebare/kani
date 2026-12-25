@@ -120,7 +120,7 @@ As a teacher, I want to see who has finished marking, so that I can chase marker
 Acceptance scenarios:
 1. Given 3 markers, When I open "Marking progress", Then I see per marker: allocated 100, not started 20, in marking 30, completed 50, and per state totals for the whole assignment.
 2. Given marking due date 2027-06-10 23:59 (Asia/Baghdad) and Hemin has 40 not completed, When it is 2027-06-08 09:00, Then Hemin gets one reminder "40 scripts left to mark for Final project, due 2027-06-10" (in-app, email).
-3. Given the marking due date has passed, Then markers with unfinished scripts appear with an "Overdue" badge (brick text, not colour only); no automatic action is taken.
+3. Given the marking due date has passed, Then markers with unfinished scripts appear with an "Overdue" badge (warning colour with the word, not colour only); no automatic action is taken.
 
 ### US-11 Change multi-marking settings after marks exist (P2)
 As a teacher, I want to change the agreement method safely, so that existing agreed grades are handled as I choose.
