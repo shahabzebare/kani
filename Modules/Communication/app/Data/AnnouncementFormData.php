@@ -22,6 +22,8 @@ final class AnnouncementFormData extends Data
         public readonly string $body,
         public readonly array $fileIds = [],
         public readonly Audience $audience = Audience::Everyone,
+        /** For Audience::Group. */
+        public readonly ?int $groupId = null,
         /** Outside courses: the unit it is for. The university itself means everyone. */
         public readonly ?int $orgUnitId = null,
         public readonly bool $isUrgent = false,
@@ -42,6 +44,7 @@ final class AnnouncementFormData extends Data
             'body' => ['required', 'string', 'max:500000'],
             'fileIds' => ['array', 'list', 'max:20'],
             'fileIds.*' => ['uuid'],
+            'groupId' => ['nullable', 'required_if:audience,group', 'integer'],
             'publishAt' => ['nullable', 'required_if:publish,later', 'string', 'date_format:'.CampusClock::MOMENT],
             'pinnedUntil' => ['nullable', 'string', 'date_format:Y-m-d'],
         ];

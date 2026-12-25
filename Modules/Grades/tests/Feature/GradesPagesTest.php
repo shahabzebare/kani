@@ -37,8 +37,8 @@ beforeEach(function (): void {
 it('shows the gradebook to teachers with a fixed number of queries', function (): void {
     $this->get($this->url)->assertOk();
 
-    // Course, gradebook, categories, columns, activities, scheme and bands, members, two for the page of users, marks, totals.
-    $this->expectsDatabaseQueryCount(12);
+    // Course, groups, gradebook, categories, columns, activities, scheme and bands, members, two for the page of users, marks, totals.
+    $this->expectsDatabaseQueryCount(13);
     $response = $this->get($this->url)->assertInertia(fn ($page) => $page->component('Grades::Gradebook')
         ->has('rows', 2)->where('pages', ['page' => 1, 'perPage' => 50, 'total' => 2])
         ->where('canEdit', true)->where('canExport', true)->missing('averages')

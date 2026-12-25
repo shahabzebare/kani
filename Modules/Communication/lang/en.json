@@ -1,5 +1,6 @@
 {
     "announcements.audience.everyone": "Everyone",
+    "announcements.audience.group": "One group",
     "announcements.audience.staff": "Staff only",
     "announcements.audience.students": "Students only",
     "announcements.delete_text": "Nobody can open it any more. Messages that were already sent stay with people.",
@@ -10,6 +11,7 @@
     "announcements.empty_text": "New announcements appear here.",
     "announcements.form.audience": "Readers",
     "announcements.form.edit": "Edit announcement",
+    "announcements.form.group_gone": "Choose a group of this course.",
     "announcements.form.in_the_past": "Choose a time in the future.",
     "announcements.form.is_published": "This is already published",
     "announcements.form.is_published_text": "Readers see your changes and the word \"Edited\". They get no new message.",
@@ -32,6 +34,7 @@
     "announcements.form.urgent_teachers": "Only teachers can mark an announcement as urgent.",
     "announcements.form.when": "When",
     "announcements.form.zone": "Times are in the university's time zone, :zone.",
+    "announcements.group_deleted": "Deleted group",
     "announcements.is_draft": "This is a draft",
     "announcements.is_planned": "This is not published yet",
     "announcements.new": "New announcement",

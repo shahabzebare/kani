@@ -12,8 +12,10 @@ use Inertia\Response;
 use Modules\Courses\Actions\AddMembers;
 use Modules\Courses\Actions\ChangeMember;
 use Modules\Courses\Actions\RemoveMember;
+use Modules\Courses\Contracts\CourseGroups;
 use Modules\Courses\Contracts\CourseHeader;
 use Modules\Courses\Data\AddMembersData;
+use Modules\Courses\Data\GroupChoice;
 use Modules\Courses\Data\MemberChangeData;
 use Modules\Courses\Data\MemberFilterData;
 use Modules\Courses\Data\PageLinksData;
@@ -22,6 +24,7 @@ use Modules\Courses\Models\CourseMember;
 use Modules\Courses\Services\CourseAccounts;
 use Modules\Courses\Services\CourseVisit;
 use Modules\Courses\Services\CourseVisits;
+use Modules\Courses\Services\GroupList;
 use Modules\Courses\Services\MemberList;
 use Modules\Courses\Services\PeopleSearch;
 use Modules\Users\Contracts\CurrentUser;
@@ -34,18 +37,24 @@ final readonly class MemberController
         private CourseVisits $visits,
     ) {}
 
-    public function index(int $course, MemberFilterData $filter, MemberList $list, CourseHeader $header): Response
+    public function index(int $course, MemberFilterData $filter, MemberList $list, CourseGroups $groups, GroupList $groupList, CourseHeader $header): Response
     {
         $visit = $this->visits->openFor(Ability::ViewMembers, $course, $this->user->id());
         $managesTeachers = $this->managesTeachers($visit);
-        $page = $list->page($visit, $filter, $managesTeachers);
+        $choice = $groups->choose($visit->access, $this->user->id(), $filter->group);
+        $page = $list->page($visit, $filter, $choice, $managesTeachers);
+        $groupId = $choice->picker->selected ?? GroupChoice::NO_GROUP;
 
         return Inertia::render('Courses::Members', [
             'course' => $header->of($visit->access),
             'members' => $page['rows'],
             'pages' => new PageLinksData($filter->page, MemberList::PER_PAGE, $page['total']),
             'filter' => ['search' => $filter->search, 'role' => $filter->role],
-            'counts' => $list->counts($course),
+            'counts' => $list->counts($course, $choice),
+            'groups' => $choice->picker,
+            'groupsUrl' => $visit->access->can(Ability::ViewHiddenCourses) ? route('courses.groups.index', $course, false) : null,
+            // Everyone who could join the chosen group. Loaded when somebody asks for it.
+            'candidates' => Inertia::optional(fn (): array => $groupId !== GroupChoice::NO_GROUP && $visit->access->can(Ability::ManageMembers) ? $groupList->candidates($course, $groupId) : []),
             'showsIdentity' => $visit->access->can(Ability::ViewMemberIdentity),
             // The roles this person may give to others. Nobody else gets the "Add people" button.
             'roles' => $visit->access->can(Ability::ManageMembers) ? $this->rolesToGive($managesTeachers) : [],

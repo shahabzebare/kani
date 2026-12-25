@@ -7,6 +7,7 @@ namespace Modules\Communication\Services;
 use Modules\Communication\Data\AnnouncementFormData;
 use Modules\Communication\Enums\AnnouncementStatus;
 use Modules\Communication\Enums\PublishMode;
+use Modules\Courses\Contracts\CourseGroups;
 use Modules\Courses\Contracts\CourseHeader;
 use Modules\Courses\Data\CourseAccessData;
 use Modules\Files\Data\FileData;
@@ -25,6 +26,7 @@ final readonly class AnnouncementForm
         private AttachedFiles $attached,
         private AnnouncementFiles $files,
         private CampusClock $clock,
+        private CourseGroups $groups,
         private CourseHeader $header,
         private CurrentUser $user,
         private OrgUnitDirectory $orgUnits,
@@ -64,6 +66,7 @@ final readonly class AnnouncementForm
                 body: $announcement->body_html,
                 fileIds: array_map(fn (FileData $file): string => $file->id, $files),
                 audience: $announcement->audience,
+                groupId: $announcement->group_id,
                 orgUnitId: $open->course instanceof CourseAccessData ? null : $announcement->org_unit_id ?? $this->universityId(),
                 isUrgent: $announcement->is_urgent,
                 publish: $announcement->status === AnnouncementStatus::Scheduled ? PublishMode::Later : PublishMode::Now,
@@ -81,6 +84,7 @@ final readonly class AnnouncementForm
     {
         return [
             'course' => $course instanceof CourseAccessData ? $this->header->of($course) : null,
+            'groups' => $course instanceof CourseAccessData ? $this->groups->of($course->courseId) : [],
             // The university itself comes first for people who may announce to everyone.
             'units' => $course instanceof CourseAccessData ? [] : array_map(
                 fn (OrgUnitSummaryData $unit): array => ['id' => $unit->id, 'name' => $unit->name, 'depth' => $unit->depth],

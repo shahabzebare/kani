@@ -11,7 +11,11 @@ final class ReleaseFormData extends Data
     /**
      * @param  list<int>|null  $studentIds  null for everyone who has a grade
      */
-    public function __construct(public readonly ?array $studentIds = null) {}
+    public function __construct(
+        public readonly ?array $studentIds = null,
+        /** Without student ids: only the people of this group. */
+        public readonly ?int $group = null,
+    ) {}
 
     /**
      * @return array<string, list<string>>

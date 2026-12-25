@@ -32,6 +32,14 @@ interface CourseGroups
     public function choose(CourseAccessData $course, int $userId, ?int $groupId): GroupChoice;
 
     /**
+     * The same limit for an action on everyone in the list, such as releasing their grades. When the group isn't on
+     * offer any more it answers 404, because the action would otherwise reach people whom the reader didn't mean.
+     *
+     * @return list<int>|null user ids, or null when no group is chosen
+     */
+    public function limitTo(CourseAccessData $course, int $userId, ?int $groupId): ?array;
+
+    /**
      * Which groups these people are in.
      *
      * @param  list<int>  $userIds
@@ -45,4 +53,12 @@ interface CourseGroups
      * @return list<int> user ids
      */
     public function memberIds(int $courseId, int $groupId): array;
+
+    /**
+     * For a list with groups of several courses. Deleted groups are left out.
+     *
+     * @param  list<int>  $groupIds
+     * @return array<int, string> keyed by group id
+     */
+    public function names(array $groupIds): array;
 }

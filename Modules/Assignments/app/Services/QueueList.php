@@ -7,10 +7,11 @@ namespace Modules\Assignments\Services;
 use Modules\Assignments\Data\QueueFilterData;
 use Modules\Assignments\Data\QueueRowData;
 use Modules\Assignments\Enums\QueueSort;
-use Modules\Assignments\Models\Assignment;
 use Modules\Assignments\Models\AssignmentParticipantState;
 use Modules\Assignments\Models\AssignmentSubmission;
 use Modules\Assignments\ReadModels\GradingQueue;
+use Modules\Courses\Contracts\CourseGroups;
+use Modules\Users\Contracts\CurrentUser;
 use Modules\Users\Contracts\UserDirectory;
 use Modules\Users\Data\UserSummaryData;
 use Modules\Users\Enums\Ability;
@@ -23,6 +24,8 @@ final readonly class QueueList
     public const int PER_PAGE = 50;
 
     public function __construct(
+        private CourseGroups $groups,
+        private CurrentUser $user,
         private GradingQueue $queue,
         private GradingState $state,
         private SubmissionWindow $window,
@@ -30,11 +33,12 @@ final readonly class QueueList
     ) {}
 
     /**
+     * @param  list<int>|null  $within  the people of the chosen group, or null for everyone
      * @return array{rows: list<QueueRowData>, total: int}
      */
-    public function page(OpenAssignment $open, bool $hasPoints, QueueFilterData $filter): array
+    public function page(OpenAssignment $open, bool $hasPoints, QueueFilterData $filter, ?array $within): array
     {
-        $ids = $this->queue->studentIds($open->assignment, $hasPoints, $filter->filter, $filter->sort);
+        $ids = $this->queue->studentIds($open->assignment, $hasPoints, $filter->filter, $filter->sort, $within);
 
         if ($filter->sort === QueueSort::Name) {
             $page = $this->users->page($ids, $filter->search ?? '', $filter->page, self::PER_PAGE);
@@ -53,9 +57,9 @@ final readonly class QueueList
      *
      * @return array{position: int|null, total: int, previous: int|null, next: int|null}
      */
-    public function around(Assignment $assignment, bool $hasPoints, QueueFilterData $filter, int $studentId): array
+    public function around(OpenAssignment $open, bool $hasPoints, QueueFilterData $filter, int $studentId): array
     {
-        $ids = $this->order($assignment, $hasPoints, $filter);
+        $ids = $this->order($open, $hasPoints, $filter);
         $index = array_search($studentId, $ids, true);
 
         return [
@@ -71,9 +75,11 @@ final readonly class QueueList
      *
      * @return list<int> student ids
      */
-    private function order(Assignment $assignment, bool $hasPoints, QueueFilterData $filter): array
+    private function order(OpenAssignment $open, bool $hasPoints, QueueFilterData $filter): array
     {
-        $ids = $this->queue->studentIds($assignment, $hasPoints, $filter->filter, $filter->sort);
+        // Two queries, only for those who came from the list of one group.
+        $within = $filter->group === null ? null : $this->groups->choose($open->course, $this->user->id(), $filter->group)->userIds;
+        $ids = $this->queue->studentIds($open->assignment, $hasPoints, $filter->filter, $filter->sort, $within);
 
         return $filter->sort === QueueSort::Name ? $this->inNameOrder($ids, $filter) : $this->search($ids, $filter);
     }

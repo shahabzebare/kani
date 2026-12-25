@@ -11,9 +11,9 @@ use Modules\Courses\Data\CourseGroupData;
 use Modules\Courses\Data\GroupChoice;
 use Modules\Courses\Data\GroupPickerData;
 use Modules\Courses\Models\CourseGroup;
-use Modules\Courses\Models\CourseGroupMember;
 use Modules\Courses\Models\CourseMember;
 use Modules\Users\Enums\Ability;
+use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 final readonly class EloquentCourseGroups implements CourseGroups
 {
@@ -44,16 +44,21 @@ final readonly class EloquentCourseGroups implements CourseGroups
         );
     }
 
+    public function limitTo(CourseAccessData $course, int $userId, ?int $groupId): ?array
+    {
+        return $groupId === null ? null : $this->choose($course, $userId, $groupId)->userIds ?? throw new NotFoundHttpException;
+    }
+
     public function idsByUser(int $courseId, array $userIds): array
     {
         $found = [];
         $rows = CourseMember::query()->inCourse($courseId)->enrolled()->whereIntegerInRaw('user_id', $userIds)
-            ->joinSub(CourseGroupMember::query()->inCourse($courseId)->select('group_id', 'course_member_id'), 'g', 'g.course_member_id', '=', 'course_members.id')
+            ->joinGroups($courseId)
             ->orderBy('group_id')
             ->get(['user_id', 'group_id']);
 
         foreach ($rows as $row) {
-            $found[$row->user_id][] = $row->group_id ?? 0;
+            $found[$row->user_id][] = $row->group_id;
         }
 
         return $found;
@@ -64,6 +69,17 @@ final readonly class EloquentCourseGroups implements CourseGroups
         $members = CourseMember::query()->inCourse($courseId)->enrolled();
 
         return ($groupId === GroupChoice::NO_GROUP ? $members->withoutGroup() : $members->inGroup($groupId))->orderBy('user_id')->userIds();
+    }
+
+    public function names(array $groupIds): array
+    {
+        $names = [];
+
+        foreach ($groupIds === [] ? [] : CourseGroup::query()->whereKey($groupIds)->get(['id', 'name']) as $group) {
+            $names[$group->id] = $group->name;
+        }
+
+        return $names;
     }
 
     /**

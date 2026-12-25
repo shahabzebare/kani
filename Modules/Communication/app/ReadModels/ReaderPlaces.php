@@ -17,7 +17,10 @@ use Modules\Users\Data\Reach;
  */
 final readonly class ReaderPlaces
 {
-    public function __construct(private OrgUnitDirectory $orgUnits) {}
+    public function __construct(
+        private OrgUnitDirectory $orgUnits,
+        private OwnGroups $ownGroups,
+    ) {}
 
     public function of(int $userId): Readership
     {
@@ -58,6 +61,7 @@ final readonly class ReaderPlaces
             studentUnitIds: $this->withAncestors($studentUnits, $units),
             staffUnitIds: $this->withAncestors([...$staffUnits, ...array_values(array_filter($roles, is_int(...)))], $units),
             isStaff: $staffCourses !== [] || $roles !== [],
+            ownGroups: $this->ownGroups->of($userId),
         );
     }
 

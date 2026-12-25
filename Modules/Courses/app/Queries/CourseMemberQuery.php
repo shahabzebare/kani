@@ -53,6 +53,19 @@ final class CourseMemberQuery extends Builder
         return $this->whereIn('id', CourseGroupMember::query()->inGroup($groupId)->select('course_member_id'));
     }
 
+    public function notInGroup(int $groupId): self
+    {
+        return $this->whereNotIn('id', CourseGroupMember::query()->inGroup($groupId)->select('course_member_id'));
+    }
+
+    /**
+     * One row for each group that a member is in, with its group_id.
+     */
+    public function joinGroups(int $courseId): self
+    {
+        return $this->joinSub(CourseGroupMember::query()->inCourse($courseId)->select('group_id', 'course_member_id'), 'g', 'g.course_member_id', '=', 'course_members.id');
+    }
+
     public function withoutGroup(): self
     {
         return $this->whereNotExists(CourseGroupMember::query()->whereColumn('course_member_id', 'course_members.id'));

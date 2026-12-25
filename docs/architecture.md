@@ -84,7 +84,7 @@ The type then appears in "Add content", on the course page, in the recycle bin a
 
 - `of($courseId)` lists the groups, for a form where a teacher picks one.
 - `memberIds($courseId, $groupId)` says who is in a group, and `idsByUser($courseId, $userIds)` which groups each person is in. Each costs one query for a whole class. Combine the ids with your own list of people, because a group also holds suspended members, teachers and assistants.
-- `choose($access, $userId, $groupId)` limits a list on a page to one group. Read `?group=` from the address, use `among()` on the ids of your list, and give the page the `picker` for `GroupSelect` from "@/ui". An action on "everyone in the list" must take the same group.
+- `choose($access, $userId, $groupId)` limits a list on a page to one group. Read `?group=` from the address, use `among()` on the ids of your list, and give the page the `picker` for `GroupSelect` from "@/ui". An action on "everyone in the list", such as an export, takes the same group and asks `limitTo()`, which answers 404 when the group is gone.
 
 A table that points to a group stores `group_id` and `course_id` and refers to `course_groups (id, course_id)`, so that it can't name the group of another course. Teachers can delete a group at any time, so decide what your rows do then. Members change every day: look them up when you need them and don't keep a copy.
 
