@@ -37,9 +37,10 @@ final readonly class GradebookSheet
     ) {}
 
     /**
+     * @param  list<int>|null  $within  limits the students to the people of a group
      * @return string the path of a temporary file. Delete it after sending it.
      */
-    public function write(GradebookOutline $outline, bool $isIdentified): string
+    public function write(GradebookOutline $outline, bool $isIdentified, ?array $within): string
     {
         $path = sys_get_temp_dir().'/'.Str::uuid()->toString().'.xlsx';
         $writer = new Writer(new Options(DEFAULT_COLUMN_WIDTH: 14));
@@ -63,7 +64,7 @@ final readonly class GradebookSheet
             __('grades.export.running'), __('grades.export.official'), __('grades.export.letter'), __('grades.export.result'),
         ])));
 
-        $ids = $this->roster->activeIds($outline->gradebook->course_id);
+        $ids = $this->roster->activeIds($outline->gradebook->course_id, $within);
 
         for ($page = 1; ($page - 1) * self::AT_ONCE < count($ids); $page++) {
             foreach ($this->rows->of($outline, $this->users->page($ids, page: $page, perPage: self::AT_ONCE)->people, $isIdentified) as $row) {

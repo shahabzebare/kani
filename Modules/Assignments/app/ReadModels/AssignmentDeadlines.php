@@ -20,21 +20,23 @@ use Modules\Courses\Enums\MemberStatus;
  */
 final readonly class AssignmentDeadlines implements ProvidesDeadlines
 {
-    private const string COLUMNS = 'a.id, a.course_id, i.title, a.due_at, a.cutoff_at, (a.accepts_files or a.accepts_text) as collects';
+    public function __construct(private ExtendedDates $dates) {}
 
     public function ofStudent(int $userId, array $courseIds, ?CarbonImmutable $from, ?CarbonImmutable $until): array
     {
-        $rows = $this->due($courseIds, $from, $until)
+        $rows = $this->assignments($courseIds)
+            ->leftJoinSub($this->dates->ofStudent($userId, $courseIds), 'x', 'x.assignment_id', '=', 'a.id')
+            ->tap(fn (Builder $query) => $this->within($query, ExtendedDates::DUE_AT, $from, $until))
             ->whereRaw('i.is_visible and s.is_visible')
             ->leftJoin('assignment_submissions as w', fn (JoinClause $join) => $join->on('w.assignment_id', 'a.id')->where('w.student_id', $userId)->whereRaw('w.is_latest'))
             ->leftJoin('assignment_grades as g', 'g.submission_id', 'w.id')
             ->leftJoin('assignment_participant_states as p', fn (JoinClause $join) => $join->on('p.assignment_id', 'a.id')->where('p.student_id', $userId))
             // Only a released grade counts, so that nothing here shows that a grade exists before its release.
-            ->selectRaw(self::COLUMNS.", coalesce(w.status = 'submitted', false) as submitted, g.released_at is not null as graded, p.locked_at is not null as locked")
+            ->selectRaw('a.id, a.course_id, i.title, '.ExtendedDates::DUE_AT.' as due_at, '.ExtendedDates::CUTOFF_AT." as cutoff_at, coalesce(x.due_at > a.due_at, false) as extended, (a.accepts_files or a.accepts_text) as collects, coalesce(w.status = 'submitted', false) as submitted, g.released_at is not null as graded, p.locked_at is not null as locked")
             ->get();
         $deadlines = [];
 
-        /** @var object{id: int, course_id: int, title: string, due_at: string, cutoff_at: string|null, collects: bool, submitted: bool, graded: bool, locked: bool} $row */
+        /** @var object{id: int, course_id: int, title: string, due_at: string, cutoff_at: string|null, extended: bool, collects: bool, submitted: bool, graded: bool, locked: bool} $row */
         foreach ($rows as $row) {
             $dueAt = CarbonImmutable::parse($row->due_at);
             $cutoffAt = $row->cutoff_at === null ? null : CarbonImmutable::parse($row->cutoff_at);
@@ -49,7 +51,7 @@ final readonly class AssignmentDeadlines implements ProvidesDeadlines
             };
 
             if ($status instanceof DeadlineStatus) {
-                $deadlines[] = new DeadlineData('assignment', $row->id, $row->course_id, $row->title, route('assignments.show', $row->id, false), $dueAt, DeadlineMoment::Due, $cutoffAt, $status);
+                $deadlines[] = new DeadlineData('assignment', $row->id, $row->course_id, $row->title, route('assignments.show', $row->id, false), $dueAt, DeadlineMoment::Due, $cutoffAt, $status, isExtended: $row->extended);
             }
         }
 
@@ -66,10 +68,11 @@ final readonly class AssignmentDeadlines implements ProvidesDeadlines
             ->groupBy('b.id')
             ->selectRaw('b.id, count(*) as submitted');
 
-        $rows = $this->due($courseIds, $from, $until)
+        $rows = $this->assignments($courseIds)
+            ->tap(fn (Builder $query) => $this->within($query, 'a.due_at', $from, $until))
             ->leftJoinSub($students, 'class', 'class.course_id', '=', 'a.course_id')
             ->leftJoinSub($work, 'work', 'work.id', '=', 'a.id')
-            ->selectRaw(self::COLUMNS.', coalesce(work.submitted, 0) as submitted, coalesce(class.students, 0) as students, (i.is_visible and s.is_visible) as visible')
+            ->selectRaw('a.id, a.course_id, i.title, a.due_at, a.cutoff_at, (a.accepts_files or a.accepts_text) as collects, coalesce(work.submitted, 0) as submitted, coalesce(class.students, 0) as students, (i.is_visible and s.is_visible) as visible')
             ->get();
         $deadlines = [];
 
@@ -96,22 +99,24 @@ final readonly class AssignmentDeadlines implements ProvidesDeadlines
     /**
      * @param  non-empty-list<int>  $courseIds
      */
-    private function due(array $courseIds, ?CarbonImmutable $from, ?CarbonImmutable $until): Builder
+    private function assignments(array $courseIds): Builder
     {
         return DB::table('assignments as a')
             ->join('content_items as i', 'i.id', '=', 'a.id')
             ->join('course_sections as s', 's.id', '=', 'i.section_id')
             ->whereIn('a.course_id', $courseIds)
             ->whereNotNull('a.due_at')
-            ->tap(fn (Builder $query) => $this->within($query, 'a.due_at', $from, $until))
             ->whereRaw('i.deleted_at is null and s.deleted_at is null');
     }
 
-    private function within(Builder $query, string $column, ?CarbonImmutable $from, ?CarbonImmutable $until): void
+    /**
+     * @param  literal-string  $dueAt
+     */
+    private function within(Builder $query, string $dueAt, ?CarbonImmutable $from, ?CarbonImmutable $until): void
     {
         $query
-            ->when($from, fn (Builder $query) => $query->where($column, '>=', $from))
-            ->when($until, fn (Builder $query) => $query->where($column, '<=', $until));
+            ->when($from, fn (Builder $query) => $query->whereRaw("{$dueAt} >= ?", [$from]))
+            ->when($until, fn (Builder $query) => $query->whereRaw("{$dueAt} <= ?", [$until]));
     }
 
     /**

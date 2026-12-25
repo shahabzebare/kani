@@ -8,6 +8,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 use Inertia\Inertia;
 use Inertia\Response;
+use Modules\Courses\Contracts\CourseGroups;
 use Modules\Courses\Contracts\CourseHeader;
 use Modules\Courses\Data\CourseAccessData;
 use Modules\Courses\Data\PageLinksData;
@@ -40,6 +41,7 @@ final readonly class GradesController
         private CourseHeader $header,
         private CurrentUser $user,
         private OutlineReader $outlines,
+        private CourseGroups $groups,
     ) {}
 
     public function index(Request $request, MyCourseGrades $grades): Response
@@ -62,18 +64,20 @@ final readonly class GradesController
         }
 
         $outline = $this->visits->outline($course);
-        $page = $people->page($outline, $access, $filter, self::PER_PAGE);
+        $choice = $this->groups->choose($access, $this->user->id(), $filter->group);
+        $page = $people->page($outline, $access, $filter, $choice, self::PER_PAGE);
 
         return Inertia::render('Grades::Gradebook', [
             'course' => $this->header->of($access),
             'gradebook' => $describe->describe($outline),
             'rows' => $page['rows'],
             'pages' => new PageLinksData($filter->page, self::PER_PAGE, $page['total']),
-            'filter' => ['search' => $filter->search],
+            'filter' => ['search' => $filter->search, 'group' => $choice->picker->selected],
+            'groups' => $choice->picker,
             'canEdit' => $access->can(Ability::EditGradebook),
             'canExport' => $access->can(Ability::ExportGradebook),
             // The page doesn't wait for this one.
-            'averages' => Inertia::defer(fn (): array => $averages->of($course)),
+            'averages' => Inertia::defer(fn (): array => $averages->of($course, $choice->userIds)),
         ]);
     }
 
@@ -98,10 +102,11 @@ final readonly class GradesController
         ]);
     }
 
-    public function export(int $course, GradebookSheet $sheet): BinaryFileResponse
+    public function export(int $course, PeopleFilterData $filter, GradebookSheet $sheet): BinaryFileResponse
     {
         $access = $this->visits->courseFor(Ability::ExportGradebook, $course);
-        $path = $sheet->write($this->visits->outline($course), $access->can(Ability::ViewMemberIdentity));
+        $within = $this->groups->limitTo($access, $this->user->id(), $filter->group);
+        $path = $sheet->write($this->visits->outline($course), $access->can(Ability::ViewMemberIdentity), $within);
         $name = Str::ascii($access->code);
 
         return response()->download($path, 'grades-'.preg_replace('/[^A-Za-z0-9]+/', '-', $name).'-'.now(config()->string('kani.time_zone'))->toDateString().'.xlsx', [

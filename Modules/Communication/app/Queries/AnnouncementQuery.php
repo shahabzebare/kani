@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Modules\Communication\Queries;
 
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Query\Builder as QueryBuilder;
 use Modules\Communication\Enums\AnnouncementScope;
 use Modules\Communication\Enums\AnnouncementStatus;
 use Modules\Communication\Enums\Audience;
@@ -61,6 +62,18 @@ final class AnnouncementQuery extends Builder
     }
 
     /**
+     * What a student may read in their courses.
+     *
+     * @param  QueryBuilder  $ownGroups  see OwnGroups
+     */
+    public function forStudent(QueryBuilder $ownGroups): self
+    {
+        return $this->where(fn (self $any): self => $any
+            ->forAudience(Audience::Everyone, Audience::Students)
+            ->orWhere(fn (self $query): self => $query->forAudience(Audience::Group)->whereIn('group_id', $ownGroups)));
+    }
+
+    /**
      * Those that are meant for a person, from all their courses and units.
      */
     public function addressedTo(Readership $reader): self
@@ -70,7 +83,7 @@ final class AnnouncementQuery extends Builder
             ->whereIntegerInRaw('course_id', $reader->staffCourseIds)
             ->orWhere(fn (self $query): self => $query
                 ->whereIntegerInRaw('course_id', $reader->studentCourseIds)
-                ->forAudience(Audience::Everyone, Audience::Students))
+                ->forStudent($reader->ownGroups))
             ->orWhere(fn (self $query): self => $query
                 ->whereIntegerInRaw('org_unit_id', $reader->studentUnitIds)
                 ->forAudience(Audience::Everyone, Audience::Students))

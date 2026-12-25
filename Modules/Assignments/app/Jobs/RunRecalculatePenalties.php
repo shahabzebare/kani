@@ -14,18 +14,23 @@ final class RunRecalculatePenalties implements ShouldBeUniqueUntilProcessing, Sh
 {
     use Queueable;
 
-    public function __construct(public readonly int $assignmentId)
-    {
+    /**
+     * @param  list<int>|null  $studentIds  null for everyone
+     */
+    public function __construct(
+        public readonly int $assignmentId,
+        public readonly ?array $studentIds = null,
+    ) {
         $this->onQueue(Queue::Grades);
     }
 
     public function uniqueId(): string
     {
-        return (string) $this->assignmentId;
+        return $this->studentIds === null ? (string) $this->assignmentId : $this->assignmentId.':'.hash('xxh128', implode(',', $this->studentIds));
     }
 
     public function handle(RecalculatePenalties $action): void
     {
-        $action->handle($this->assignmentId);
+        $action->handle($this->assignmentId, $this->studentIds);
     }
 }

@@ -7,6 +7,7 @@ import type { PickedQuestion } from '../../../Modules/Quizzes/resources/js/compo
 import type { AttemptRow, QuizFacts, QuizItem, ReviewQuestion } from '../../../Modules/Quizzes/resources/js/components/types';
 import type { AttemptPage } from '../../../Modules/Quizzes/resources/js/exam/types';
 import Attempt from '../../../Modules/Quizzes/resources/js/pages/Attempt';
+import Extensions from '../../../Modules/Quizzes/resources/js/pages/Extensions';
 import Grading from '../../../Modules/Quizzes/resources/js/pages/Grading';
 import Layout from '../../../Modules/Quizzes/resources/js/pages/Layout';
 import Quiz from '../../../Modules/Quizzes/resources/js/pages/Quiz';
@@ -14,7 +15,7 @@ import QuizForm from '../../../Modules/Quizzes/resources/js/pages/QuizForm';
 import Receipt from '../../../Modules/Quizzes/resources/js/pages/Receipt';
 import Results from '../../../Modules/Quizzes/resources/js/pages/Results';
 import Review from '../../../Modules/Quizzes/resources/js/pages/Review';
-import { sample, type TextKey } from '../text';
+import { groupPicker, sample, type TextKey } from '../text';
 import { bankCategories, courseWithBank } from './Questions';
 
 const minute = 60_000;
@@ -31,6 +32,7 @@ const facts: QuizFacts = {
     opensAt: '2026-12-22T06:00:00Z',
     closesAt: '2027-01-05T18:00:00Z',
     timeLimit: 30,
+    isExtended: false,
     attemptsAllowed: 2,
     gradeMethod: 'highest',
     navigation: 'free',
@@ -165,11 +167,39 @@ export function QuizForStaff(): ReactNode {
     );
 }
 
+export function quizExtensionsProps(locale: Locale): ComponentProps<typeof Extensions> {
+    const by = { savedBy: sample(locale, 'rezan'), savedAt: '2026-12-21T10:15:00+03:00' };
+
+    return {
+        course: courseWithBank(locale),
+        item: item(locale),
+        times: { opensAt: facts.opensAt, closesAt: facts.closesAt, timeLimit: facts.timeLimit },
+        holdsAnswers: true,
+        groups: [{ id: 2, name: sample(locale, 'lab2') }],
+        chosen: [],
+        pages: { page: 1, perPage: 50, total: 2 },
+        extensions: [
+            {
+                id: 2, studentId: null, groupId: 2, name: sample(locale, 'lab2'), initials: null, studentNumber: null, reason: sample(locale, 'powerCut'), ...by,
+                opensAt: null, closesAt: '2027-01-07T18:00:00Z', opensAtLocal: null, closesAtLocal: '2027-01-07T21:00', extraMinutes: null,
+            },
+            {
+                id: 1, studentId: 4, groupId: null, name: sample(locale, 'dilshad'), initials: sample(locale, 'dilshad').slice(0, 1), studentNumber: '20261004', reason: sample(locale, 'medicalReport'), ...by,
+                opensAt: null, closesAt: null, opensAtLocal: null, closesAtLocal: null, extraMinutes: 15,
+            },
+        ],
+    };
+}
+
+export function QuizExtensions(): ReactNode {
+    return <Extensions {...quizExtensionsProps(useLocale().locale)} />;
+}
+
 export function QuizReceipt(): ReactNode {
     const { locale } = useLocale();
 
     return (
-        <Receipt title={sample(locale, 'quiz4')} quizId={7} isPreview={false} attempt={attempt} maxPoints={20} review="exam" closesAt="2026-12-22T09:00:00Z" answered={5} total={6} questions={reviewed(locale)} />
+        <Receipt title={sample(locale, 'quiz4')} quizId={7} isPreview={false} attempt={attempt} maxPoints={20} review="exam" closesAt="2026-12-22T09:00:00Z" answersFrom={null} answered={5} total={6} questions={reviewed(locale)} />
     );
 }
 
@@ -218,6 +248,7 @@ export function QuizResults(): ReactNode {
             ]}
             pages={{ page: 1, perPage: 50, total: 3 }}
             search=""
+            groups={groupPicker(locale)}
         />
     );
 }
@@ -257,6 +288,7 @@ export function MarkingQueue(): ReactNode {
             isAll={false}
             answers={essay.map((answer) => ({ attemptId: 3, name: null, code: '7KQ2', answer: { ...answer, mark: null, result: 'needs_grading', comment: null } }))}
             pages={{ page: 1, perPage: 20, total: 12 }}
+            groups={groupPicker(locale)}
         />
     );
 }

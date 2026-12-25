@@ -22,6 +22,8 @@ final class AssignmentData extends Data
         public readonly ?CarbonImmutable $opensAt,
         public readonly ?CarbonImmutable $dueAt,
         public readonly ?CarbonImmutable $cutoffAt,
+        /** The dates are those of a student with more time than the class. */
+        public readonly bool $isExtended,
         public readonly bool $acceptsFiles,
         public readonly bool $acceptsText,
         public readonly int $maxFiles,

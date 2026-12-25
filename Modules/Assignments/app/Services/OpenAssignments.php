@@ -24,6 +24,7 @@ final readonly class OpenAssignments
         private CurrentUser $user,
         private CourseAccess $access,
         private CourseMembers $members,
+        private StudentDates $dates,
     ) {}
 
     public function open(int $itemId): OpenAssignment
@@ -32,7 +33,19 @@ final readonly class OpenAssignments
 
         throw_unless($found instanceof ItemAccessData && $found->item->type === 'assignment', NotFoundHttpException::class);
 
-        return new OpenAssignment(Assignment::query()->findOrFail($itemId), $found->item, $found->course);
+        $open = new OpenAssignment(Assignment::query()->findOrFail($itemId), $found->item, $found->course);
+
+        return $found->course->role === CourseRole::Student ? $this->asStudent($open, $this->user->id()) : $open;
+    }
+
+    /**
+     * The same assignment with the dates of one student.
+     */
+    public function asStudent(OpenAssignment $open, int $studentId): OpenAssignment
+    {
+        $own = $this->dates->of($open->assignment, $studentId);
+
+        return new OpenAssignment($own, $open->item, $open->course, $own !== $open->assignment);
     }
 
     public function openFor(Ability $ability, int $itemId): OpenAssignment

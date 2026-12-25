@@ -22,6 +22,8 @@ final class QueueRowData extends Data
         public readonly GradingStatus $status,
         public readonly ?CarbonImmutable $submittedAt,
         public readonly int $lateBySeconds,
+        /** The student's own due date, for somebody with more time. */
+        public readonly ?CarbonImmutable $extendedUntil,
         /** Handed in again after it was graded. */
         public readonly bool $isResubmitted,
         public readonly int $fileCount,

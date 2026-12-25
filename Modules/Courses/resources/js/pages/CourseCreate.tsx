@@ -1,9 +1,8 @@
 import { Head, useForm } from '@inertiajs/react';
 import { useState, type ReactNode } from 'react';
 
-import { Breadcrumbs, Button, ButtonLink, Card, Form, PageHeader, Row, Stack, TextField } from '@/ui';
+import { Breadcrumbs, Button, ButtonLink, Card, Form, PageHeader, PeoplePicker, Row, Stack, TextField, type Person } from '@/ui';
 
-import { PeoplePicker, type Person } from '../components/PeoplePicker';
 import { SettingsFields, type Settings } from '../components/SettingsFields';
 import type { OrgUnit, Term } from '../components/types';
 import { useCourseT } from '../components/words';

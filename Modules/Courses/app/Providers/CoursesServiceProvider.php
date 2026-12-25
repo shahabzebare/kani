@@ -15,6 +15,7 @@ use Modules\Courses\Contracts\ActivityType;
 use Modules\Courses\Contracts\ContentFiles;
 use Modules\Courses\Contracts\CourseAccess;
 use Modules\Courses\Contracts\CourseContents;
+use Modules\Courses\Contracts\CourseGroups;
 use Modules\Courses\Contracts\CourseHeader;
 use Modules\Courses\Contracts\CourseMembers;
 use Modules\Courses\Contracts\OwnCourses;
@@ -29,6 +30,7 @@ use Modules\Courses\Services\CourseTabs;
 use Modules\Courses\Services\CurrentCourses;
 use Modules\Courses\Services\EloquentCourseAccess;
 use Modules\Courses\Services\EloquentCourseContents;
+use Modules\Courses\Services\EloquentCourseGroups;
 use Modules\Courses\Services\EloquentCourseMembers;
 use Modules\Courses\Services\LinkedContentFiles;
 use Modules\Courses\Services\StudentSystemCourses;
@@ -47,6 +49,7 @@ final class CoursesServiceProvider extends ServiceProvider
         ContentFiles::class => LinkedContentFiles::class,
         CourseAccess::class => EloquentCourseAccess::class,
         CourseContents::class => EloquentCourseContents::class,
+        CourseGroups::class => EloquentCourseGroups::class,
         CourseHeader::class => TabbedCourseHeader::class,
         CourseMembers::class => EloquentCourseMembers::class,
         OwnCourses::class => CurrentCourses::class,

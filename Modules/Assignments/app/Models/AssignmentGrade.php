@@ -9,7 +9,6 @@ use Illuminate\Database\Eloquent\Attributes\UseEloquentBuilder;
 use Illuminate\Database\Eloquent\Attributes\UseFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Modules\Assignments\Database\Factories\AssignmentGradeFactory;
 use Modules\Assignments\Queries\AssignmentGradeQuery;
 
@@ -30,7 +29,6 @@ use Modules\Assignments\Queries\AssignmentGradeQuery;
  * @property-read CarbonImmutable|null $graded_at
  * @property-read CarbonImmutable|null $released_at null while the student can't see it
  * @property-read int $version
- * @property-read AssignmentSubmission $submission
  *
  * @method static AssignmentGradeQuery query()
  */
@@ -40,14 +38,6 @@ final class AssignmentGrade extends Model
 {
     /** @use HasFactory<AssignmentGradeFactory> */
     use HasFactory;
-
-    /**
-     * @return BelongsTo<AssignmentSubmission, $this>
-     */
-    public function submission(): BelongsTo
-    {
-        return $this->belongsTo(AssignmentSubmission::class, 'submission_id');
-    }
 
     /**
      * @return array<string, string>

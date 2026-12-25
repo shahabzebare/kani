@@ -10,6 +10,7 @@ use Illuminate\Queue\InteractsWithQueue;
 use Modules\Assignments\Enums\ReminderType;
 use Modules\Assignments\Events\DeadlineReminderDue;
 use Modules\Assignments\Events\DueDateMovedEarlier;
+use Modules\Assignments\Events\ExtensionGranted;
 use Modules\Assignments\Events\GradesReleased;
 use Modules\Assignments\Events\WorkReturned;
 use Modules\Assignments\Events\WorkSubmitted;
@@ -55,6 +56,11 @@ final class AssignmentNotices implements ShouldQueue
     public function earlier(DueDateMovedEarlier $event): void
     {
         $this->tell('assignment.deadline_changed_earlier', $this->thisTime(), $event->assignmentId, $event->studentIds, ['due' => $event->dueAt], $event->actorId);
+    }
+
+    public function extended(ExtensionGranted $event): void
+    {
+        $this->tell('assignment.extension_granted', $this->thisTime(), $event->assignmentId, $event->studentIds, ['due' => $event->dueAt], $event->actorId);
     }
 
     public function submitted(WorkSubmitted $event): void

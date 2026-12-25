@@ -9,6 +9,7 @@ use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
 use Modules\Courses\Contracts\CourseHeader;
+use Modules\Courses\Enums\CourseRole;
 use Modules\Grades\Contracts\ActivityColumns;
 use Modules\Quizzes\Actions\SaveQuiz;
 use Modules\Quizzes\Data\QuizFormData;
@@ -19,6 +20,7 @@ use Modules\Quizzes\Services\CampusClock;
 use Modules\Quizzes\Services\OwnAttempts;
 use Modules\Quizzes\Services\QuizFacts;
 use Modules\Quizzes\Services\QuizVisits;
+use Modules\Quizzes\Services\StudentTimes;
 use Modules\Users\Contracts\CurrentUser;
 use Modules\Users\Enums\Ability;
 
@@ -32,16 +34,17 @@ final readonly class QuizController
         private CampusClock $clock,
     ) {}
 
-    public function show(int $quiz, QuizFacts $facts, OwnAttempts $attempts, AttemptBuilder $builder): Response
+    public function show(int $quiz, QuizFacts $facts, OwnAttempts $attempts, AttemptBuilder $builder, StudentTimes $times): Response
     {
         $access = $this->visits->open($quiz);
         $found = Quiz::query()->with(['sections', 'slots'])->findOrFail($quiz);
         $isStaff = $access->course->can(Ability::PreviewQuizzes);
+        $own = $access->course->role === CourseRole::Student ? $times->of($found, $this->user->id()) : $found;
 
         return Inertia::render('Quizzes::Quiz', [
             'course' => $this->header->of($access->course),
             'item' => $access->item,
-            'facts' => $facts->of($found),
+            'facts' => $facts->of($own, isExtended: $own !== $found),
             'attempts' => $access->course->can(Ability::AttemptQuizzes) ? $attempts->of($found, $this->user->id()) : null,
             'staff' => $isStaff ? [
                 'problem' => $this->problem($builder, $found),

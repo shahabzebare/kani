@@ -16,6 +16,7 @@ use Modules\Notifications\Data\NotificationData;
 use Modules\Notifications\Services\FindSubject;
 use Modules\Quizzes\Events\AttemptSubmitted;
 use Modules\Quizzes\Events\QuizRescheduled;
+use Modules\Quizzes\Events\StudentTimesChanged;
 
 #[\Illuminate\Queue\Attributes\Queue(Queue::Notifications->value)]
 final class QuizNotices implements ShouldQueue
@@ -47,7 +48,20 @@ final class QuizNotices implements ShouldQueue
         $isOver = $event->closesAt?->isPast() === true;
 
         if ($isSoon && ! $isOver) {
-            $this->tell('quiz.time_changed', (string) $this->job?->uuid(), $event->quizId, $this->members->activeIds($event->courseId, CourseRole::Student), [
+            $this->tell('quiz.time_changed', (string) $this->job?->uuid(), $event->quizId, array_values(array_diff($this->members->activeIds($event->courseId, CourseRole::Student), $event->extendedUserIds)), [
+                'opens' => $event->opensAt ?? '–',
+                'closes' => $event->closesAt ?? '–',
+            ], $event->actorId);
+        }
+    }
+
+    /**
+     * Always, also far ahead: it is about this student and not about the class.
+     */
+    public function ownTimes(StudentTimesChanged $event): void
+    {
+        if ($event->closesAt?->isPast() !== true) {
+            $this->tell('quiz.time_changed', (string) $this->job?->uuid(), $event->quizId, $event->userIds, [
                 'opens' => $event->opensAt ?? '–',
                 'closes' => $event->closesAt ?? '–',
             ], $event->actorId);

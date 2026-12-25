@@ -9,6 +9,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 use Modules\Communication\Data\AnnouncementFormData;
 use Modules\Communication\Enums\AnnouncementStatus;
+use Modules\Communication\Enums\Audience;
 use Modules\Communication\Enums\PublishMode;
 use Modules\Communication\Models\Announcement;
 use Modules\Communication\Models\AnnouncementRevision;
@@ -16,12 +17,15 @@ use Modules\Communication\Services\AnnouncementFiles;
 use Modules\Communication\Services\AnnouncementPlace;
 use Modules\Communication\Services\CampusClock;
 use Modules\Communication\Services\WrittenText;
+use Modules\Courses\Contracts\CourseGroups;
+use Modules\Courses\Data\CourseGroupData;
 
 final readonly class SaveAnnouncement
 {
     public function __construct(
         private AnnouncementFiles $files,
         private CampusClock $clock,
+        private CourseGroups $groups,
         private WrittenText $text,
     ) {}
 
@@ -89,6 +93,7 @@ final readonly class SaveAnnouncement
             'course_id' => $place->courseId,
             'org_unit_id' => $place->orgUnitId,
             'audience' => $form->audience,
+            'group_id' => $this->groupId($form, $place),
             'is_urgent' => $form->isUrgent,
             'publish_at' => $publishAt,
             ...match ($form->publish) {
@@ -102,6 +107,21 @@ final readonly class SaveAnnouncement
                 ],
             },
         ];
+    }
+
+    /**
+     * @throws ValidationException when the course has no such group
+     */
+    private function groupId(AnnouncementFormData $form, AnnouncementPlace $place): ?int
+    {
+        if ($form->audience !== Audience::Group) {
+            return null;
+        }
+
+        $groups = $place->courseId === null ? [] : $this->groups->of($place->courseId);
+
+        return array_find($groups, fn (CourseGroupData $group): bool => $group->id === $form->groupId)->id
+            ?? throw ValidationException::withMessages(['groupId' => __('announcements.form.group_gone')]);
     }
 
     private function assertUrgentLeft(int $courseId, ?int $id, CarbonImmutable $now): void

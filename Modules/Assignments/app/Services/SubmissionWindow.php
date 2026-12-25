@@ -10,6 +10,8 @@ use Modules\Assignments\Models\AssignmentSubmission;
 
 /**
  * When a student may work on a submission, and when it counts as late. The only place that reads an assignment's dates.
+ *
+ * For one student, pass the assignment that StudentDates gives. It has the dates of their extension.
  */
 final readonly class SubmissionWindow
 {

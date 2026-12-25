@@ -5,16 +5,19 @@ declare(strict_types=1);
 namespace Modules\Quizzes\Providers;
 
 use Illuminate\Console\Scheduling\Schedule;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\ServiceProvider;
 use Modules\Courses\Contracts\ActivityType;
 use Modules\Courses\Contracts\ProvidesDeadlines;
 use Modules\Courses\Contracts\ProvidesWaitingWork;
+use Modules\Courses\Events\GroupMembersChanged;
 use Modules\Questions\Contracts\UsesQuestions;
 use Modules\Quizzes\Jobs\RunDeleteOldPreviews;
 use Modules\Quizzes\Jobs\RunFlushAnswers;
 use Modules\Quizzes\Jobs\RunRecoverAttempts;
 use Modules\Quizzes\Jobs\RunReleaseMarks;
 use Modules\Quizzes\Jobs\RunSweepDeadlines;
+use Modules\Quizzes\Listeners\RescheduleGroupMembers;
 use Modules\Quizzes\ReadModels\QuizDeadlines;
 use Modules\Quizzes\ReadModels\QuizQuestionUses;
 use Modules\Quizzes\ReadModels\WaitingAnswers;
@@ -35,6 +38,7 @@ final class QuizzesServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        Event::listen(GroupMembersChanged::class, RescheduleGroupMembers::class);
         $this->loadRoutesFrom(__DIR__.'/../../routes/exam.php');
 
         $this->callAfterResolving(Schedule::class, function (Schedule $schedule): void {

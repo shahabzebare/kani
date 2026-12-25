@@ -12,6 +12,9 @@ use Illuminate\Contracts\Events\ShouldDispatchAfterCommit;
  */
 final readonly class QuizRescheduled implements ShouldDispatchAfterCommit
 {
+    /**
+     * @param  list<int>  $extendedUserIds  students with an extension. StudentTimesChanged tells them, if their times changed
+     */
     public function __construct(
         public int $courseId,
         public int $quizId,
@@ -20,5 +23,6 @@ final readonly class QuizRescheduled implements ShouldDispatchAfterCommit
         public ?CarbonImmutable $closesAt,
         /** When it would have opened before the change. */
         public ?CarbonImmutable $openedAt,
+        public array $extendedUserIds = [],
     ) {}
 }

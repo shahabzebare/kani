@@ -7,6 +7,7 @@ namespace Modules\Grades\Http\Controllers;
 use Illuminate\Http\JsonResponse;
 use Inertia\Inertia;
 use Inertia\Response;
+use Modules\Courses\Contracts\CourseGroups;
 use Modules\Courses\Contracts\CourseHeader;
 use Modules\Courses\Data\PageLinksData;
 use Modules\Grades\Actions\ChangeEntry;
@@ -36,12 +37,13 @@ final readonly class MarkController
     /**
      * One column with every student, which is how phones show the gradebook.
      */
-    public function index(int $course, int $column, PeopleFilterData $filter, CourseHeader $header, DescribeGradebook $describe): Response
+    public function index(int $course, int $column, PeopleFilterData $filter, CourseGroups $groups, CourseHeader $header, DescribeGradebook $describe): Response
     {
         $access = $this->visits->courseFor(Ability::ViewGradebook, $course);
         $outline = $this->visits->outline($course);
         abort_unless(isset($outline->items[$column]), 404);
-        $page = $this->people->page($outline, $access, $filter, GradesController::PER_PAGE);
+        $choice = $groups->choose($access, $this->user->id(), $filter->group);
+        $page = $this->people->page($outline, $access, $filter, $choice, GradesController::PER_PAGE);
 
         return Inertia::render('Grades::Column', [
             'course' => $header->of($access),
@@ -49,7 +51,8 @@ final readonly class MarkController
             'columnId' => $column,
             'rows' => $page['rows'],
             'pages' => new PageLinksData($filter->page, GradesController::PER_PAGE, $page['total']),
-            'filter' => ['search' => $filter->search],
+            'filter' => ['search' => $filter->search, 'group' => $choice->picker->selected],
+            'groups' => $choice->picker,
             'canEdit' => $access->can(Ability::EditGradebook),
         ]);
     }

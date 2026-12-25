@@ -11,6 +11,8 @@ final class PeopleFilterData extends Data
 {
     public function __construct(
         public readonly ?string $search = null,
+        /** Null for everyone, GroupChoice::NO_GROUP for students without a group. */
+        public readonly ?int $group = null,
         #[Min(1)]
         public readonly int $page = 1,
     ) {}

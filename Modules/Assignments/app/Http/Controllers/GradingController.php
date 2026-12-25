@@ -37,7 +37,7 @@ final readonly class GradingController
 
         return Inertia::render('Assignments::Grader', [
             'course' => $header->of($open->course),
-            ...$page->props($open, $student, $filter),
+            ...$page->props($this->assignments->asStudent($open, $student), $student, $filter),
         ]);
     }
 
@@ -47,7 +47,7 @@ final readonly class GradingController
         $this->assignments->assertStudent($open, $student);
         $maxPoints = $gradebook->maxPoints($item);
         // Asked first, because this student may leave a list such as "Needs grading" with this grade.
-        $next = $form->next ? $list->around($open->assignment, $maxPoints !== null, $filter, $student)['next'] : $student;
+        $next = $form->next ? $list->around($open, $maxPoints !== null, $filter, $student)['next'] : $student;
 
         $saveGrade->handle(
             $open->assignment,

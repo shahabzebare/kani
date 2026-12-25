@@ -19,6 +19,7 @@
     "dashboard.due": "Due :time",
     "dashboard.due_soon": "Due soon",
     "dashboard.expected": "Due in my courses",
+    "dashboard.extended": "Extended",
     "dashboard.good_afternoon": "Good afternoon, :name",
     "dashboard.good_evening": "Good evening, :name",
     "dashboard.good_morning": "Good morning, :name",

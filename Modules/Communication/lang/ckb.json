@@ -1,5 +1,6 @@
 {
     "announcements.audience.everyone": "هەمووان",
+    "announcements.audience.group": "یەک گرووپ",
     "announcements.audience.staff": "تەنها ستاف",
     "announcements.audience.students": "تەنها خوێندکاران",
     "announcements.delete_text": "کەس ناتوانێت بیکاتەوە. ئەو نامانەی پێشتر نێردراون لای خەڵک دەمێننەوە.",
@@ -10,6 +11,7 @@
     "announcements.empty_text": "ڕاگەیاندنە نوێیەکان لێرە دەردەکەون.",
     "announcements.form.audience": "خوێنەران",
     "announcements.form.edit": "دەستکاریی ڕاگەیاندن",
+    "announcements.form.group_gone": "گرووپێکی ئەم کۆرسە هەڵبژێرە.",
     "announcements.form.in_the_past": "کاتێک لە داهاتوو هەڵبژێرە.",
     "announcements.form.is_published": "ئەمە پێشتر بڵاو کراوەتەوە",
     "announcements.form.is_published_text": "خوێنەران گۆڕانکارییەکانت و وشەی «دەستکاری کرا» دەبینن. نامەی نوێیان بۆ ناچێت.",
@@ -32,6 +34,7 @@
     "announcements.form.urgent_teachers": "تەنها مامۆستایان دەتوانن ڕاگەیاندن وەک بەپەلە نیشان بکەن.",
     "announcements.form.when": "کەی",
     "announcements.form.zone": "کاتەکان بەپێی کاتی زانکۆن، :zone.",
+    "announcements.group_deleted": "گرووپی سڕاوە",
     "announcements.is_draft": "ئەمە ڕەشنووسە",
     "announcements.is_planned": "ئەمە هێشتا بڵاو نەکراوەتەوە",
     "announcements.new": "ڕاگەیاندنی نوێ",
