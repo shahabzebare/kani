@@ -14,7 +14,7 @@ import QuizForm from '../../../Modules/Quizzes/resources/js/pages/QuizForm';
 import Receipt from '../../../Modules/Quizzes/resources/js/pages/Receipt';
 import Results from '../../../Modules/Quizzes/resources/js/pages/Results';
 import Review from '../../../Modules/Quizzes/resources/js/pages/Review';
-import { sample, type TextKey } from '../text';
+import { groupPicker, sample, type TextKey } from '../text';
 import { bankCategories, courseWithBank } from './Questions';
 
 const minute = 60_000;
@@ -218,6 +218,7 @@ export function QuizResults(): ReactNode {
             ]}
             pages={{ page: 1, perPage: 50, total: 3 }}
             search=""
+            groups={groupPicker(locale)}
         />
     );
 }
@@ -257,6 +258,7 @@ export function MarkingQueue(): ReactNode {
             isAll={false}
             answers={essay.map((answer) => ({ attemptId: 3, name: null, code: '7KQ2', answer: { ...answer, mark: null, result: 'needs_grading', comment: null } }))}
             pages={{ page: 1, perPage: 20, total: 12 }}
+            groups={groupPicker(locale)}
         />
     );
 }

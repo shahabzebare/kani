@@ -50,6 +50,7 @@ function announcement(locale: Locale, changes: Partial<AnnouncementInfo> = {}): 
         place: null,
         author: person(locale, 'rezan'),
         audience: 'everyone',
+        group: null,
         status: 'published',
         isUrgent: false,
         isPinned: false,
@@ -91,7 +92,7 @@ export function NewsOfCourse(): ReactNode {
             announcements={[announcement(locale, { isPinned: true }), announcement(locale, { id: 2, title: sample(locale, 'slides'), excerpt: sample(locale, 'readingText'), audience: 'staff' })]}
             pages={{ page: 1, perPage: 20, total: 42 }}
             notPublished={[
-                announcement(locale, { id: 3, title: sample(locale, 'reading'), excerpt: sample(locale, 'readingText'), status: 'scheduled', publishedAt: '2026-12-27T08:00:00+03:00' }),
+                announcement(locale, { id: 3, title: sample(locale, 'reading'), excerpt: sample(locale, 'readingText'), audience: 'group', group: sample(locale, 'lab1'), status: 'scheduled', publishedAt: '2026-12-27T08:00:00+03:00' }),
                 announcement(locale, { id: 4, title: sample(locale, 'video'), excerpt: sample(locale, 'readingText'), status: 'draft', publishedAt: null }),
             ]}
             createUrl="/announcement-form"
@@ -123,8 +124,9 @@ export function WriteAnnouncement(): ReactNode {
             action="/announcements"
             backUrl="/announcements"
             status={null}
-            values={{ title: '', body: '', audience: 'everyone', orgUnitId: null, isUrgent: false, publish: 'now', publishAt: null, pinnedUntil: null }}
+            values={{ title: '', body: '', audience: 'everyone', groupId: null, orgUnitId: null, isUrgent: false, publish: 'now', publishAt: null, pinnedUntil: null }}
             files={[]}
+            groups={[]}
             units={[
                 { id: 1, name: sample(locale, 'university'), depth: 0 },
                 { id: 2, name: sample(locale, 'science'), depth: 1 },

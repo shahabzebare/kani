@@ -37,6 +37,8 @@ Accounts that staff manage by hand, or have taken over, are linked but not chang
 
 Somebody who leaves a course is suspended in it. Their work and grades stay, and they get back in when they are listed again. Accounts close when the student system says so. Whether people who are missing from the list lose their account is a setting, off at first.
 
+**Groups are not synced.** Teachers put people into the groups of a course by hand. To fill them from class sections, a connector must say which section each enrolment belongs to, and no real system has shown us how it does that. Once one does, add the section as an optional value to `SyncedEnrolment`, and a column to `course_groups` that says where a group came from, so that a sync never touches a group that a teacher made.
+
 **Removals wait for approval** when they look like a fault: more than 5% or 500 of all accounts or memberships, or more than half of a course with at least ten people. Ten or fewer in total never wait for the first reason. The limits are in `config/sis.php`. Without a decision within 24 hours nobody loses access, and the next sync looks again.
 
 Only one sync runs at a time. The database enforces it.

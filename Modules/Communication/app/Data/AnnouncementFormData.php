@@ -44,7 +44,7 @@ final class AnnouncementFormData extends Data
             'body' => ['required', 'string', 'max:500000'],
             'fileIds' => ['array', 'list', 'max:20'],
             'fileIds.*' => ['uuid'],
-            'groupId' => ['nullable', 'required_if:audience,group', 'integer'],
+            'groupId' => ['nullable', 'integer'],
             'publishAt' => ['nullable', 'required_if:publish,later', 'string', 'date_format:'.CampusClock::MOMENT],
             'pinnedUntil' => ['nullable', 'string', 'date_format:Y-m-d'],
         ];
