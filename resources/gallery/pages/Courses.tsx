@@ -36,6 +36,7 @@ function header(locale: Locale): CourseHeader {
             { key: 'course', label: sample(locale, 'content'), url: '/course' },
             { key: 'members', label: sample(locale, 'participants'), url: '/members' },
             { key: 'grades', label: sample(locale, 'grades'), url: '/courses/1/grades' },
+            { key: 'reports', label: sample(locale, 'reports'), url: '/courses/1/reports/missing' },
             { key: 'settings', label: sample(locale, 'courseSettings'), url: '/course-settings' },
         ],
     };

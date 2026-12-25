@@ -9,6 +9,7 @@ const text = {
     dashboard: ['سەرەکی', 'سەرەکی', 'Destpêk', 'الرئيسية', 'Dashboard'],
     courses: ['کۆرسێن من', 'کۆرسەکانم', 'Kursên min', 'مقرراتي', 'My courses'],
     quizzes: ['تاقیکرن', 'تاقیکردنەوە', 'Ezmûn', 'الاختبارات', 'Quizzes'],
+    reports: ['ڕاپۆرت', 'ڕاپۆرتەکان', 'Rapor', 'التقارير', 'Reports'],
     grades: ['نمرە', 'نمرەکان', 'Not', 'الدرجات', 'Grades'],
     notificationRules: ['ئاگەهداری', 'ئاگادارکردنەوەکان', 'Agahdarî', 'الإشعارات', 'Notifications'],
     components: ['پارچە', 'پێکهاتەکان', 'Pêkhate', 'المكوّنات', 'Components'],
@@ -219,6 +220,7 @@ const text = {
     exams: ['ئەزموون', 'تاقیکردنەوەکان', 'Ezmûn', 'الامتحانات', 'Exams'],
     participation: ['بەشداری', 'بەشداریکردن', 'Beşdarî', 'المشاركة', 'Participation'],
     letterExcellent: ['ناوازە', 'نایاب', 'Pir baş', 'امتياز', 'Excellent'],
+
     letterVeryGood: ['گەلەک باش', 'زۆر باش', 'Gelek baş', 'جيد جداً', 'Very good'],
     letterGood: ['باش', 'باش', 'Baş', 'جيد', 'Good'],
     letterMedium: ['ناڤنجی', 'مامناوەند', 'Navîn', 'متوسط', 'Medium'],
