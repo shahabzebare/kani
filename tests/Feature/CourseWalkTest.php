@@ -152,7 +152,7 @@ it('keeps the pages of teachers from students and strangers', function (): void 
     $quiz = Exam::quiz($this->course)->id;
     $staffPages = [
         "/assignments/{$assignment}/submissions", "/assignments/{$assignment}/edit", "/courses/{$this->course->id}/assignments",
-        "/quizzes/{$quiz}/edit", "/quizzes/{$quiz}/results", "/quizzes/{$quiz}/grading", "/courses/{$this->course->id}/questions",
+        "/quizzes/{$quiz}/edit", "/quizzes/{$quiz}/results", "/quizzes/{$quiz}/grading", "/quizzes/{$quiz}/regrade", "/courses/{$this->course->id}/questions",
         "/courses/{$this->course->id}/grades/setup", "/courses/{$this->course->id}/grades/history", "/courses/{$this->course->id}/grades/export",
     ];
 
@@ -255,4 +255,27 @@ it('keeps the home pages of the student and the teacher up to date on the way', 
     $this->put("/assignments/{$assignment}/submissions/{$this->student->id}", ['version' => 0, 'points' => '13.25'])->assertSessionHasNoErrors();
     $this->put("/attempts/{$attempt->attemptId}/questions/1/mark", ['mark' => '1.75', 'comment' => null, 'revision' => 0])->assertSessionHasNoErrors();
     expect($home($this->teacher)['toGrade'])->toBe([])->and($home($this->student))->toEqual($done);
+});
+
+it('corrects a quiz after the marks are out, from the question to the gradebook', function (): void {
+    $quiz = Exam::quiz($this->course, ['review' => 'practice'], [$question = Exam::question($this->course->id)]);
+    Student::begin($this, $this->student, $quiz)->submit([1 => ['choice' => 'wrong000']])->assertOk();
+    $points = fn (): mixed => $this->actingAs($this->student)->get("/quizzes/{$quiz->id}")->inertiaProps('attempts.points');
+    expect($points())->toEqual(0);
+
+    Exam::question($this->course->id, content: ['choices' => [
+        ['id' => 'right000', 'text' => '<p>9.81</p>', 'fraction' => 0],
+        ['id' => 'half0000', 'text' => '<p>9.8</p>', 'fraction' => 0],
+        ['id' => 'wrong000', 'text' => '<p>8.9</p>', 'fraction' => 1],
+    ]], change: $question);
+    $address = $this->actingAs($this->teacher)->post("/quizzes/{$quiz->id}/regrades", [
+        'changes' => [['questionId' => $question->id, 'correction' => 'version']], 'reason' => 'The key was wrong.',
+    ])->assertSessionHasNoErrors()->headers->get('Location');
+    expect($points())->toEqual(0);
+
+    $this->actingAs($this->teacher)->post("{$address}/confirm", ['checks' => 1])->assertSessionHasNoErrors();
+    expect($points())->toEqual(20);
+
+    $rows = (string) json_encode($this->actingAs($this->student)->get('/notifications')->assertOk()->inertiaProps('rows'));
+    expect($rows)->toContain('Midterm')->not->toContain('The key was wrong');
 });

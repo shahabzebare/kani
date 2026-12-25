@@ -22,6 +22,7 @@ use Modules\Quizzes\Queries\QuizSlotQuery;
  * @property-read int $position
  * @property-read int $page
  * @property-read float $max_mark
+ * @property-read bool $is_counted false when a teacher took the question out of the total afterwards
  *
  * @method static QuizSlotQuery query()
  */
@@ -38,6 +39,7 @@ final class QuizSlot extends Model
         return [
             'random_include_subcategories' => 'boolean',
             'max_mark' => 'float',
+            'is_counted' => 'boolean',
         ];
     }
 }

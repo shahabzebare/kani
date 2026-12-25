@@ -41,6 +41,7 @@ const text = {
     zana: ['زانا ئەحمەد', 'زانا ئەحمەد', 'Zana Ehmed', 'زانا أحمد', 'Zana Ahmed'],
     lana: ['لانا یوسف', 'لانا یووسف', 'Lana Yûsif', 'لانا يوسف', 'Lana Yousif'],
     quiz4: ['تاقیکرنا 4: نۆرمالایزەیشن', 'تاقیکردنەوەی 4: نۆرماڵایزەیشن', 'Ezmûna 4: Normalîzasyon', 'الاختبار 4: التطبيع', 'Quiz 4: Normalization'],
+    regradeReason: ['کلیلا پرسیارا 1 یا خەلەت بوو.', 'کلیلی پرسیاری 1 هەڵە بوو.', 'Bersiva rast a pirsa 1 şaş bû.', 'كان مفتاح السؤال 1 خاطئًا.', 'The key of question 1 was wrong.'],
     assignment3: ['ئەرکێ 3: سابنێتینگ', 'ئەرکی 3: سابنێتینگ', 'Erka 3: Subnetting', 'الواجب 3: تقسيم الشبكات', 'Assignment 3: Subnetting'],
     essay: ['ڕەشنڤیسا وتاری', 'ڕەشنووسی وتار', 'Reşnivîsa gotarê', 'مسودة المقال', 'Essay draft'],
     lab5: ['ڕاپۆرتا تاقیگەها 5', 'ڕاپۆرتی تاقیگەی 5', 'Rapora laboratuarê 5', 'تقرير المختبر 5', 'Lab 5 report'],

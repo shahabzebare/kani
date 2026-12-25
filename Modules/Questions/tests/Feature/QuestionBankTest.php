@@ -356,6 +356,20 @@ it('hands a quiz what it needs', function (): void {
         ->and($bank->currentVersions([$ready->id, $draft->id]))->toBe([$ready->id => $ready->latest_version_id]);
 });
 
+it('tells a quiz how a question went on', function (): void {
+    $bank = resolve(QuestionBank::class);
+    $first = Exam::question($this->course->id, form: ['name' => 'First']);
+    $old = $first->latest_version_id;
+    $bank->markUsed([$old]);
+    $new = Exam::question($this->course->id, content: ['shuffle' => true], form: ['name' => 'Second'], change: $first)->latest_version_id;
+
+    $history = $bank->histories([$old, $new])[$first->id];
+
+    expect($history)->id->toBe($first->id)->name->toBe('Second')->versions->toEqual([$old => 1, $new => 2])->currentVersionId->toBe($new)
+        ->and($bank->histories([]))->toBe([]);
+    $this->get($history->editUrl)->assertOk();
+});
+
 it('refuses to change a used version, even straight in the database', function (): void {
     Exam::question($this->course->id)->latest->update(['text' => 'Other']);
 })->throws(QueryException::class);

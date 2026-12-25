@@ -8,5 +8,6 @@ enum MarkChangeKind: string
 {
     case Manual = 'manual';
     case OverrideCleared = 'override_cleared';
+    case Regrade = 'regrade';
     case LateAccepted = 'late_accepted';
 }

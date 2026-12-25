@@ -44,7 +44,7 @@ final readonly class DecideLateAnswer
                 'response' => json_encode($late->response, JSON_THROW_ON_ERROR), 'answered' => true, 'manual_mark' => null,
                 'grading_revision' => $before->grading_revision + 1,
             ]);
-            $this->marks->write($attempt->id, [$find()]);
+            $this->marks->write($attempt, [$find()]);
             $after = $find();
 
             MarkChange::query()->insert([

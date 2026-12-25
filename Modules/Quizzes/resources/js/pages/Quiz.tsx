@@ -23,6 +23,9 @@ interface StaffView {
     readonly canEdit: boolean;
     readonly canGrade: boolean;
     readonly canSeeResults: boolean;
+    readonly canRegrade: boolean;
+    /** A question changed after students answered it. */
+    readonly isOutdated: boolean;
 }
 
 type QuizProps = QuizPageProps & {
@@ -187,6 +190,11 @@ function Staff({ address, staff }: { readonly address: string; readonly staff: S
                         {t('quizzes.staff.problem')}
                     </Alert>
                 )}
+                {staff.isOutdated ? (
+                    <Alert tone="warning" icon="warning" title={t('quizzes.regrade.outdated')}>
+                        {t('quizzes.regrade.outdated_text')}
+                    </Alert>
+                ) : null}
                 <Details items={states.map(({ state, count }) => ({ key: state, label: t(`quizzes.state.${state}`), value: <Badge tone={count === 0 ? 'neutral' : stateTones[state]}>{number(count)}</Badge> }))} />
                 <Row>
                     {staff.canSeeResults ? (
@@ -197,6 +205,11 @@ function Staff({ address, staff }: { readonly address: string; readonly staff: S
                     {staff.canGrade ? (
                         <ButtonLink icon="edit" href={`${address}/grading`} prefetch={false}>
                             {t('quizzes.grading.title')}
+                        </ButtonLink>
+                    ) : null}
+                    {staff.canRegrade ? (
+                        <ButtonLink icon="check" href={`${address}/regrade`} prefetch={false}>
+                            {t('quizzes.regrade.title')}
                         </ButtonLink>
                     ) : null}
                     <Button

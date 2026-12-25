@@ -94,7 +94,7 @@ final readonly class ResultController
             'student' => $users->findMany([$found->user_id])[$found->user_id]->name ?? '',
             'attempt' => $this->rows->row($found->quiz, $found, $maxPoints, true),
             'maxPoints' => $maxPoints === null ? null : (float) $maxPoints,
-            'questions' => $isFinished ? $review->of(AttemptQuestion::query()->ofAttempt($attempt)->inOrder(), ReviewOptionsData::everything(), isGrader: true) : [],
+            'questions' => $isFinished ? $review->of($found->quiz_id, AttemptQuestion::query()->ofAttempt($attempt)->inOrder(), ReviewOptionsData::everything(), isGrader: true) : [],
             'late' => LateAnswer::query()->where('attempt_id', $attempt)->orderBy('position')->get()->map(fn (LateAnswer $late): LateAnswerData => new LateAnswerData(
                 $late->id, $late->position, $late->received_at, $late->response, $late->decision,
             )),

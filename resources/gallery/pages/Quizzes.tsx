@@ -4,7 +4,7 @@ import { useLocale, type Locale } from '@/i18n';
 import type { AnswerKey, QuestionKind, StudentQuestion } from '@/ui';
 
 import type { PickedQuestion } from '../../../Modules/Quizzes/resources/js/components/PickQuestions';
-import type { AttemptRow, QuizFacts, QuizItem, ReviewQuestion } from '../../../Modules/Quizzes/resources/js/components/types';
+import type { AttemptRow, QuizFacts, QuizItem, Regrade as RegradeRow, ReviewQuestion } from '../../../Modules/Quizzes/resources/js/components/types';
 import type { AttemptPage } from '../../../Modules/Quizzes/resources/js/exam/types';
 import Attempt from '../../../Modules/Quizzes/resources/js/pages/Attempt';
 import Grading from '../../../Modules/Quizzes/resources/js/pages/Grading';
@@ -12,6 +12,8 @@ import Layout from '../../../Modules/Quizzes/resources/js/pages/Layout';
 import Quiz from '../../../Modules/Quizzes/resources/js/pages/Quiz';
 import QuizForm from '../../../Modules/Quizzes/resources/js/pages/QuizForm';
 import Receipt from '../../../Modules/Quizzes/resources/js/pages/Receipt';
+import Regrade from '../../../Modules/Quizzes/resources/js/pages/Regrade';
+import RegradePreview from '../../../Modules/Quizzes/resources/js/pages/RegradePreview';
 import Results from '../../../Modules/Quizzes/resources/js/pages/Results';
 import Review from '../../../Modules/Quizzes/resources/js/pages/Review';
 import { sample, type TextKey } from '../text';
@@ -103,7 +105,7 @@ function reviewed(locale: Locale): readonly ReviewQuestion[] {
     const key: AnswerKey = { correctOptions: [], acceptedTexts: [], generalFeedback: null, graderInfo: null };
     const values: readonly Partial<ReviewQuestion>[] = [
         { answer: { choice: 'secondForm' }, mark: 2, result: 'correct', key: { ...key, correctOptions: ['secondForm'] } },
-        { answer: { choices: ['studentNumber', 'birthday'] }, mark: 0, result: 'incorrect', key: { ...key, correctOptions: ['studentNumber', 'emailAddress'] } },
+        { answer: { choices: ['studentNumber', 'birthday'] }, mark: 2, correction: 'full_marks' },
         { answer: { choice: 'false' }, mark: 2, result: 'correct', key: { ...key, correctOptions: ['false'] } },
         { answer: { text: 'distinct' }, mark: 2, result: 'correct', key: { ...key, acceptedTexts: ['DISTINCT'] } },
         { answer: null, mark: 0, result: 'not_answered', generalFeedback: '<p>40 × 25 = 1000</p>', key: { ...key, acceptedTexts: ['1000'] } },
@@ -124,6 +126,7 @@ function reviewed(locale: Locale): readonly ReviewQuestion[] {
         key: null,
         revision: 1,
         isManual: false,
+        correction: null,
         ...values[index],
     }));
 }
@@ -160,7 +163,7 @@ export function QuizForStaff(): ReactNode {
         <Quiz
             {...quizPage(useLocale().locale)}
             attempts={null}
-            staff={{ problem: null, states: { in_progress: 3, needs_grading: 12, graded: 31 }, canEdit: true, canGrade: true, canSeeResults: true }}
+            staff={{ problem: null, states: { in_progress: 3, needs_grading: 12, graded: 31 }, canEdit: true, canGrade: true, canSeeResults: true, canRegrade: true, isOutdated: true }}
         />
     );
 }
@@ -259,4 +262,64 @@ export function MarkingQueue(): ReactNode {
             pages={{ page: 1, perPage: 20, total: 12 }}
         />
     );
+}
+
+export function regradeRow(locale: Locale): RegradeRow {
+    const s = words(locale);
+
+    return {
+        id: 4,
+        status: 'ready',
+        reason: s('regradeReason'),
+        changes: [
+            { questionId: 1, correction: 'version', name: s('question'), number: 1 },
+            { questionId: 2, correction: 'full_marks', name: s('keysRight'), number: 2 },
+        ],
+        summary: { students: 43, up: 17, down: 5, other: 0, nowPass: 4, nowFail: 1, seen: 22, seenDown: 5, kept: 1, byHand: 2, running: 1 },
+        checks: 1,
+        wasOutdated: false,
+        author: s('lana'),
+        createdAt: '2026-12-22T08:00:00Z',
+        appliedAt: null,
+    };
+}
+
+export function CorrectMarks(): ReactNode {
+    const { locale } = useLocale();
+    const s = words(locale);
+    const question = { answers: 43, correction: null, versionId: 2, version: 2, problem: null, isOutdated: false };
+
+    return (
+        <Regrade
+            course={courseWithBank(locale)}
+            item={item(locale)}
+            questions={[
+                { ...question, id: 1, number: 1, name: s('question'), kind: 'single_choice', editUrl: '/questions/1/edit', options: ['version', 'either', 'full_marks', 'not_counted'], isOutdated: true },
+                { ...question, id: 2, number: 2, name: s('keysRight'), kind: 'multi_choice', editUrl: '/questions/2/edit', options: ['full_marks', 'not_counted'], problem: 'same' },
+                { ...question, id: 6, number: null, name: s('explainIndex'), kind: 'essay', editUrl: '/questions/6/edit', options: ['original'], correction: 'full_marks', problem: 'essay' },
+            ]}
+            open={null}
+            earlier={[{ ...regradeRow(locale), id: 3, status: 'applied', appliedAt: '2026-12-22T09:00:00Z' }]}
+        />
+    );
+}
+
+export function regradePage(locale: Locale): ComponentProps<typeof RegradePreview> {
+    const s = words(locale);
+
+    return {
+        course: courseWithBank(locale),
+        item: item(locale),
+        regrade: regradeRow(locale),
+        students: [
+            { userId: 2, name: s('zana'), studentNumber: 'CS-2202', oldPoints: 11, newPoints: 9, wasSeen: true, isKept: false },
+            { userId: 3, name: s('lana'), studentNumber: 'CS-2203', oldPoints: 14, newPoints: 12, wasSeen: true, isKept: true },
+            { userId: 1, name: s('avin'), studentNumber: 'CS-2201', oldPoints: 9.5, newPoints: 13.5, wasSeen: false, isKept: false },
+        ],
+        pages: { page: 1, perPage: 50, total: 3 },
+    };
+}
+
+export function CorrectMarksPreview(): ReactNode {
+    return <RegradePreview {...regradePage(useLocale().locale)} />;
 }

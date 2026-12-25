@@ -79,3 +79,42 @@ What this does not show:
 - What one server can do at most. The load generator took part of the same four cores.
 - A disk or a whole server that is lost for good. Redis has no replica here, so then at most the last 10 seconds come from the pages that are still open.
 - Signing in was the slowest part. When 3,000 students signed in within a minute, the slowest 5% waited 4.5 seconds or more, and saves in that minute were slow too.
+
+## Correct marks after a mistake
+
+A teacher finds out that a key was wrong or a question was unfair. "Correct marks" on the page of the quiz has five answers to that, for each question:
+
+| Correction | Marks |
+| --- | --- |
+| Newest version | Old answers are marked with the newest version of the question. Marks can go up or down. |
+| Old and new answer | An answer counts if either version says so. Nobody loses. |
+| Full mark | Everybody gets it, also for an empty answer. |
+| Not counted | The question leaves the total, and the others make up all the points. Not for questions drawn at random. |
+| Undo | Every answer is marked with the version that its student saw. |
+
+How it works:
+
+- `StartRegrade` and `CheckRegrade` only calculate. The teacher sees whose points would change, then `ConfirmRegrade` starts `ApplyRegrade`. Until then no mark changes.
+- `ApplyRegrade` changes everything in **one transaction**: marks, totals, gradebook and history. When it is killed, PostgreSQL takes all of it back, and `RecoverAttempts` starts it again within minutes. Applying it twice changes nothing.
+- If the settings of the quiz changed since the calculation, or it is more than an hour old, `ApplyRegrade` calculates again and asks the teacher again.
+- A correction is a rule in `quiz_corrections`, not only a one-time change. **Attempts in progress are not touched.** They are marked by the rule once they are handed in. What a student saw stays on the attempt, so the review shows their own version and says that the question was corrected.
+- Marks given by hand and overrides in the gradebook stay. The preview counts them.
+- Equal answers get equal marks, so PHP marks each different answer once, and one SQL statement writes them all.
+- It runs on the `grades` queue, never on `exam`. `MarkingGate` keeps a single attempt from being marked by old rules in the same moment. Marking doesn't wait for the regrade: the job comes back two seconds later.
+- Students who could see their old points are told that they changed. The message says no numbers. The reason is for staff only.
+
+`tests/Load/regrade.php` corrects four questions of a large quiz, kills the worker in the middle, checks that nothing is half changed, and adds up every total again:
+
+```sh
+DB_DATABASE=kani_load REDIS_PREFIX=kani_load: php tests/Load/regrade.php 3000 12
+```
+
+It empties the database `kani_load`. On 25 December 2026, on the machine described above:
+
+| 3,000 attempts, 60,000 answers | |
+| --- | --- |
+| Preview | 0.8 seconds |
+| Change all marks | 1.5 seconds |
+| Killed in the middle, 12 times | nothing half changed |
+| Wrong totals afterwards | 0 |
+| Marking an attempt of another quiz meanwhile, median | 6.1 ms (5.8 ms alone) |

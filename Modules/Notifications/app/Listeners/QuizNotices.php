@@ -15,6 +15,7 @@ use Modules\Notifications\Contracts\Notifier;
 use Modules\Notifications\Data\NotificationData;
 use Modules\Notifications\Services\FindSubject;
 use Modules\Quizzes\Events\AttemptSubmitted;
+use Modules\Quizzes\Events\QuizRegraded;
 use Modules\Quizzes\Events\QuizRescheduled;
 
 #[\Illuminate\Queue\Attributes\Queue(Queue::Notifications->value)]
@@ -55,10 +56,18 @@ final class QuizNotices implements ShouldQueue
     }
 
     /**
+     * The student is told that the mark changed. Neither the old nor the new one leaves Kani.
+     */
+    public function regraded(QuizRegraded $event): void
+    {
+        $this->tell('grades.changed_after_release', "quiz-regrade:{$event->regradeId}", $event->quizId, $event->studentIds, []);
+    }
+
+    /**
      * @param  list<int>  $userIds
      * @param  array<string, string|CarbonImmutable>  $params
      */
-    private function tell(string $type, string $key, int $quizId, array $userIds, array $params, int $actorId): void
+    private function tell(string $type, string $key, int $quizId, array $userIds, array $params, ?int $actorId = null): void
     {
         $access = $this->subjects->item($quizId, $userIds);
 
