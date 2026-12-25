@@ -10,6 +10,9 @@ use Spatie\LaravelData\Data;
 
 final class MemberRowData extends Data
 {
+    /**
+     * @param  list<string>  $groups  names, only for people who may see every group
+     */
     public function __construct(
         /** The membership, not the person. */
         public readonly int $id,
@@ -21,6 +24,7 @@ final class MemberRowData extends Data
         public readonly ?string $username,
         public readonly ?string $studentNumber,
         public readonly ?CarbonImmutable $lastAccessedAt,
+        public readonly array $groups,
         /** Whether the reader may change or remove this person. */
         public readonly bool $canManage,
     ) {}

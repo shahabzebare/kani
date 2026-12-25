@@ -19,11 +19,12 @@ final readonly class ClassAverages
     ) {}
 
     /**
+     * @param  list<int>|null  $within  limits the class to the people of a group
      * @return array{items: array<int, string>, categories: array<int, string>} points of each column and percentage of each category, keyed by id
      */
-    public function of(int $courseId): array
+    public function of(int $courseId, ?array $within): array
     {
-        $students = $this->roster->activeIds($courseId);
+        $students = $this->roster->activeIds($courseId, $within);
         $effective = EffectiveMark::SQL;
         $averages = ['items' => [], 'categories' => []];
 

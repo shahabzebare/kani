@@ -8,6 +8,7 @@ use Illuminate\Support\Collection;
 use Modules\Communication\Data\AnnouncementData;
 use Modules\Communication\Enums\AnnouncementScope;
 use Modules\Communication\Models\Announcement;
+use Modules\Courses\Contracts\CourseGroups;
 use Modules\Users\Contracts\OrgUnitDirectory;
 use Modules\Users\Contracts\UserDirectory;
 
@@ -17,6 +18,7 @@ use Modules\Users\Contracts\UserDirectory;
 final readonly class DescribeAnnouncements
 {
     public function __construct(
+        private CourseGroups $groups,
         private UserDirectory $users,
         private OrgUnitDirectory $orgUnits,
         private WrittenText $text,
@@ -31,6 +33,7 @@ final readonly class DescribeAnnouncements
     {
         $rows = array_values($announcements->all());
         $authors = $this->users->findMany(array_values(array_unique(array_map(fn (Announcement $row): int => $row->author_id, $rows))));
+        $groups = $this->groups->names(array_values(array_filter(array_map(fn (Announcement $row): ?int => $row->group_id, $rows))));
 
         return array_map(fn (Announcement $row): AnnouncementData => new AnnouncementData(
             id: $row->id,
@@ -39,6 +42,7 @@ final readonly class DescribeAnnouncements
             place: $this->place($row, $courseCodes),
             author: $authors[$row->author_id] ?? null,
             audience: $row->audience,
+            group: $groups[$row->group_id ?? 0] ?? null,
             status: $row->status,
             isUrgent: $row->is_urgent,
             isPinned: $row->isPinned(),

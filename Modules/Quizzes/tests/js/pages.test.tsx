@@ -260,3 +260,17 @@ describe('marking', () => {
         expect(visit).toHaveBeenCalledWith('/quizzes/7/results?search=lana', expect.anything());
     });
 });
+
+describe('one group', () => {
+    it('limits the results and the marking', async () => {
+        const visit = vi.spyOn(router, 'visit').mockReturnValue(undefined);
+        const { unmount } = await renderPage(<QuizResults />);
+        type('Group', '1');
+        expect(visit).toHaveBeenLastCalledWith('/quizzes/7/results?group=1', expect.anything());
+        unmount();
+
+        await renderPage(<MarkingQueue />);
+        type('Group', '0');
+        expect(visit).toHaveBeenLastCalledWith('/quizzes/7/grading?slot=6&group=0');
+    });
+});

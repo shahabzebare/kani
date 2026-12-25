@@ -9,7 +9,7 @@ export interface Person {
     readonly initials: string;
 }
 
-export type Audience = 'everyone' | 'students' | 'staff';
+export type Audience = 'everyone' | 'students' | 'staff' | 'group';
 
 export type AnnouncementStatus = 'draft' | 'scheduled' | 'published';
 
@@ -21,6 +21,8 @@ export interface Announcement {
     readonly place: string | null;
     readonly author: Person | null;
     readonly audience: Audience;
+    /** For the audience 'group'. Null when the group was deleted. */
+    readonly group: string | null;
     readonly status: AnnouncementStatus;
     readonly isUrgent: boolean;
     readonly isPinned: boolean;

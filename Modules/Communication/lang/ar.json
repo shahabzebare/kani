@@ -1,5 +1,6 @@
 {
     "announcements.audience.everyone": "الجميع",
+    "announcements.audience.group": "مجموعة واحدة",
     "announcements.audience.staff": "الكادر فقط",
     "announcements.audience.students": "الطلبة فقط",
     "announcements.delete_text": "لن يتمكن أحد من فتحه. الرسائل التي أُرسلت تبقى لدى أصحابها.",
@@ -10,6 +11,7 @@
     "announcements.empty_text": "تظهر الإعلانات الجديدة هنا.",
     "announcements.form.audience": "القراء",
     "announcements.form.edit": "تعديل الإعلان",
+    "announcements.form.group_gone": "اختر مجموعة من هذا المقرر.",
     "announcements.form.in_the_past": "اختر وقتًا في المستقبل.",
     "announcements.form.is_published": "هذا منشور بالفعل",
     "announcements.form.is_published_text": "يرى القراء تغييراتك وكلمة «عُدّل»، ولا تصلهم رسالة جديدة.",
@@ -32,6 +34,7 @@
     "announcements.form.urgent_teachers": "يمكن للمدرّسين فقط جعل الإعلان عاجلًا.",
     "announcements.form.when": "متى",
     "announcements.form.zone": "الأوقات بتوقيت الجامعة، :zone.",
+    "announcements.group_deleted": "مجموعة محذوفة",
     "announcements.is_draft": "هذه مسودة",
     "announcements.is_planned": "لم يُنشر هذا بعد",
     "announcements.new": "إعلان جديد",

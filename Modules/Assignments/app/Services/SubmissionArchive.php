@@ -7,6 +7,7 @@ namespace Modules\Assignments\Services;
 use Illuminate\Validation\ValidationException;
 use Modules\Assignments\Enums\SubmissionStatus;
 use Modules\Assignments\Models\AssignmentSubmission;
+use Modules\Assignments\Queries\AssignmentSubmissionQuery;
 use Modules\Files\Contracts\FileLibrary;
 use Modules\Users\Contracts\UserDirectory;
 use Modules\Users\Data\UserSummaryData;
@@ -28,14 +29,17 @@ final readonly class SubmissionArchive
     ) {}
 
     /**
+     * @param  list<int>|null  $within  limits it to these people
+     *
      * @throws ValidationException
      */
-    public function download(OpenAssignment $open): StreamedResponse
+    public function download(OpenAssignment $open, ?array $within): StreamedResponse
     {
         $submissions = AssignmentSubmission::query()
             ->where('assignment_id', $open->assignment->id)
             ->where('is_latest', true)
             ->where('status', SubmissionStatus::Submitted)
+            ->when($within !== null, fn (AssignmentSubmissionQuery $query): AssignmentSubmissionQuery => $query->whereIntegerInRaw('student_id', $within ?? []))
             ->with('files')
             ->orderBy('id')
             ->get()

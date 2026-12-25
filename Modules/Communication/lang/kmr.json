@@ -1,5 +1,6 @@
 {
     "announcements.audience.everyone": "Herkes",
+    "announcements.audience.group": "Komek",
     "announcements.audience.staff": "Tenê karmend",
     "announcements.audience.students": "Tenê xwendekar",
     "announcements.delete_text": "Êdî kes nikare wê veke. Peyamên ku berê hatine şandin li cem mirovan dimînin.",
@@ -10,6 +11,7 @@
     "announcements.empty_text": "Daxuyaniyên nû li vir xuya dibin.",
     "announcements.form.audience": "Xwîner",
     "announcements.form.edit": "Daxuyaniyê biguherîne",
+    "announcements.form.group_gone": "Komeke vê kursê hilbijêre.",
     "announcements.form.in_the_past": "Demeke pêşerojê hilbijêre.",
     "announcements.form.is_published": "Ev jixwe hatiye weşandin",
     "announcements.form.is_published_text": "Xwîner guhertinên te û peyva \"Hat guhertin\" dibînin. Peyameke nû nagihîje wan.",
@@ -32,6 +34,7 @@
     "announcements.form.urgent_teachers": "Tenê mamoste dikarin daxuyaniyekê wek lezgîn nîşan bikin.",
     "announcements.form.when": "Kengî",
     "announcements.form.zone": "Dem li gorî dema zanîngehê ne, :zone.",
+    "announcements.group_deleted": "Koma jêbirî",
     "announcements.is_draft": "Ev reşnivîs e",
     "announcements.is_planned": "Ev hêj nehatiye weşandin",
     "announcements.new": "Daxuyaniya nû",
