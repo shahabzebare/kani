@@ -279,9 +279,9 @@ it('lists groups and students, and finds students by name', function (): void {
 });
 
 it('finds students of the course by name', function (): void {
-    Campus::member($this->course, CourseRole::Student, ['status' => MemberStatus::Suspended, 'status_reason' => 'staff'])->update(['student_number' => '77001']);
-    $this->avin->update(['student_number' => '77002', 'given_name' => 'Avin', 'name_search' => 'avin 77002']);
+    Campus::member($this->course, CourseRole::Student, ['status' => MemberStatus::Suspended, 'status_reason' => 'staff'])->update(['student_number' => '770000001']);
+    $this->avin->update(['student_number' => '770000002', 'given_name' => 'Avin', 'name_search' => 'avin 770000002']);
 
-    $found = $this->get("{$this->path}/extensions/students?search=7700")->json();
-    expect($found)->toHaveCount(1)->and($found[0])->toMatchArray(['id' => $this->avin->id, 'detail' => '77002']);
+    $found = $this->get("{$this->path}/extensions/students?search=77000000")->json();
+    expect($found)->toHaveCount(1)->and($found[0])->toMatchArray(['id' => $this->avin->id, 'detail' => '770000002']);
 });

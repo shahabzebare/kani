@@ -311,11 +311,14 @@ describe('the page', function (): void {
     });
 
     it('finds students of the course by name', function (): void {
-        Campus::member($this->course, CourseRole::Student, ['status' => MemberStatus::Suspended, 'status_reason' => 'staff'])->update(['student_number' => '77001']);
-        $this->avin->update(['student_number' => '77002', 'given_name' => 'Avin', 'name_search' => 'avin 77002']);
+        Campus::member($this->course, CourseRole::Student, ['status' => MemberStatus::Suspended, 'status_reason' => 'staff'])->update(['student_number' => '770000001']);
+        $this->avin->update(['student_number' => '770000002', 'given_name' => 'Avin', 'name_search' => 'avin 770000002']);
 
-        $this->get("{$this->path}/extensions/students?search=7700")->assertExactJson([
-            ['id' => $this->avin->id, 'name' => $this->get("{$this->path}/submissions")->inertiaProps('rows.0.name'), 'initials' => $this->get("{$this->path}/submissions")->inertiaProps('rows.0.initials'), 'detail' => '77002'],
+        // By their id, because the other students have random names.
+        $avin = collect($this->get("{$this->path}/submissions")->inertiaProps('rows'))->firstWhere('studentId', $this->avin->id);
+
+        $this->get("{$this->path}/extensions/students?search=77000000")->assertExactJson([
+            ['id' => $this->avin->id, 'name' => $avin['name'], 'initials' => $avin['initials'], 'detail' => '770000002'],
         ]);
     });
 });
