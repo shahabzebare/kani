@@ -31,8 +31,8 @@ final class CoreServiceProvider extends ServiceProvider
      */
     public array $bindings = [
         RichText::class => SanitisedRichText::class,
-        TextEncodings::class => Encodings::class,
         SearchText::class => FoldedSearchText::class,
+        TextEncodings::class => Encodings::class,
         VersionedCache::class => RepositoryVersionedCache::class,
     ];
 

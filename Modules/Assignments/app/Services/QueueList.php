@@ -42,12 +42,12 @@ final readonly class QueueList
         $ids = $this->queue->studentIds($open->assignment, $hasPoints, $filter->filter, $filter->sort, $within);
 
         if ($filter->sort === QueueSort::Name) {
-            $page = $this->users->page($ids, $filter->search ?? '', $filter->page, self::PER_PAGE);
+            $page = $this->users->page($ids, $filter->search ?? '', $filter->page, self::PER_PAGE, namesOnly: ! $open->course->can(Ability::ViewMemberIdentity));
 
             return ['rows' => $this->rows($open, $hasPoints, $filter, $page->people), 'total' => $page->total];
         }
 
-        $found = $this->search($ids, $filter);
+        $found = $this->search($open, $ids, $filter);
         $shown = array_slice($found, ($filter->page - 1) * self::PER_PAGE, self::PER_PAGE);
 
         return ['rows' => $this->rows($open, $hasPoints, $filter, $this->inOrder($shown)), 'total' => count($found)];
@@ -82,7 +82,7 @@ final readonly class QueueList
         $within = $filter->group === null ? null : $this->groups->choose($open->course, $this->user->id(), $filter->group)->userIds;
         $ids = $this->queue->studentIds($open->assignment, $hasPoints, $filter->filter, $filter->sort, $within);
 
-        return $filter->sort === QueueSort::Name ? $this->inNameOrder($ids, $filter) : $this->search($ids, $filter);
+        return $filter->sort === QueueSort::Name ? $this->inNameOrder($open, $ids, $filter) : $this->search($open, $ids, $filter);
     }
 
     /**
@@ -91,18 +91,18 @@ final readonly class QueueList
      * @param  list<int>  $ids
      * @return list<int>
      */
-    private function search(array $ids, QueueFilterData $filter): array
+    private function search(OpenAssignment $open, array $ids, QueueFilterData $filter): array
     {
-        return $filter->search === null ? $ids : array_values(array_intersect($ids, $this->inNameOrder($ids, $filter)));
+        return $filter->search === null ? $ids : array_values(array_intersect($ids, $this->inNameOrder($open, $ids, $filter)));
     }
 
     /**
      * @param  list<int>  $ids
      * @return list<int>
      */
-    private function inNameOrder(array $ids, QueueFilterData $filter): array
+    private function inNameOrder(OpenAssignment $open, array $ids, QueueFilterData $filter): array
     {
-        $everyone = $this->users->page($ids, $filter->search ?? '', 1, max(1, count($ids)));
+        $everyone = $this->users->page($ids, $filter->search ?? '', 1, max(1, count($ids)), namesOnly: ! $open->course->can(Ability::ViewMemberIdentity));
 
         return array_map(fn (UserSummaryData $person): int => $person->id, $everyone->people);
     }

@@ -63,10 +63,10 @@ final readonly class ResultController
         $search = $request->string('search')->limit(100, '')->value();
         $page = max(1, $request->integer('page', 1));
         $choice = $groups->choose($access->course, $this->user->id(), $request->filled('group') ? $request->integer('group') : null);
-        $people = $users->page($choice->among($members->activeIds($found->course_id, CourseRole::Student)), $search, $page, self::PER_PAGE);
+        $canSeeNumbers = $access->course->can(Ability::ViewMemberIdentity);
+        $people = $users->page($choice->among($members->activeIds($found->course_id, CourseRole::Student)), $search, $page, self::PER_PAGE, namesOnly: ! $canSeeNumbers);
         $ids = array_map(fn (UserSummaryData $user): int => $user->id, $people->people);
         $attempts = Attempt::query()->ofQuiz($quiz)->whereIn('user_id', $ids)->orderBy('number')->get()->groupBy('user_id');
-        $canSeeNumbers = $access->course->can(Ability::ViewMemberIdentity);
 
         return Inertia::render('Quizzes::Results', [
             'course' => $this->header->of($access->course),

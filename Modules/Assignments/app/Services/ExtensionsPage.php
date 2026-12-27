@@ -60,7 +60,7 @@ final readonly class ExtensionsPage
     {
         $ids = $this->members->activeIds($open->course->courseId, CourseRole::Student);
 
-        return $this->people($open, $this->users->page($ids, $text, 1, self::PEOPLE_AT_ONCE)->people);
+        return $this->people($open, $this->users->page($ids, $text, 1, self::PEOPLE_AT_ONCE, namesOnly: ! $open->course->can(Ability::ViewMemberIdentity))->people);
     }
 
     /**
