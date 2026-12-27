@@ -25,6 +25,11 @@ final readonly class QuizDeadlines implements ProvidesDeadlines
     /** The date that comes next, or the last one there was. Takes the present time as its binding. */
     private const string AT = 'case when q.opens_at > ? then q.opens_at else coalesce(q.closes_at, q.opens_at) end';
 
+    /** The same for a student who may have an extension. */
+    private const string OWN_AT = 'case when '.ExtendedTimes::OPENS_AT.' > ? then '.ExtendedTimes::OPENS_AT.' else coalesce('.ExtendedTimes::CLOSES_AT.', '.ExtendedTimes::OPENS_AT.') end';
+
+    public function __construct(private ExtendedTimes $times) {}
+
     public function ofStudent(int $userId, array $courseIds, ?CarbonImmutable $from, ?CarbonImmutable $until): array
     {
         $own = DB::table('quiz_attempts as t')
@@ -33,17 +38,19 @@ final readonly class QuizDeadlines implements ProvidesDeadlines
             ->groupBy('t.quiz_id')
             ->selectRaw('t.quiz_id, bool_or(t.state <> ?) as finished, bool_or(t.state = ?) as started, max(t.deadline_at) filter (where t.state = ?) as deadline_at', array_fill(0, 3, AttemptState::InProgress->value));
         // A running attempt ends at its own time, which can be before the quiz closes.
-        $at = 'coalesce(own.deadline_at, '.self::AT.')';
+        $at = 'coalesce(own.deadline_at, '.self::OWN_AT.')';
 
         $rows = $this->quizzes($courseIds)
             ->whereRaw('i.is_visible and s.is_visible')
             ->leftJoinSub($own, 'own', 'own.quiz_id', '=', 'q.id')
+            ->leftJoinSub($this->times->ofStudent($userId, $courseIds), 'x', 'x.quiz_id', '=', 'q.id')
+            ->whereRaw('coalesce('.ExtendedTimes::CLOSES_AT.', '.ExtendedTimes::OPENS_AT.') is not null')
             ->tap(fn (Builder $query) => $this->within($query, $at, $from, $until))
-            ->selectRaw("q.id, q.course_id, i.title, q.opens_at, q.closes_at, own.deadline_at, {$at} as at, coalesce(own.finished, false) as finished, coalesce(own.started, false) as started", [now()])
+            ->selectRaw('q.id, q.course_id, i.title, '.ExtendedTimes::OPENS_AT.' as opens_at, '.ExtendedTimes::CLOSES_AT.' as closes_at, '.ExtendedTimes::IS_OWN." as extended, own.deadline_at, {$at} as at, coalesce(own.finished, false) as finished, coalesce(own.started, false) as started", [now()])
             ->get();
         $deadlines = [];
 
-        /** @var object{id: int, course_id: int, title: string, opens_at: string|null, closes_at: string|null, deadline_at: string|null, at: string, finished: bool, started: bool} $row */
+        /** @var object{id: int, course_id: int, title: string, opens_at: string|null, closes_at: string|null, deadline_at: string|null, extended: bool, at: string, finished: bool, started: bool} $row */
         foreach ($rows as $row) {
             $at = CarbonImmutable::parse($row->at);
 
@@ -57,7 +64,7 @@ final readonly class QuizDeadlines implements ProvidesDeadlines
             };
 
             if ($status instanceof DeadlineStatus) {
-                $deadlines[] = new DeadlineData('quiz', $row->id, $row->course_id, $row->title, route('quizzes.show', $row->id, false), $at, $this->moment($row->opens_at, $row->deadline_at ?? $row->closes_at), status: $status);
+                $deadlines[] = new DeadlineData('quiz', $row->id, $row->course_id, $row->title, route('quizzes.show', $row->id, false), $at, $this->moment($row->opens_at, $row->deadline_at ?? $row->closes_at), status: $status, isExtended: $row->extended);
             }
         }
 
@@ -77,6 +84,7 @@ final readonly class QuizDeadlines implements ProvidesDeadlines
             ->selectRaw('q.id, count(distinct t.user_id) as submitted');
 
         $rows = $this->quizzes($courseIds)
+            ->whereRaw('coalesce(q.closes_at, q.opens_at) is not null')
             ->leftJoinSub($students, 'class', 'class.course_id', '=', 'q.course_id')
             ->leftJoinSub($work, 'work', 'work.id', '=', 'q.id')
             ->tap(fn (Builder $query) => $this->within($query, self::AT, $from, $until))
@@ -117,7 +125,7 @@ final readonly class QuizDeadlines implements ProvidesDeadlines
             ->join('content_items as i', 'i.id', '=', 'q.id')
             ->join('course_sections as s', 's.id', '=', 'i.section_id')
             ->whereIn('q.course_id', $courseIds)
-            ->whereRaw('coalesce(q.closes_at, q.opens_at) is not null and i.deleted_at is null and s.deleted_at is null');
+            ->whereRaw('i.deleted_at is null and s.deleted_at is null');
     }
 
     /**

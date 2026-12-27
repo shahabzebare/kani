@@ -46,6 +46,9 @@ export default function Quiz({ course, item, facts, attempts, staff }: QuizProps
                         <ButtonLink icon="edit" href={`${address}/edit`} prefetch={false}>
                             {t('quizzes.settings')}
                         </ButtonLink>
+                        <ButtonLink icon="clock" href={`${address}/extensions`} prefetch={false}>
+                            {t('quizzes.extensions.title')}
+                        </ButtonLink>
                         <ButtonLink icon="list" href={`${address}/questions`} prefetch={false}>
                             {t('quizzes.questions')}
                         </ButtonLink>
@@ -69,7 +72,7 @@ function Facts({ facts }: { readonly facts: QuizFacts }): ReactNode {
     const { opensAt, closesAt, timeLimit, attemptsAllowed, gradeMethod, navigation, review, questions, maxPoints, passPoints } = facts;
 
     return (
-        <Card title={t('quizzes.facts.title')}>
+        <Card title={t('quizzes.facts.title')} action={facts.isExtended ? <Badge tone="info">{t('quizzes.extensions.badge')}</Badge> : null}>
             <Details
                 items={[
                     ...(opensAt === null ? [] : [{ key: 'opens', label: t('quizzes.facts.opens'), value: deadline(opensAt) }]),

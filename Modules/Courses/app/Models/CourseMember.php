@@ -27,7 +27,8 @@ use Modules\Courses\Queries\CourseMemberQuery;
  * @property-read CarbonImmutable|null $ends_at
  * @property-read CarbonImmutable|null $last_accessed_at
  * @property-read CarbonImmutable $created_at
- * @property-read int|null $people see MemberList::counts()
+ * @property-read int $group_id only after CourseMemberQuery::joinGroups()
+ * @property-read int|null $people see MemberList::counts() and GroupList::rows()
  *
  * @method static CourseMemberQuery query()
  */

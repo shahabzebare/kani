@@ -154,6 +154,7 @@ describe('the form of an announcement', () => {
                 title: 'Exams moved',
                 body: '',
                 audience: 'students',
+                groupId: null,
                 orgUnitId: 2,
                 isUrgent: true,
                 publish: 'later',
@@ -177,6 +178,38 @@ describe('the form of an announcement', () => {
         expect(send).toHaveBeenCalledWith('/announcements', expect.objectContaining({ publish: 'now', publishAt: null, pinnedUntil: null, orgUnitId: 1 }), undefined);
     });
 
+    it('announces to one group of the course', async () => {
+        const send = post();
+        const form = {
+            course,
+            action: '/courses/1/announcements',
+            backUrl: '/courses/1/announcements',
+            status: null,
+            values: { title: 'Lab moved', body: '', audience: 'everyone', groupId: null, orgUnitId: null, isUrgent: false, publish: 'now', publishAt: null, pinnedUntil: null },
+            files: [],
+            units: [],
+            allowsUrgent: true,
+            maxFileBytes: 1024,
+            timeZone: 'Asia/Baghdad',
+        } as const;
+        const { unmount } = await renderPage(<AnnouncementForm {...form} groups={[]} />);
+        expect(screen.queryByLabelText('One group')).toBeNull();
+        unmount();
+
+        await renderPage(<AnnouncementForm {...form} groups={[{ id: 4, name: 'Lab 1' }, { id: 5, name: 'Lab 2' }]} />);
+        expect(screen.queryByLabelText('Group')).toBeNull();
+        fireEvent.click(screen.getByLabelText('One group'));
+        // Nothing is chosen for the teacher.
+        expect(screen.getByLabelText<HTMLSelectElement>('Group').value).toBe('');
+        type('Group', '5');
+        press('Publish');
+        expect(send).toHaveBeenLastCalledWith('/courses/1/announcements', expect.objectContaining({ audience: 'group', groupId: 5 }), undefined);
+
+        fireEvent.click(screen.getByLabelText('Everyone'));
+        press('Publish');
+        expect(send).toHaveBeenLastCalledWith('/courses/1/announcements', expect.objectContaining({ audience: 'everyone', groupId: null }), undefined);
+    });
+
     it('changes only the text and the pin once it is published', async () => {
         await renderPage(
             <AnnouncementForm
@@ -184,8 +217,9 @@ describe('the form of an announcement', () => {
                 action="/announcements/1"
                 backUrl="/announcements/1"
                 status="published"
-                values={{ title: 'Exams moved', body: '<p>To Wednesday.</p>', audience: 'everyone', orgUnitId: null, isUrgent: false, publish: 'now', publishAt: null, pinnedUntil: null }}
+                values={{ title: 'Exams moved', body: '<p>To Wednesday.</p>', audience: 'everyone', groupId: null, orgUnitId: null, isUrgent: false, publish: 'now', publishAt: null, pinnedUntil: null }}
                 files={[]}
+                groups={[]}
                 units={[]}
                 allowsUrgent
                 maxFileBytes={1024}

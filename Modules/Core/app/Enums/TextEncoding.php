@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Modules\Questions\Enums;
+namespace Modules\Core\Enums;
 
 enum TextEncoding: string
 {

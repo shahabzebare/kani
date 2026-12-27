@@ -1,7 +1,7 @@
 import { router } from '@inertiajs/react';
 import type { ReactNode } from 'react';
 
-import { AppLink, Badge, Button, ButtonAnchor, ButtonLink, Card, CourseFrame, EmptyState, Pagination, Row } from '@/ui';
+import { AppLink, Badge, Button, ButtonAnchor, ButtonLink, Card, CourseFrame, EmptyState, GroupSelect, Pagination, Row } from '@/ui';
 
 import { Fraction } from '../components/Fraction';
 import { MarkGrid } from '../components/MarkGrid';
@@ -24,7 +24,7 @@ type GradebookProps = MarksPageProps & {
     readonly averages?: Averages;
 };
 
-export default function Gradebook({ course, gradebook, rows, pages, filter, canEdit, canExport, averages }: GradebookProps): ReactNode {
+export default function Gradebook({ course, gradebook, rows, pages, filter, groups, canEdit, canExport, averages }: GradebookProps): ReactNode {
     const t = useGradesT();
     const percent = usePercent();
     const isWide = useIsWide();
@@ -33,12 +33,16 @@ export default function Gradebook({ course, gradebook, rows, pages, filter, canE
     const top = root(gradebook);
     const parts = gradebook.parts.filter((part) => part !== top);
     const path = gradesUrl(course.id);
+    const inGroup = { group: filter.group };
+    const show = (changes: Partial<GradebookProps['filter']>): void => {
+        router.visit(listUrl(path, { ...filter, ...changes }), { preserveState: true, preserveScroll: true });
+    };
     const hasColumns = parts.some(isItem);
 
     const heading = (part: Part): ReactNode => (
         <span className="k-head">
             <span className="k-head__text">
-                <span className="k-head__title">{isItem(part) ? <AppLink href={partUrl(course.id, part)}><bdi>{part.title}</bdi></AppLink> : <bdi>{part.title}</bdi>}</span>
+                <span className="k-head__title">{isItem(part) ? <AppLink href={listUrl(partUrl(course.id, part), inGroup)}><bdi>{part.title}</bdi></AppLink> : <bdi>{part.title}</bdi>}</span>
                 <span>
                     {isItem(part) ? <bdi dir="ltr">/ {part.item.maxPoints}</bdi> : null}
                     {isItem(part) ? ' · ' : null}
@@ -65,7 +69,7 @@ export default function Gradebook({ course, gradebook, rows, pages, filter, canE
                         {t('grades.history.title')}
                     </ButtonLink>
                     {canExport ? (
-                        <ButtonAnchor icon="download" href={gradesUrl(course.id, '/export')}>
+                        <ButtonAnchor icon="download" href={listUrl(gradesUrl(course.id, '/export'), inGroup)}>
                             {t('grades.export')}
                         </ButtonAnchor>
                     ) : null}
@@ -98,7 +102,7 @@ export default function Gradebook({ course, gradebook, rows, pages, filter, canE
                     <ul className="k-links">
                         {parts.filter(isItem).map((part) => (
                             <li key={part.id}>
-                                <AppLink className="k-links__row" href={partUrl(course.id, part)}>
+                                <AppLink className="k-links__row" href={listUrl(partUrl(course.id, part), inGroup)}>
                                     <span className="k-links__text">
                                         <strong>
                                             <bdi>{part.title}</bdi>
@@ -118,12 +122,20 @@ export default function Gradebook({ course, gradebook, rows, pages, filter, canE
                     </ul>
                 </Card>
             )}
-            <StudentSearch
-                value={filter.search ?? ''}
-                onSearch={(search) => {
-                    router.visit(listUrl(path, { search }), { preserveState: true, preserveScroll: true });
-                }}
-            />
+            <div className="k-tool">
+                <GroupSelect
+                    picker={groups}
+                    onChange={(group) => {
+                        show({ group });
+                    }}
+                />
+                <StudentSearch
+                    value={filter.search ?? ''}
+                    onSearch={(search) => {
+                        show({ search });
+                    }}
+                />
+            </div>
             {rows.length === 0 ? <EmptyState title={t('grades.no_students')}>{t('grades.no_students_text')}</EmptyState> : null}
             {rows.length > 0 && !isWide ? (
                 <Card flush title={t('grades.students')}>

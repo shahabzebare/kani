@@ -22,6 +22,7 @@ use Modules\Assignments\Services\OpenAssignment;
 use Modules\Assignments\Services\OpenAssignments;
 use Modules\Assignments\Services\QueueList;
 use Modules\Assignments\Services\SubmissionArchive;
+use Modules\Courses\Contracts\CourseGroups;
 use Modules\Courses\Contracts\CourseHeader;
 use Modules\Courses\Data\PageLinksData;
 use Modules\Users\Contracts\CurrentUser;
@@ -36,6 +37,7 @@ final readonly class QueueController
     public function __construct(
         private CurrentUser $user,
         private OpenAssignments $assignments,
+        private CourseGroups $groups,
     ) {}
 
     public function index(int $item, QueueFilterData $filter, QueueList $list, GradingQueue $queue, DescribeAssignment $describe, CourseHeader $header): Response
@@ -43,15 +45,17 @@ final readonly class QueueController
         $open = $this->assignments->openFor(Ability::ViewSubmissions, $item);
         $assignment = $describe->assignment($open, $describe->policy($open));
         $hasPoints = $assignment->maxPoints !== null;
-        $page = $list->page($open, $hasPoints, $filter);
+        $choice = $this->groups->choose($open->course, $this->user->id(), $filter->group);
+        $page = $list->page($open, $hasPoints, $filter, $choice->userIds);
 
         return Inertia::render('Assignments::Queue', [
             'course' => $header->of($open->course),
             'assignment' => $assignment,
-            'counts' => $queue->counts($open->assignment, $hasPoints),
+            'counts' => $queue->counts($open->assignment, $hasPoints, $choice->userIds),
             'rows' => $page['rows'],
             'pages' => new PageLinksData($filter->page, QueueList::PER_PAGE, $page['total']),
-            'filter' => ['filter' => $filter->filter, 'sort' => $filter->sort, 'search' => $filter->search],
+            'filter' => ['filter' => $filter->filter, 'sort' => $filter->sort, 'search' => $filter->search, 'group' => $choice->picker->selected],
+            'groups' => $choice->picker,
             'canGrade' => $open->course->can(Ability::GradeAssignments),
             'canRelease' => $open->course->can(Ability::ReleaseGrades),
             'editUrl' => $open->course->can(Ability::EditCourseContent) ? route('assignments.edit', $item, false) : null,
@@ -82,7 +86,7 @@ final readonly class QueueController
     public function release(int $item, ReleaseFormData $form, ReleaseGrades $releaseGrades): RedirectResponse
     {
         $open = $this->assignments->openFor(Ability::ReleaseGrades, $item);
-        $count = $releaseGrades->handle($open->assignment, $form->studentIds, $this->user->id());
+        $count = $releaseGrades->handle($open->assignment, $form->studentIds ?? $this->groups->limitTo($open->course, $this->user->id(), $form->group), $this->user->id());
 
         return $this->done('assignments.grading.released_count', $count);
     }
@@ -112,9 +116,11 @@ final readonly class QueueController
         return $this->done('assignments.grading.returned_count', $returnWork->handle($open->assignment, $this->chosen($open, $form->studentIds)));
     }
 
-    public function download(int $item, SubmissionArchive $archive): StreamedResponse
+    public function download(int $item, QueueFilterData $filter, SubmissionArchive $archive): StreamedResponse
     {
-        return $archive->download($this->assignments->openFor(Ability::ViewSubmissions, $item));
+        $open = $this->assignments->openFor(Ability::ViewSubmissions, $item);
+
+        return $archive->download($open, $this->groups->limitTo($open->course, $this->user->id(), $filter->group));
     }
 
     /**

@@ -8,8 +8,8 @@ use Modules\Users\Models\User;
 use Modules\Users\Queries\UserQuery;
 
 /**
- * The accounts that a group of people from the student system may belong to or collide with, read in one query and
- * found by any of their identifiers. It is kept up to date while the group is saved.
+ * The accounts that a group of people from outside may belong to or collide with, read in one query and found by any of
+ * their identifiers. It is kept up to date while the group is saved.
  */
 final class KnownAccounts
 {
@@ -20,11 +20,12 @@ final class KnownAccounts
 
     /**
      * @param  array<string, list<string>>  $values  what to look for in each column
+     * @param  bool  $locks  false for a look that saves nothing
      */
-    public static function find(array $values): self
+    public static function find(array $values, bool $locks = true): self
     {
         $known = new self;
-        $query = User::query()->with('staffRoles')->orderBy('id')->lockForUpdate();
+        $query = User::query()->with('staffRoles')->orderBy('id')->when($locks, fn (UserQuery $users): UserQuery => $users->lockForUpdate());
 
         $query->where(function (UserQuery $any) use ($values): void {
             foreach ($values as $column => $wanted) {

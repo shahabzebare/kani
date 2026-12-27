@@ -1,4 +1,4 @@
-import type { CourseHeader } from '@/ui';
+import type { CourseHeader, GroupPicker } from '@/ui';
 
 /* What the server sends. Each type matches the Data class named beside it. Numbers come as text, so no digit is lost. */
 
@@ -184,7 +184,8 @@ export interface MarksPageProps {
     readonly gradebook: Gradebook;
     readonly rows: readonly GradebookRow[];
     readonly pages: Pages;
-    readonly filter: { readonly search: string | null };
+    readonly filter: { readonly search: string | null; readonly group: number | null };
+    readonly groups: GroupPicker;
     readonly canEdit: boolean;
 }
 

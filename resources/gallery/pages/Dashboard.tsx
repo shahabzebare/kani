@@ -18,6 +18,7 @@ function row(locale: Locale, title: TextKey, courseCode: string, at: string, cha
         at,
         moment: 'due',
         lateUntil: null,
+        isExtended: false,
         status: 'open',
         submitted: null,
         students: null,
@@ -31,7 +32,7 @@ function toDo(locale: Locale): readonly [AgendaRow, AgendaRow, AgendaRow, Agenda
         row(locale, 'lab5', 'CS 320', '2026-12-18T23:59:00+03:00', { status: 'overdue', lateUntil: '2026-12-25T23:59:00+03:00' }),
         row(locale, 'quiz4', 'CS 301', '2026-12-22T10:00:00+03:00', { moment: 'opens', url: '/quiz-start' }),
         row(locale, 'assignment3', 'CS 305', '2026-12-23T23:59:00+03:00'),
-        row(locale, 'essay', 'ENG 102', '2026-12-29T23:59:00+03:00'),
+        row(locale, 'essay', 'ENG 102', '2026-12-29T23:59:00+03:00', { isExtended: true }),
     ];
 }
 

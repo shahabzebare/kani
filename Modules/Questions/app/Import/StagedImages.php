@@ -6,6 +6,7 @@ namespace Modules\Questions\Import;
 
 use finfo;
 use Illuminate\Support\Number;
+use Modules\Core\Data\TemporaryFile;
 use Modules\Files\Contracts\FileLibrary;
 use Modules\Questions\Enums\ImportNote;
 use Modules\Questions\Models\ImportFile;

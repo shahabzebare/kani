@@ -2,7 +2,7 @@ import { router } from '@inertiajs/react';
 import { useState, type ReactNode } from 'react';
 
 import { useFormat } from '@/i18n';
-import { AppLink, Badge, Button, ButtonLink, Card, Code, CourseFrame, DataTable, Details, EmptyState, Form, Pagination, Row, TextField, type Column } from '@/ui';
+import { AppLink, Badge, Button, ButtonLink, Card, Code, CourseFrame, DataTable, Details, EmptyState, Form, GroupSelect, Pagination, Row, TextField, type Column, type GroupPicker } from '@/ui';
 
 import { stateTones } from '../components/attemptWords';
 import type { AttemptRow, Pages, QuizPageProps } from '../components/types';
@@ -33,13 +33,15 @@ type ResultsProps = QuizPageProps & {
     readonly students: readonly ResultRow[];
     readonly pages: Pages;
     readonly search: string;
+    readonly groups: GroupPicker;
 };
 
-export default function Results({ course, item, summary, maxPoints, students, pages, search }: ResultsProps): ReactNode {
+export default function Results({ course, item, summary, maxPoints, students, pages, search, groups }: ResultsProps): ReactNode {
     const t = useQuizT();
     const { deadline, number } = useFormat();
     const [text, setText] = useState(search);
     const address = `/quizzes/${item.id}/results`;
+    const inGroup = { group: groups.selected };
     const counts = ['running', 'finished', 'toGrade', 'late'] as const;
     const points = ['average', 'median', 'highest', 'lowest'] as const;
 
@@ -87,12 +89,18 @@ export default function Results({ course, item, summary, maxPoints, students, pa
                     <ButtonLink href={`/quizzes/${item.id}`} prefetch={false}>
                         {t('quizzes.receipt.back')}
                     </ButtonLink>
-                    <ButtonLink icon="edit" href={`/quizzes/${item.id}/grading`} prefetch={false}>
+                    <ButtonLink icon="edit" href={listUrl(`/quizzes/${item.id}/grading`, inGroup)} prefetch={false}>
                         {t('quizzes.grading.title')}
                     </ButtonLink>
                 </Row>
             }
         >
+            <GroupSelect
+                picker={groups}
+                onChange={(group) => {
+                    router.visit(listUrl(address, { search, group }), { preserveState: true });
+                }}
+            />
             <Card title={t('quizzes.results.summary')}>
                 <Details
                     items={[
@@ -109,7 +117,7 @@ export default function Results({ course, item, summary, maxPoints, students, pa
             </Card>
             <Form
                 onSubmit={() => {
-                    router.visit(listUrl(address, { search: text.trim() }), { preserveState: true });
+                    router.visit(listUrl(address, { ...inGroup, search: text.trim() }), { preserveState: true });
                 }}
             >
                 <Row fields>
@@ -131,7 +139,7 @@ export default function Results({ course, item, summary, maxPoints, students, pa
             ) : (
                 <DataTable cards caption={t('quizzes.results.title')} columns={columns} rows={students} rowKey={({ userId }) => userId} />
             )}
-            {pages.total > pages.perPage ? <Pagination {...pages} hrefFor={(page) => listUrl(address, { search, page })} /> : null}
+            {pages.total > pages.perPage ? <Pagination {...pages} hrefFor={(page) => listUrl(address, { ...inGroup, search, page })} /> : null}
         </CourseFrame>
     );
 }

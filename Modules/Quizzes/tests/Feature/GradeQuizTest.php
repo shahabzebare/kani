@@ -272,7 +272,7 @@ it('costs the same queries for a class of any size', function (int $size): void 
     }
 
     $this->actingAs($this->teacher)->get("/quizzes/{$quiz->id}/results")->assertOk();
-    $this->expectsDatabaseQueryCount(28);
+    $this->expectsDatabaseQueryCount(30);
     $this->get("/quizzes/{$quiz->id}/results")->assertOk();
     $this->get("/quizzes/{$quiz->id}/grading")->assertOk();
 })->with([1, 6]);

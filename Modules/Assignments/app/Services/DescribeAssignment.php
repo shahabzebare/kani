@@ -41,6 +41,7 @@ final readonly class DescribeAssignment
             opensAt: $assignment->opens_at,
             dueAt: $assignment->due_at,
             cutoffAt: $assignment->cutoff_at,
+            isExtended: $open->isExtended,
             acceptsFiles: $assignment->accepts_files,
             acceptsText: $assignment->accepts_text,
             maxFiles: $assignment->max_files,

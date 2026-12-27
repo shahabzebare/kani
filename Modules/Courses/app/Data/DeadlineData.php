@@ -33,5 +33,7 @@ final class DeadlineData extends Data
         public readonly ?int $students = null,
         /** Whether students see it. */
         public readonly bool $isVisible = true,
+        /** Whether this student has more time than the class. */
+        public readonly bool $isExtended = false,
     ) {}
 }

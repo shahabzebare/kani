@@ -18,6 +18,8 @@ final class QueueFilterData extends Data
         public readonly QueueFilter $filter = QueueFilter::All,
         public readonly QueueSort $sort = QueueSort::Name,
         public readonly ?string $search = null,
+        /** Null for everyone, GroupChoice::NO_GROUP for students without a group. */
+        public readonly ?int $group = null,
         #[Min(1)]
         public readonly int $page = 1,
     ) {}
@@ -41,6 +43,7 @@ final class QueueFilterData extends Data
             'filter' => $this->filter === QueueFilter::All ? '' : $this->filter->value,
             'sort' => $this->sort === QueueSort::Name ? '' : $this->sort->value,
             'search' => $this->search ?? '',
+            'group' => (string) $this->group,
         ], fn (string $value): bool => $value !== '');
     }
 }

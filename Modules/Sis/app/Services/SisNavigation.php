@@ -18,14 +18,20 @@ final readonly class SisNavigation implements ProvidesNavigation
 
     public function navigation(Request $request): NavigationData
     {
-        if ($request->user() === null || ! $this->me->can(Ability::ManageSis)) {
+        if ($request->user() === null) {
             return new NavigationData;
         }
 
-        return new NavigationData(sections: [
-            new NavSectionData('admin', __('sis.nav.admin'), [
-                new NavItemData('sis', __('sis.title'), route('sis.index', absolute: false), 'download'),
-            ]),
-        ]);
+        $items = [];
+
+        if (! $this->me->reach(Ability::ManageUsers)->isNowhere()) {
+            $items[] = new NavItemData('user-uploads', __('sis.upload.title'), route('sis.uploads.index', absolute: false), 'upload');
+        }
+
+        if ($this->me->can(Ability::ManageSis)) {
+            $items[] = new NavItemData('sis', __('sis.title'), route('sis.index', absolute: false), 'download');
+        }
+
+        return new NavigationData(sections: $items === [] ? [] : [new NavSectionData('admin', __('sis.nav.admin'), $items)]);
     }
 }

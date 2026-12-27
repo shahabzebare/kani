@@ -72,6 +72,10 @@ function reply(url: string, body: string): unknown {
         return sampleSlips(pageLocale());
     }
 
+    if (url.includes('/extensions/students?')) {
+        return (['avin', 'zana', 'lana'] as const).map((key, index) => ({ id: index + 1, name: sample('en', key), initials: sample('en', key).slice(0, 1), detail: `2026100${index + 1}` }));
+    }
+
     if (url.endsWith('/try')) {
         return { result: 'correct', fraction: 1, feedback: [] };
     }

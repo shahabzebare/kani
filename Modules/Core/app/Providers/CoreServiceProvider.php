@@ -14,7 +14,9 @@ use Inertia\Inertia;
 use Modules\Core\Contracts\ProvidesNavigation;
 use Modules\Core\Contracts\RichText;
 use Modules\Core\Contracts\SearchText;
+use Modules\Core\Contracts\TextEncodings;
 use Modules\Core\Contracts\VersionedCache;
+use Modules\Core\Services\Encodings;
 use Modules\Core\Services\FoldedSearchText;
 use Modules\Core\Services\HomeNavigation;
 use Modules\Core\Services\RepositoryVersionedCache;
@@ -29,6 +31,7 @@ final class CoreServiceProvider extends ServiceProvider
      */
     public array $bindings = [
         RichText::class => SanitisedRichText::class,
+        TextEncodings::class => Encodings::class,
         SearchText::class => FoldedSearchText::class,
         VersionedCache::class => RepositoryVersionedCache::class,
     ];

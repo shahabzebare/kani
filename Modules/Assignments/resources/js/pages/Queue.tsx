@@ -16,6 +16,7 @@ import {
     EmptyState,
     FilterChips,
     Form,
+    GroupSelect,
     Menu,
     Pagination,
     Row,
@@ -23,6 +24,7 @@ import {
     TextField,
     type Column,
     type CourseHeader,
+    type GroupPicker,
     type MenuItem,
 } from '@/ui';
 
@@ -41,7 +43,8 @@ interface QueueProps {
     readonly counts: QueueCounts;
     readonly rows: readonly QueueRow[];
     readonly pages: Pages;
-    readonly filter: { readonly filter: QueueFilter; readonly sort: QueueSort; readonly search: string | null };
+    readonly filter: { readonly filter: QueueFilter; readonly sort: QueueSort; readonly search: string | null; readonly group: number | null };
+    readonly groups: GroupPicker;
     readonly canGrade: boolean;
     readonly canRelease: boolean;
     readonly editUrl: string | null;
@@ -52,7 +55,7 @@ type Typed = Readonly<Record<number, string>>;
 
 const usual = { filter: 'all', sort: 'name', page: 1 } as const;
 
-export default function Queue({ course, assignment, counts, rows, pages, filter, canGrade, canRelease, editUrl }: QueueProps): ReactNode {
+export default function Queue({ course, assignment, counts, rows, pages, filter, groups, canGrade, canRelease, editUrl }: QueueProps): ReactNode {
     const t = useAssignmentT();
     const { deadline, number } = useFormat();
     const late = useLateWords();
@@ -103,7 +106,8 @@ export default function Queue({ course, assignment, counts, rows, pages, filter,
     };
 
     const waiting = rows.find(({ status }) => status === 'needs_grading');
-    const nextUrl = `${waiting === undefined ? path : (waiting.url.split('?')[0] ?? path)}?filter=needs_grading`;
+    const inGroup = { group: filter.group };
+    const nextUrl = listUrl(waiting === undefined ? path : (waiting.url.split('?')[0] ?? path), { filter: 'needs_grading', ...inGroup });
     const general = Object.entries(problems).find(([key]) => !key.startsWith('rows.'))?.[1];
 
     const actionsOf = ({ studentId, isLocked, isReleased, status }: QueueRow): readonly MenuItem[] => {
@@ -119,6 +123,18 @@ export default function Queue({ course, assignment, counts, rows, pages, filter,
                           icon: 'check' as const,
                           onSelect: () => {
                               router.post(`/assignments/${assignment.id}/releases`, chosen, options);
+                          },
+                      },
+                  ]
+                : []),
+            ...(changes && dueAt !== null
+                ? [
+                      {
+                          key: 'extension',
+                          label: t('assignments.extensions.new'),
+                          icon: 'clock' as const,
+                          onSelect: () => {
+                              router.visit(`/assignments/${assignment.id}/extensions?student=${studentId}`);
                           },
                       },
                   ]
@@ -183,12 +199,13 @@ export default function Queue({ course, assignment, counts, rows, pages, filter,
     const submitted: Column<QueueRow> = {
         key: 'submitted',
         header: t('assignments.queue.submitted'),
-        cell: ({ submittedAt, lateBySeconds, fileCount }) =>
-            submittedAt === null ? (
+        cell: ({ submittedAt, lateBySeconds, extendedUntil, fileCount }) =>
+            submittedAt === null && extendedUntil === null ? (
                 '—'
             ) : (
                 <span className="k-student__when">
-                    {deadline(submittedAt)}
+                    {submittedAt === null ? '—' : deadline(submittedAt)}
+                    {extendedUntil === null ? null : <span className="k-student__number">{t('assignments.extensions.until', { time: deadline(extendedUntil) })}</span>}
                     {lateBySeconds > 0 ? <span className="k-student__number">{late.lateBy(lateBySeconds)}</span> : null}
                     {fileCount > 0 ? <span className="k-student__number">{t.plural('assignments.queue.files', fileCount)}</span> : null}
                 </span>
@@ -263,8 +280,13 @@ export default function Queue({ course, assignment, counts, rows, pages, filter,
                             {t('ui.edit')}
                         </ButtonLink>
                     )}
+                    {canGrade && dueAt !== null ? (
+                        <ButtonLink icon="clock" href={`/assignments/${assignment.id}/extensions`} prefetch={false}>
+                            {t('assignments.extensions.title')}
+                        </ButtonLink>
+                    ) : null}
                     {rows.some(({ fileCount }) => fileCount > 0) ? (
-                        <ButtonAnchor icon="download" href={`${path}/download`}>
+                        <ButtonAnchor icon="download" href={listUrl(`${path}/download`, inGroup)}>
                             {t('assignments.queue.download_all')}
                         </ButtonAnchor>
                     ) : null}
@@ -314,6 +336,12 @@ export default function Queue({ course, assignment, counts, rows, pages, filter,
                 }}
             >
                 <div className="k-queue-filters">
+                    <GroupSelect
+                        picker={groups}
+                        onChange={(group) => {
+                            show({ group });
+                        }}
+                    />
                     <TextField
                         type="search"
                         label={t('assignments.queue.search')}
@@ -381,7 +409,7 @@ export default function Queue({ course, assignment, counts, rows, pages, filter,
                 confirmLabel={t.plural('assignments.release.action', counts.notReleased)}
                 onConfirm={() => {
                     setReleasing(false);
-                    router.post(`/assignments/${assignment.id}/releases`, {}, options);
+                    router.post(`/assignments/${assignment.id}/releases`, inGroup, options);
                 }}
             />
         </CourseFrame>

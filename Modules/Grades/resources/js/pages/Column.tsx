@@ -1,7 +1,7 @@
 import { router } from '@inertiajs/react';
 import type { ReactNode } from 'react';
 
-import { Alert, AppLink, ButtonLink, CourseFrame, EmptyState, Pagination, Row, Select } from '@/ui';
+import { Alert, AppLink, ButtonLink, CourseFrame, EmptyState, GroupSelect, Pagination, Row, Select } from '@/ui';
 
 import { MarkGrid } from '../components/MarkGrid';
 import { PartStatus } from '../components/PartStatus';
@@ -15,7 +15,7 @@ import { useGradesT } from '../components/words';
 import '../components/gradebook.css';
 
 /** One column with every student: the gradebook for phones, and for typing in a pile of papers. */
-export default function Column({ course, gradebook, columnId, rows, pages, filter, canEdit }: MarksPageProps & { readonly columnId: number }): ReactNode {
+export default function Column({ course, gradebook, columnId, rows, pages, filter, groups, canEdit }: MarksPageProps & { readonly columnId: number }): ReactNode {
     const t = useGradesT();
     const columns = gradebook.parts.filter(isItem);
     const place = columns.findIndex(({ id }) => id === columnId);
@@ -28,6 +28,10 @@ export default function Column({ course, gradebook, columnId, rows, pages, filte
     }
 
     const path = partUrl(course.id, column);
+    const inGroup = { group: filter.group };
+    const show = (changes: Partial<MarksPageProps['filter']>): void => {
+        router.visit(listUrl(path, { ...filter, ...changes }), { preserveState: true, preserveScroll: true });
+    };
     const [previous, next] = [columns[place - 1], columns[place + 1]];
 
     return (
@@ -39,13 +43,19 @@ export default function Column({ course, gradebook, columnId, rows, pages, filte
                     value={String(column.id)}
                     options={columns.map(({ id, title }) => ({ value: String(id), label: title }))}
                     onChange={(event) => {
-                        router.visit(gradesUrl(course.id, `/columns/${event.target.value}`));
+                        router.visit(listUrl(gradesUrl(course.id, `/columns/${event.target.value}`), inGroup));
+                    }}
+                />
+                <GroupSelect
+                    picker={groups}
+                    onChange={(group) => {
+                        show({ group });
                     }}
                 />
                 <StudentSearch
                     value={filter.search ?? ''}
                     onSearch={(search) => {
-                        router.visit(listUrl(path, { search }), { preserveState: true, preserveScroll: true });
+                        show({ search });
                     }}
                 />
             </div>
@@ -72,8 +82,8 @@ export default function Column({ course, gradebook, columnId, rows, pages, filte
             )}
             {pages.total > pages.perPage ? <Pagination {...pages} hrefFor={(number) => listUrl(path, { ...filter, page: number })} /> : null}
             <Row between>
-                {previous === undefined ? <span /> : <ButtonLink href={partUrl(course.id, previous)}>{t('grades.previous_column')}</ButtonLink>}
-                {next === undefined ? null : <ButtonLink href={partUrl(course.id, next)}>{t('grades.next_column')}</ButtonLink>}
+                {previous === undefined ? <span /> : <ButtonLink href={listUrl(partUrl(course.id, previous), inGroup)}>{t('grades.previous_column')}</ButtonLink>}
+                {next === undefined ? null : <ButtonLink href={listUrl(partUrl(course.id, next), inGroup)}>{t('grades.next_column')}</ButtonLink>}
             </Row>
         </CourseFrame>
     );

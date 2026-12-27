@@ -6,6 +6,7 @@ use Illuminate\Support\Facades\Route;
 use Modules\Sis\Http\Controllers\ConnectionController;
 use Modules\Sis\Http\Controllers\ProblemController;
 use Modules\Sis\Http\Controllers\SyncController;
+use Modules\Sis\Http\Controllers\UploadController;
 
 Route::middleware('auth')->prefix('admin/student-system')->name('sis.')->group(function (): void {
     Route::get('/', [SyncController::class, 'index'])->name('index');
@@ -21,4 +22,16 @@ Route::middleware('auth')->prefix('admin/student-system')->name('sis.')->group(f
     Route::get('connection', [ConnectionController::class, 'edit'])->name('connection.edit');
     Route::put('connection', [ConnectionController::class, 'update'])->name('connection.update');
     Route::put('options', [ConnectionController::class, 'options'])->name('options.update');
+});
+
+Route::middleware('auth')->prefix('admin/user-uploads')->name('sis.uploads.')->controller(UploadController::class)->group(function (): void {
+    Route::get('/', 'index')->name('index');
+    Route::post('/', 'store')->name('store');
+    Route::get('template', 'template')->name('template');
+    Route::get('{upload}', 'show')->whereNumber('upload')->name('show');
+    Route::delete('{upload}', 'destroy')->whereNumber('upload')->name('destroy');
+    Route::put('{upload}/encoding', 'encoding')->whereNumber('upload')->name('encoding');
+    Route::put('{upload}/columns', 'columns')->whereNumber('upload')->name('columns');
+    Route::post('{upload}/confirm', 'confirm')->whereNumber('upload')->name('confirm');
+    Route::get('{upload}/problems', 'problems')->whereNumber('upload')->name('problems');
 });

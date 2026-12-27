@@ -1,11 +1,11 @@
 import { router, useForm } from '@inertiajs/react';
 import { useState, type ReactNode } from 'react';
 
-import { useFormat } from '@/i18n';
-import { Alert, Avatar, Badge, Button, ButtonLink, Code, ConfirmDialog, CourseFrame, DataTable, Dialog, EmptyState, FilterChips, Menu, Pagination, Row, Select, Stack, type Column, type CourseHeader } from '@/ui';
+import { joinFacts, useFormat } from '@/i18n';
+import { Alert, Avatar, Badge, Button, ButtonLink, Code, ConfirmDialog, CourseFrame, DataTable, Dialog, EmptyState, FilterChips, GroupSelect, Menu, Pagination, PeoplePicker, Row, Select, Stack, type Column, type CourseHeader, type GroupPicker, type MenuItem, type Person } from '@/ui';
 
+import { AddToGroupDialog, type Candidate } from '../components/AddToGroupDialog';
 import { listUrl } from '../components/listUrl';
-import { PeoplePicker, type Person } from '../components/PeoplePicker';
 import { SearchForm } from '../components/SearchForm';
 import type { Pages, Role } from '../components/types';
 import { useCourseT } from '../components/words';
@@ -22,6 +22,8 @@ interface Member {
     readonly username: string | null;
     readonly studentNumber: string | null;
     readonly lastAccessedAt: string | null;
+    /** Names of groups. Empty for students, who don't see the groups of others. */
+    readonly groups: readonly string[];
     readonly canManage: boolean;
 }
 
@@ -31,6 +33,11 @@ interface MembersProps {
     readonly pages: Pages;
     readonly filter: { readonly search: string | null; readonly role: Role | null };
     readonly counts: Readonly<Record<Role, number>>;
+    readonly groups: GroupPicker;
+    /** The page with all groups. Null for students. */
+    readonly groupsUrl: string | null;
+    /** Who could join the chosen group. Loaded when the dialog opens. */
+    readonly candidates?: readonly Candidate[];
     readonly showsIdentity: boolean;
     /** The roles the reader may give. Empty for people who can't add anyone. */
     readonly roles: readonly Role[];
@@ -38,22 +45,26 @@ interface MembersProps {
     readonly activationUrl: string | null;
 }
 
-type Open = { readonly kind: 'add' } | { readonly kind: 'role' | 'remove'; readonly member: Member };
+type Open = { readonly kind: 'add' | 'add-to-group' } | { readonly kind: 'role' | 'remove' | 'move'; readonly member: Member };
 
 const allRoles = ['student', 'teacher', 'assistant', 'viewer'] as const;
 
-export default function Members({ course, members, pages, filter, counts, showsIdentity, roles, activationUrl }: MembersProps): ReactNode {
+export default function Members({ course, members, pages, filter, counts, groups, groupsUrl, candidates, showsIdentity, roles, activationUrl }: MembersProps): ReactNode {
     const t = useCourseT();
     const { number, deadline } = useFormat();
     const [open, setOpen] = useState<Open | null>(null);
     const [problem, setProblem] = useState<string>();
     const path = `/courses/${course.id}/members`;
+    const query = { ...filter, group: groups.selected };
+    const group = groups.groups.find(({ id }) => id === groups.selected);
+    // Changing groups needs the same right as adding people to the course.
+    const managed = roles.length > 0 ? group : undefined;
 
     const close = (): void => {
         setOpen(null);
     };
-    const show = (changes: Partial<MembersProps['filter']>): void => {
-        router.visit(listUrl(path, { ...filter, ...changes }), { preserveState: true, preserveScroll: true });
+    const show = (changes: Partial<typeof query>): void => {
+        router.visit(listUrl(path, { ...query, ...changes }), { preserveState: true, preserveScroll: true });
     };
     const options = {
         preserveScroll: true,
@@ -89,44 +100,86 @@ export default function Members({ course, members, pages, filter, counts, showsI
             cell: ({ lastAccessedAt }) => (lastAccessedAt === null ? t('courses.members.never') : deadline(lastAccessedAt)),
         },
     ];
+    const groupNames: Column<Member> = { key: 'groups', header: t('courses.groups.title'), cell: (member) => (member.groups.length === 0 ? '—' : joinFacts(member.groups)) };
+    const itemsFor = (member: Member): readonly MenuItem[] => [
+        ...(managed === undefined
+            ? []
+            : [
+                  ...(groups.groups.length > 1
+                      ? [
+                            {
+                                key: 'move',
+                                label: t('courses.groups.move'),
+                                icon: 'users' as const,
+                                onSelect: () => {
+                                    setOpen({ kind: 'move', member });
+                                },
+                            },
+                        ]
+                      : []),
+                  {
+                      key: 'leave',
+                      label: t('courses.groups.remove'),
+                      icon: 'close' as const,
+                      onSelect: () => {
+                          router.delete(`/groups/${managed.id}/members/${member.id}`, options);
+                      },
+                  },
+              ]),
+        ...(member.canManage
+            ? [
+                  {
+                      key: 'role',
+                      label: t('courses.members.change_role'),
+                      icon: 'users' as const,
+                      separated: managed !== undefined,
+                      onSelect: () => {
+                          setOpen({ kind: 'role', member });
+                      },
+                  },
+                  {
+                      key: 'suspend',
+                      label: t(member.isSuspended ? 'courses.members.reactivate' : 'courses.members.suspend'),
+                      icon: member.isSuspended ? ('check' as const) : ('lock' as const),
+                      onSelect: () => {
+                          router.put(`/members/${member.id}`, { isSuspended: !member.isSuspended }, options);
+                      },
+                  },
+                  {
+                      key: 'remove',
+                      label: t('courses.members.remove'),
+                      icon: 'trash' as const,
+                      danger: true,
+                      separated: true,
+                      onSelect: () => {
+                          setOpen({ kind: 'remove', member });
+                      },
+                  },
+              ]
+            : []),
+    ];
     const actions: Column<Member> = {
         key: 'actions',
         header: '',
-        cell: (member) =>
-            member.canManage ? (
-                <Menu
-                    label={t('courses.section_actions', { name: member.name })}
-                    items={[
-                        {
-                            key: 'role',
-                            label: t('courses.members.change_role'),
-                            icon: 'users',
-                            onSelect: () => {
-                                setOpen({ kind: 'role', member });
-                            },
-                        },
-                        {
-                            key: 'suspend',
-                            label: t(member.isSuspended ? 'courses.members.reactivate' : 'courses.members.suspend'),
-                            icon: member.isSuspended ? 'check' : 'lock',
-                            onSelect: () => {
-                                router.put(`/members/${member.id}`, { isSuspended: !member.isSuspended }, options);
-                            },
-                        },
-                        {
-                            key: 'remove',
-                            label: t('courses.members.remove'),
-                            icon: 'trash',
-                            danger: true,
-                            separated: true,
-                            onSelect: () => {
-                                setOpen({ kind: 'remove', member });
-                            },
-                        },
-                    ]}
-                />
-            ) : null,
+        cell: (member) => {
+            const items = itemsFor(member);
+
+            return items.length === 0 ? null : <Menu label={t('courses.section_actions', { name: member.name })} items={items} />;
+        },
     };
+    const addToGroup = (
+        <Button
+            variant="primary"
+            icon="plus"
+            onClick={() => {
+                router.reload({ only: ['candidates'] });
+                setOpen({ kind: 'add-to-group' });
+            }}
+        >
+            {t('courses.groups.add')}
+        </Button>
+    );
+    const isEmptyGroup = group !== undefined && allRoles.every((key) => counts[key] === 0);
 
     return (
         <CourseFrame
@@ -135,7 +188,13 @@ export default function Members({ course, members, pages, filter, counts, showsI
             actions={
                 <Row>
                     {activationUrl === null ? null : <ButtonLink href={activationUrl}>{t('courses.members.activate')}</ButtonLink>}
-                    {roles.length === 0 ? null : (
+                    {groupsUrl === null ? null : (
+                        <ButtonLink icon="users" href={groupsUrl}>
+                            {t('courses.groups.title')}
+                        </ButtonLink>
+                    )}
+                    {managed === undefined || isEmptyGroup ? null : addToGroup}
+                    {roles.length === 0 || managed !== undefined ? null : (
                         <Button
                             variant="primary"
                             icon="plus"
@@ -156,7 +215,16 @@ export default function Members({ course, members, pages, filter, counts, showsI
                 onSearch={(search) => {
                     show({ search });
                 }}
-            />
+            >
+                {groups.groups.length === 0 ? undefined : (
+                    <GroupSelect
+                        picker={groups}
+                        onChange={(chosen) => {
+                            show({ group: chosen });
+                        }}
+                    />
+                )}
+            </SearchForm>
             <FilterChips
                 label={t('courses.members.role')}
                 value={filter.role ?? 'all'}
@@ -168,21 +236,33 @@ export default function Members({ course, members, pages, filter, counts, showsI
                     show({ role: value === 'all' ? null : value });
                 }}
             />
-            {members.length === 0 ? (
-                <EmptyState title={t('courses.members.none')}>{t('courses.members.none_text')}</EmptyState>
-            ) : (
+            {isEmptyGroup ? (
+                <EmptyState title={t('courses.groups.is_empty')} actions={managed === undefined ? undefined : addToGroup}>
+                    {managed === undefined ? null : t('courses.groups.is_empty_text')}
+                </EmptyState>
+            ) : null}
+            {!isEmptyGroup && members.length === 0 ? <EmptyState title={t('courses.members.none')}>{t('courses.members.none_text')}</EmptyState> : null}
+            {members.length === 0 ? null : (
                 <>
                     <DataTable
                         cards
                         caption={t('courses.tab.members')}
                         rows={members}
                         rowKey={({ id }) => id}
-                        columns={[name, role, ...(showsIdentity ? identity : []), ...(members.some(({ canManage }) => canManage) ? [actions] : [])]}
+                        columns={[
+                            name,
+                            role,
+                            ...(groupsUrl !== null && groups.groups.length > 0 ? [groupNames] : []),
+                            ...(showsIdentity ? identity : []),
+                            ...(members.some((member) => itemsFor(member).length > 0) ? [actions] : []),
+                        ]}
                     />
-                    <Pagination {...pages} hrefFor={(page) => listUrl(path, { ...filter, page })} />
+                    <Pagination {...pages} hrefFor={(page) => listUrl(path, { ...query, page })} />
                 </>
             )}
             {open?.kind === 'add' ? <AddMembersDialog path={path} roles={roles} onClose={close} /> : null}
+            {open?.kind === 'add-to-group' && managed !== undefined ? <AddToGroupDialog group={managed} candidates={candidates} onClose={close} /> : null}
+            {open?.kind === 'move' && managed !== undefined ? <MoveToGroupDialog member={open.member} from={managed.id} groups={groups.groups} onClose={close} /> : null}
             {open?.kind === 'role' ? <RoleDialog member={open.member} roles={roles} onClose={close} /> : null}
             {open?.kind === 'remove' ? (
                 <ConfirmDialog
@@ -288,6 +368,53 @@ function RoleDialog({ member, roles, onClose }: RoleDialogProps): ReactNode {
                 error={form.errors.role}
                 onChange={(role) => {
                     form.setData('role', role);
+                }}
+            />
+        </Dialog>
+    );
+}
+
+interface MoveToGroupDialogProps {
+    readonly member: Member;
+    readonly from: number;
+    readonly groups: GroupPicker['groups'];
+    readonly onClose: () => void;
+}
+
+function MoveToGroupDialog({ member, from, groups, onClose }: MoveToGroupDialogProps): ReactNode {
+    const t = useCourseT();
+    const others = groups.filter(({ id }) => id !== from);
+    const form = useForm({ groupId: others[0]?.id ?? 0 });
+
+    return (
+        <Dialog
+            open
+            onClose={onClose}
+            title={t('courses.groups.move')}
+            description={member.name}
+            actions={
+                <>
+                    <Button onClick={onClose}>{t('ui.cancel')}</Button>
+                    <Button
+                        variant="primary"
+                        busyLabel={form.processing && t('ui.saving')}
+                        onClick={() => {
+                            form.put(`/groups/${from}/members/${member.id}`, { preserveScroll: true, onSuccess: onClose });
+                        }}
+                    >
+                        {t('courses.groups.move_action')}
+                    </Button>
+                </>
+            }
+        >
+            <Select
+                wide
+                label={t('ui.group')}
+                value={String(form.data.groupId)}
+                error={form.errors.groupId}
+                options={others.map(({ id, name }) => ({ value: String(id), label: name }))}
+                onChange={(event) => {
+                    form.setData('groupId', Number(event.target.value));
                 }}
             />
         </Dialog>

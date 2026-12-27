@@ -23,14 +23,19 @@ final readonly class GradingQueue
 {
     private const string SUBMITTED = "coalesce(s.status = 'submitted', false)";
 
-    private const string LATE = "coalesce(s.status = 'submitted' and s.submitted_at > a.due_at, false)";
+    private const string LATE = "coalesce(s.status = 'submitted' and s.submitted_at > ".ExtendedDates::DUE_AT.', false)';
 
-    public function counts(Assignment $assignment, bool $hasPoints): QueueCountsData
+    public function __construct(private ExtendedDates $dates) {}
+
+    /**
+     * @param  list<int>|null  $within  limits the list to these people
+     */
+    public function counts(Assignment $assignment, bool $hasPoints, ?array $within = null): QueueCountsData
     {
         $graded = $this->graded($hasPoints);
         $needsGrading = $this->needsGrading($assignment, $hasPoints);
 
-        $row = (array) $this->students($assignment)->selectRaw("
+        $row = (array) $this->students($assignment, $within)->selectRaw("
             count(*) as everyone,
             count(*) filter (where {$needsGrading}) as needs_grading,
             count(*) filter (where ".self::LATE.") as late,
@@ -50,14 +55,15 @@ final readonly class GradingQueue
     }
 
     /**
+     * @param  list<int>|null  $within  limits the list to these people
      * @return list<int> student ids. In order only for QueueSort::Submitted, first come first.
      */
-    public function studentIds(Assignment $assignment, bool $hasPoints, QueueFilter $filter, QueueSort $sort): array
+    public function studentIds(Assignment $assignment, bool $hasPoints, QueueFilter $filter, QueueSort $sort, ?array $within): array
     {
         $graded = $this->graded($hasPoints);
         $needsGrading = $this->needsGrading($assignment, $hasPoints);
 
-        $ids = $this->students($assignment)
+        $ids = $this->students($assignment, $within)
             ->whereRaw(match ($filter) {
                 QueueFilter::All => 'true',
                 QueueFilter::NeedsGrading => $needsGrading,
@@ -100,13 +106,18 @@ final readonly class GradingQueue
         return $work;
     }
 
-    private function students(Assignment $assignment): Builder
+    /**
+     * @param  list<int>|null  $within
+     */
+    private function students(Assignment $assignment, ?array $within): Builder
     {
         return DB::table('course_members as m')
             ->join('assignments as a', 'a.course_id', '=', 'm.course_id')
             ->leftJoin('assignment_submissions as s', fn (JoinClause $join) => $join->on('s.assignment_id', 'a.id')->on('s.student_id', 'm.user_id')->whereRaw('s.is_latest'))
             ->leftJoin('assignment_grades as g', 'g.submission_id', 's.id')
+            ->leftJoinSub($this->dates->ofAssignment($assignment->id), 'x', 'x.student_id', '=', 'm.user_id')
             ->where('a.id', $assignment->id)
+            ->when($within !== null, fn (Builder $query): Builder => $query->whereIntegerInRaw('m.user_id', $within ?? []))
             ->tap($this->activeStudents(...));
     }
 

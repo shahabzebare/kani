@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\Assignments\Actions;
 
+use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
 use Modules\Assignments\Enums\ReminderType;
 use Modules\Assignments\Events\DeadlineReminderDue;
@@ -12,7 +13,7 @@ use Modules\Assignments\ReadModels\UnsubmittedWork;
 
 /**
  * Announces deadlines that are near or have just passed to the students who have not handed in their work. A new due
- * date starts new reminders.
+ * date, or an extension, starts new reminders.
  */
 final readonly class SendDeadlineReminders
 {
@@ -27,37 +28,35 @@ final readonly class SendDeadlineReminders
     {
         $now = now()->toImmutable();
 
-        $this->send(ReminderType::DueSoon, $this->work->dueBetween($now, $now->addHours(self::HOURS_BEFORE)));
-        $this->send(ReminderType::Overdue, $this->work->dueBetween($now->subHours(self::HOURS_AFTER), $now));
+        $this->send(ReminderType::DueSoon, $now, $now->addHours(self::HOURS_BEFORE));
+        $this->send(ReminderType::Overdue, $now->subHours(self::HOURS_AFTER), $now);
+    }
+
+    private function send(ReminderType $type, CarbonImmutable $from, CarbonImmutable $to): void
+    {
+        foreach (Assignment::query()->whereKey($this->work->dueBetween($from, $to))->lazyById() as $assignment) {
+            DB::transaction(function () use ($type, $assignment, $from, $to): void {
+                foreach ($this->work->toRemind($assignment, $type, $from, $to) as ['dueAt' => $dueAt, 'studentIds' => $studentIds]) {
+                    $this->remind($type, $assignment, $dueAt, $studentIds);
+                }
+            });
+        }
     }
 
     /**
-     * @param  list<int>  $assignmentIds
+     * @param  list<int>  $studentIds
      */
-    private function send(ReminderType $type, array $assignmentIds): void
+    private function remind(ReminderType $type, Assignment $assignment, CarbonImmutable $dueAt, array $studentIds): void
     {
-        foreach (Assignment::query()->whereKey($assignmentIds)->lazyById() as $assignment) {
-            DB::transaction(fn () => $this->remind($type, $assignment));
-        }
-    }
-
-    private function remind(ReminderType $type, Assignment $assignment): void
-    {
-        $students = $this->work->studentsToRemind($assignment, $type);
-
-        if ($students === [] || $assignment->due_at === null) {
-            return;
-        }
-
-        foreach (array_chunk($students, 1000) as $chunk) {
+        foreach (array_chunk($studentIds, 1000) as $chunk) {
             DB::table('assignment_reminders_sent')->insertOrIgnore(array_map(fn (int $studentId): array => [
                 'assignment_id' => $assignment->id,
                 'student_id' => $studentId,
                 'type' => $type->value,
-                'due_at' => $assignment->due_at,
+                'due_at' => $dueAt,
             ], $chunk));
         }
 
-        event(new DeadlineReminderDue($assignment->course_id, $assignment->id, $type, $assignment->due_at, $students));
+        event(new DeadlineReminderDue($assignment->course_id, $assignment->id, $type, $dueAt, $studentIds));
     }
 }

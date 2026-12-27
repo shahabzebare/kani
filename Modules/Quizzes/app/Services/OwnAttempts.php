@@ -35,9 +35,11 @@ final readonly class OwnAttempts
         $entry = $this->marks->findMany($quiz->id, [$userId])[$userId] ?? null;
         $isShown = $column?->isShown === true && $entry?->isWithheld !== true;
         $rows = [];
+        $finished = null;
 
         foreach ($attempts as $attempt) {
-            $options = $this->policy->options($quiz, $attempt);
+            // The same for every attempt that is finished.
+            $options = $attempt->submitted_at === null ? $this->policy->options($quiz, $attempt) : $finished ??= $this->policy->options($quiz, $attempt);
             $rows[] = $this->row($quiz, $attempt, $isShown && $options->marks ? $column->maxPoints : null, $options->attempt);
         }
 

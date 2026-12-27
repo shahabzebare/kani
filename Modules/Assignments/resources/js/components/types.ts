@@ -27,6 +27,8 @@ export interface Assignment {
     readonly opensAt: string | null;
     readonly dueAt: string | null;
     readonly cutoffAt: string | null;
+    /** The dates are those of one student with an extension. */
+    readonly isExtended: boolean;
     readonly acceptsFiles: boolean;
     readonly acceptsText: boolean;
     readonly maxFiles: number;
@@ -98,6 +100,8 @@ export interface QueueRow {
     readonly status: GradingStatus;
     readonly submittedAt: string | null;
     readonly lateBySeconds: number;
+    /** Their own due date, when it is later than that of the class. */
+    readonly extendedUntil: string | null;
     readonly isResubmitted: boolean;
     readonly fileCount: number;
     readonly points: number | null;

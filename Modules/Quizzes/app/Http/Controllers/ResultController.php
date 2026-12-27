@@ -8,6 +8,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
+use Modules\Courses\Contracts\CourseGroups;
 use Modules\Courses\Contracts\CourseHeader;
 use Modules\Courses\Contracts\CourseMembers;
 use Modules\Courses\Data\PageLinksData;
@@ -54,14 +55,15 @@ final readonly class ResultController
     /**
      * Every student of the course in name order, also those who didn't take the quiz.
      */
-    public function index(int $quiz, Request $request, CourseMembers $members, UserDirectory $users, QuizSummary $summary): Response
+    public function index(int $quiz, Request $request, CourseMembers $members, CourseGroups $groups, UserDirectory $users, QuizSummary $summary): Response
     {
         $access = $this->visits->open($quiz, Ability::ViewQuizReports);
         $found = Quiz::query()->findOrFail($quiz);
         $maxPoints = $this->columns->findMany([$quiz])[$quiz]->maxPoints ?? null;
         $search = $request->string('search')->limit(100, '')->value();
         $page = max(1, $request->integer('page', 1));
-        $people = $users->page($members->activeIds($found->course_id, CourseRole::Student), $search, $page, self::PER_PAGE);
+        $choice = $groups->choose($access->course, $this->user->id(), $request->filled('group') ? $request->integer('group') : null);
+        $people = $users->page($choice->among($members->activeIds($found->course_id, CourseRole::Student)), $search, $page, self::PER_PAGE);
         $ids = array_map(fn (UserSummaryData $user): int => $user->id, $people->people);
         $attempts = Attempt::query()->ofQuiz($quiz)->whereIn('user_id', $ids)->orderBy('number')->get()->groupBy('user_id');
         $canSeeNumbers = $access->course->can(Ability::ViewMemberIdentity);
@@ -69,7 +71,7 @@ final readonly class ResultController
         return Inertia::render('Quizzes::Results', [
             'course' => $this->header->of($access->course),
             'item' => $access->item,
-            'summary' => $summary->of($found, $maxPoints),
+            'summary' => $summary->of($found, $maxPoints, $choice->userIds),
             'maxPoints' => $maxPoints === null ? null : (float) $maxPoints,
             'students' => array_map(fn (UserSummaryData $user): ResultRowData => new ResultRowData(
                 userId: $user->id,
@@ -79,6 +81,7 @@ final readonly class ResultController
             ), $people->people),
             'pages' => new PageLinksData($page, self::PER_PAGE, $people->total),
             'search' => $search,
+            'groups' => $choice->picker,
         ]);
     }
 

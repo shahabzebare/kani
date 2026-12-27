@@ -34,6 +34,8 @@ interface Values {
     readonly title: string;
     readonly body: string;
     readonly audience: Audience;
+    /** For the audience 'group'. */
+    readonly groupId: number | null;
     readonly orgUnitId: number | null;
     readonly isUrgent: boolean;
     readonly publish: PublishMode;
@@ -49,6 +51,8 @@ interface AnnouncementFormProps {
     readonly status: AnnouncementStatus | null;
     readonly values: Values;
     readonly files: readonly UploadedFile[];
+    /** The groups of the course. */
+    readonly groups: readonly { readonly id: number; readonly name: string }[];
     /** Outside courses: the places this person may announce to. */
     readonly units: readonly { readonly id: number; readonly name: string; readonly depth: number }[];
     readonly allowsUrgent: boolean;
@@ -56,7 +60,7 @@ interface AnnouncementFormProps {
     readonly timeZone: string;
 }
 
-const audiences = ['everyone', 'students', 'staff'] as const;
+const audiences = ['everyone', 'students', 'group', 'staff'] as const;
 const modes = ['now', 'later', 'draft'] as const;
 const submitLabels = { now: 'announcements.form.publish', later: 'announcements.form.plan', draft: 'announcements.form.save_draft' } as const;
 
@@ -67,6 +71,7 @@ export default function AnnouncementForm({
     status,
     values,
     files,
+    groups,
     units,
     allowsUrgent,
     maxFileBytes,
@@ -87,6 +92,7 @@ export default function AnnouncementForm({
                     onSubmit={() => {
                         form.transform((sent) => ({
                             ...sent,
+                            groupId: sent.audience === 'group' ? sent.groupId : null,
                             fileIds: uploads.files.map(({ id }) => id),
                             publishAt: sent.publish === 'later' ? sent.publishAt : null,
                             pinnedUntil: sent.pinnedUntil === '' ? null : sent.pinnedUntil,
@@ -130,7 +136,7 @@ export default function AnnouncementForm({
                                     />
                                 ) : null}
                                 <ChoiceGroup legend={t('announcements.form.audience')}>
-                                    {audiences.map((audience) => (
+                                    {audiences.filter((audience) => audience !== 'group' || groups.length > 0 || data.audience === 'group').map((audience) => (
                                         <Radio
                                             key={audience}
                                             name="audience"
@@ -142,6 +148,22 @@ export default function AnnouncementForm({
                                         />
                                     ))}
                                 </ChoiceGroup>
+                                {data.audience === 'group' ? (
+                                    <Select
+                                        wide
+                                        label={t('ui.group')}
+                                        value={data.groupId === null ? '' : String(data.groupId)}
+                                        error={errors.groupId}
+                                        options={[
+                                            // Never chosen for the teacher, such as when the group of a draft was deleted.
+                                            { value: '', label: t('announcements.form.group_gone'), disabled: true },
+                                            ...groups.map(({ id, name }) => ({ value: String(id), label: name })),
+                                        ]}
+                                        onChange={(event) => {
+                                            form.setData('groupId', Number(event.target.value));
+                                        }}
+                                    />
+                                ) : null}
                             </Stack>
                         </Card>
                     )}
