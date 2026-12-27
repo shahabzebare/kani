@@ -2,11 +2,10 @@ import { router, useForm } from '@inertiajs/react';
 import { useState, type ReactNode } from 'react';
 
 import { joinFacts, useFormat } from '@/i18n';
-import { Alert, Avatar, Badge, Button, ButtonLink, Code, ConfirmDialog, CourseFrame, DataTable, Dialog, EmptyState, FilterChips, GroupSelect, Menu, Pagination, Row, Select, Stack, type Column, type CourseHeader, type GroupPicker, type MenuItem } from '@/ui';
+import { Alert, Avatar, Badge, Button, ButtonLink, Code, ConfirmDialog, CourseFrame, DataTable, Dialog, EmptyState, FilterChips, GroupSelect, Menu, Pagination, PeoplePicker, Row, Select, Stack, type Column, type CourseHeader, type GroupPicker, type MenuItem, type Person } from '@/ui';
 
 import { AddToGroupDialog, type Candidate } from '../components/AddToGroupDialog';
 import { listUrl } from '../components/listUrl';
-import { PeoplePicker, type Person } from '../components/PeoplePicker';
 import { SearchForm } from '../components/SearchForm';
 import type { Pages, Role } from '../components/types';
 import { useCourseT } from '../components/words';

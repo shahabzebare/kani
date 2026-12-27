@@ -22,6 +22,8 @@ export interface QuizFacts {
     readonly opensAt: string | null;
     readonly closesAt: string | null;
     readonly timeLimit: number | null;
+    /** The times are those of a student with an extension. */
+    readonly isExtended: boolean;
     readonly attemptsAllowed: number | null;
     readonly gradeMethod: GradeMethod;
     readonly navigation: 'free' | 'sequential';

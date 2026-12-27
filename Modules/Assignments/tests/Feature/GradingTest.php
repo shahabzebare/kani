@@ -46,7 +46,7 @@ it('shows the work next to everything a grader needs', function (): void {
     $path = "/assignments/{$assignment->id}/submissions/{$bawar->id}?filter=needs_grading";
     $this->get($path);
 
-    $this->expectsDatabaseQueryCount(19);
+    $this->expectsDatabaseQueryCount(20);
     $this->get($path)->assertOk()->assertInertia(fn ($page) => $page
         ->component('Assignments::Grader')
         ->where('student.id', $bawar->id)

@@ -32,7 +32,7 @@ it('shows a student what to do', function (): void {
     Coursework::lateRules([], [1440 => 5], 50);
     $this->get("/assignments/{$assignment->id}");
 
-    $this->expectsDatabaseQueryCount(11);
+    $this->expectsDatabaseQueryCount(12);
     $this->get("/assignments/{$assignment->id}")->assertOk()->assertInertia(fn ($page) => $page
         ->component('Assignments::Show')
         ->where('assignment.title', 'ER to tables')

@@ -256,6 +256,8 @@ const text = {
         'مخطط جيد جداً. كان مفتاح جدول الإعارة ناقصاً.',
         'A very good schema. The key of the loans table was missing.',
     ],
+    medicalReport: ['ڕاپۆرتا نۆژداری یا هەی', 'ڕاپۆرتی پزیشکی هەیە', 'Rapora bijîşkî heye', 'لديه تقرير طبي', 'Has a medical report'],
+    powerCut: ['کارەبا ل تاقیگەهێ هاتە بڕین', 'کارەبا لە تاقیگەکە بڕا', 'Elektrîka laboratuarê hat birîn', 'انقطعت الكهرباء في المختبر', 'The power went out in the lab'],
     announcements: ['ڕاگەهاندن', 'ڕاگەیاندنەکان', 'Daxuyanî', 'الإعلانات', 'Announcements'],
     closedTitle: [
         'زانکۆ دوشەمبیێ یا گرتیە ژ بەر بەفرێ',

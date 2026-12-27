@@ -169,7 +169,7 @@ Each file only adds tables, columns, indexes or wider checks. Applied to the fil
 | A01 | Course copy from an earlier term | Nothing else is affected |
 | A02 | Upload users from CSV or Excel | Nothing else is affected |
 | A03 | Groups and group mode | A12 goes too |
-| A04 | Extensions and personal exam times | A12 goes too |
+| A04 | Extensions and personal exam times | Approved on 25 December 2026 and built, together with extensions per group from A12, as `assignment_extensions` and `quiz_extensions`. The migrations count, not this file |
 | A05 | Prepared attempts, reopening, regrading | Attempts are built when a student starts |
 | A06 | Matching questions | Imports skip them |
 | A07 | Student dashboard settings and calendar feed | Deadlines can still be listed |

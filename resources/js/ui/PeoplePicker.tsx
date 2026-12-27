@@ -1,10 +1,13 @@
 import { useEffect, useState, type ReactNode } from 'react';
 
-import { Avatar, IconButton, Stack, TextField } from '@/ui';
+import { useT } from '@/i18n';
 
-import { useCourseT } from './words';
+import { Avatar } from './Avatar';
+import { IconButton } from './Button';
+import { TextField } from './Field';
+import { Stack } from './Layout';
 
-import './item.css';
+import './people.css';
 
 export interface Person {
     readonly id: number;
@@ -12,8 +15,8 @@ export interface Person {
     readonly initials: string;
     /** The student number or the username. */
     readonly detail: string;
-    /** Whether the person is in the course already. */
-    readonly isMember: boolean;
+    /** True for somebody who is in the course already and can't be chosen. */
+    readonly isMember?: boolean;
 }
 
 interface PeoplePickerProps {
@@ -39,7 +42,7 @@ async function findPeople(url: string, search: string, signal: AbortSignal): Pro
 
 /** Type a name, press the person. Works for one person and for a whole class. */
 export function PeoplePicker({ label, searchUrl, chosen, onChange }: PeoplePickerProps): ReactNode {
-    const t = useCourseT();
+    const t = useT();
     const [text, setText] = useState('');
     const [result, setResult] = useState<{ readonly search: string; readonly people: readonly Person[] } | null>(null);
     const search = text.trim();
@@ -76,7 +79,7 @@ export function PeoplePicker({ label, searchUrl, chosen, onChange }: PeoplePicke
                     <PersonText person={person} detail={person.detail} />
                     <IconButton
                         icon="close"
-                        label={t('courses.members.remove_choice', { name: person.name })}
+                        label={t('ui.people_remove', { name: person.name })}
                         onClick={() => {
                             onChange(chosen.filter(({ id }) => id !== person.id));
                         }}
@@ -87,7 +90,7 @@ export function PeoplePicker({ label, searchUrl, chosen, onChange }: PeoplePicke
                 wide
                 type="search"
                 label={label}
-                hint={t('courses.members.add_hint')}
+                hint={t('ui.people_hint')}
                 autoComplete="off"
                 value={text}
                 onKeyDown={(event) => {
@@ -100,19 +103,19 @@ export function PeoplePicker({ label, searchUrl, chosen, onChange }: PeoplePicke
                     setText(event.target.value);
                 }}
             />
-            <div role="status">{search !== '' && result?.search === search && result.people.length === 0 ? t('courses.members.none') : null}</div>
+            <div role="status">{search !== '' && result?.search === search && result.people.length === 0 ? t('ui.people_none') : null}</div>
             {found.map((person) => (
                 <button
                     key={person.id}
                     type="button"
                     className="k-picked"
-                    disabled={person.isMember}
+                    disabled={person.isMember === true}
                     onClick={() => {
                         onChange([...chosen, person]);
                         setText('');
                     }}
                 >
-                    <PersonText person={person} detail={person.isMember ? t('courses.members.already') : person.detail} />
+                    <PersonText person={person} detail={person.isMember === true ? t('ui.people_already') : person.detail} />
                 </button>
             ))}
         </Stack>

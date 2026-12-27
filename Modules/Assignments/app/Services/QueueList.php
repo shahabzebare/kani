@@ -29,6 +29,7 @@ final readonly class QueueList
         private GradingQueue $queue,
         private GradingState $state,
         private SubmissionWindow $window,
+        private StudentDates $dates,
         private UserDirectory $users,
     ) {}
 
@@ -127,9 +128,10 @@ final readonly class QueueList
         $ids = array_map(fn (UserSummaryData $person): int => $person->id, $people);
         $submissions = AssignmentSubmission::query()->latestOf($assignment->id, $ids)->with('grade')->withCount('files')->get()->keyBy('student_id');
         $locked = AssignmentParticipantState::query()->lockedAmong($assignment->id, $ids);
+        $dates = $this->dates->ofMany($assignment, $ids);
         $identified = $open->course->can(Ability::ViewMemberIdentity);
 
-        return array_map(function (UserSummaryData $person) use ($assignment, $hasPoints, $filter, $submissions, $locked, $identified): QueueRowData {
+        return array_map(function (UserSummaryData $person) use ($assignment, $dates, $hasPoints, $filter, $submissions, $locked, $identified): QueueRowData {
             $submission = $submissions->get($person->id);
             $grade = $submission?->grade;
             $isSubmitted = $submission?->isSubmitted() === true;
@@ -141,7 +143,8 @@ final readonly class QueueList
                 studentNumber: $identified ? $person->studentNumber : null,
                 status: $this->state->of($assignment, $submission, $hasPoints),
                 submittedAt: $isSubmitted ? $submission->submitted_at : null,
-                lateBySeconds: $isSubmitted ? $this->window->lateBy($assignment, $submission->submitted_at) : 0,
+                lateBySeconds: $isSubmitted ? $this->window->lateBy($dates[$person->id], $submission->submitted_at) : 0,
+                extendedUntil: $dates[$person->id] === $assignment ? null : $dates[$person->id]->due_at,
                 isResubmitted: $isSubmitted && $grade?->graded_at !== null && $submission->submitted_at > $grade->graded_at,
                 fileCount: $submission->files_count ?? 0,
                 points: $grade?->points,
