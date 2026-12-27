@@ -153,7 +153,7 @@ it('keeps the pages of teachers from students and strangers', function (): void 
     $staffPages = [
         "/assignments/{$assignment}/submissions", "/assignments/{$assignment}/edit", "/courses/{$this->course->id}/assignments",
         "/quizzes/{$quiz}/edit", "/quizzes/{$quiz}/results", "/quizzes/{$quiz}/grading", "/courses/{$this->course->id}/questions",
-        "/courses/{$this->course->id}/grades/setup", "/courses/{$this->course->id}/grades/history", "/courses/{$this->course->id}/grades/export",
+        "/courses/{$this->course->id}/groups", "/courses/{$this->course->id}/grades/setup", "/courses/{$this->course->id}/grades/history", "/courses/{$this->course->id}/grades/export",
     ];
 
     foreach ($staffPages as $path) {

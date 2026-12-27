@@ -22,6 +22,7 @@ use Modules\Communication\Queries\AnnouncementQuery;
  * @property-read int|null $org_unit_id
  * @property-read int $author_id
  * @property-read Audience $audience
+ * @property-read int|null $group_id for Audience::Group. Null when the group was deleted
  * @property-read string $title
  * @property-read string $body_html cleaned HTML
  * @property-read string $body_text

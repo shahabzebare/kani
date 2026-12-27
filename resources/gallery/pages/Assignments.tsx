@@ -11,7 +11,7 @@ import LateRules from '../../../Modules/Assignments/resources/js/pages/LateRules
 import LateRulesIndex from '../../../Modules/Assignments/resources/js/pages/LateRulesIndex';
 import Queue from '../../../Modules/Assignments/resources/js/pages/Queue';
 import Show from '../../../Modules/Assignments/resources/js/pages/Show';
-import { sample } from '../text';
+import { groupPicker, sample } from '../text';
 
 type QueueProps = ComponentProps<typeof Queue>;
 type GraderProps = ComponentProps<typeof Grader>;
@@ -182,7 +182,8 @@ export function queueProps(locale: Locale): QueueProps {
         assignment: sampleAssignment(locale),
         counts,
         pages: { page: 1, perPage: 50, total: 5 },
-        filter: { filter: 'all', sort: 'name', search: null },
+        filter: { filter: 'all', sort: 'name', search: null, group: null },
+        groups: groupPicker(locale),
         canGrade: true,
         canRelease: true,
         editUrl: '/assignment-form',

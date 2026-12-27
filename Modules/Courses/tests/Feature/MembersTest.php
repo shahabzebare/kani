@@ -32,8 +32,8 @@ it('lists people with their details for a teacher', function (): void {
 
     $this->get("/courses/{$this->course->id}/members")->assertOk();
 
-    // Course, members, two for the page of users, and the counts.
-    $this->expectsDatabaseQueryCount(5);
+    // Course, groups, members, two for the page of users, and the counts.
+    $this->expectsDatabaseQueryCount(6);
     $this->get("/courses/{$this->course->id}/members")->assertInertia(fn ($page) => $page
         ->component('Courses::Members')
         ->has('members', 3)
