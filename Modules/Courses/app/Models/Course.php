@@ -23,6 +23,7 @@ use Modules\Courses\Queries\CourseQuery;
  * @property-read string|null $sis_code the course's code in the student system, when it comes from there
  * @property-read string $title
  * @property-read string|null $alt_title the title in another language
+ * @property-read string $search_text from CourseSearchText
  * @property-read string|null $summary
  * @property-read CarbonImmutable $starts_at
  * @property-read CarbonImmutable|null $ends_at

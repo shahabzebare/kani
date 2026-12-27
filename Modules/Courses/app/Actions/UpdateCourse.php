@@ -8,6 +8,7 @@ use Modules\Core\Contracts\RichText;
 use Modules\Courses\Data\CourseSettingsData;
 use Modules\Courses\Models\Course;
 use Modules\Courses\Services\CampusDates;
+use Modules\Courses\Services\CourseSearchText;
 use Modules\Courses\Services\CourseStructure;
 
 final readonly class UpdateCourse
@@ -16,6 +17,7 @@ final readonly class UpdateCourse
         private CourseStructure $structure,
         private CampusDates $dates,
         private RichText $richText,
+        private CourseSearchText $searchText,
     ) {}
 
     /**
@@ -27,6 +29,7 @@ final readonly class UpdateCourse
             Course::query()->whereKey($course->id)->update([
                 'title' => $form->title,
                 'alt_title' => $form->altTitle,
+                'search_text' => $this->searchText->from($asStaff ? $form->code : $course->code, $form->title, $form->altTitle),
                 'summary' => $this->richText->clean($form->summary),
                 'starts_at' => $this->dates->startOf($form->startsOn),
                 'ends_at' => $form->endsOn === null ? null : $this->dates->endOf($form->endsOn),

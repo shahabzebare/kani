@@ -7,20 +7,14 @@ namespace Modules\Users\Services;
 use Normalizer;
 
 /**
- * Makes text typed on Kurdish, Arabic and English keyboards comparable.
+ * Makes sign-in names, numbers and passwords typed on Kurdish, Arabic and English keyboards comparable. For searching,
+ * see Modules\Core\Contracts\SearchText.
  */
 final readonly class NormaliseText
 {
     private const array DIGITS = [
         '٠' => '0', '١' => '1', '٢' => '2', '٣' => '3', '٤' => '4', '٥' => '5', '٦' => '6', '٧' => '7', '٨' => '8', '٩' => '9',
         '۰' => '0', '۱' => '1', '۲' => '2', '۳' => '3', '۴' => '4', '۵' => '5', '۶' => '6', '۷' => '7', '۸' => '8', '۹' => '9',
-    ];
-
-    private const array SAME_LETTERS = [
-        'أ' => 'ا', 'إ' => 'ا', 'آ' => 'ا', 'ٱ' => 'ا',
-        'ى' => 'ی', 'ي' => 'ی',
-        'ك' => 'ک',
-        'ة' => 'ه', 'ە' => 'ه', 'ھ' => 'ه',
     ];
 
     /**
@@ -52,17 +46,6 @@ final readonly class NormaliseText
     public function password(string $text): string
     {
         return $this->westernDigits($this->compatible($text));
-    }
-
-    /**
-     * For users.name_search and for what people type to search it. Never shown to anyone.
-     */
-    public function forSearch(string $text): string
-    {
-        // Vowel marks, the stretching line and the invisible joiners that some keyboards add.
-        $bare = (string) preg_replace('/[\x{0640}\x{064B}-\x{0652}\x{0670}\x{200B}-\x{200F}\x{FEFF}]/u', '', $this->compatible($text));
-
-        return mb_strtolower($this->clean(strtr($this->westernDigits($bare), self::SAME_LETTERS)));
     }
 
     /**

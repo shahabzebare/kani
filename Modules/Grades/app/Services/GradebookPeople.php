@@ -27,9 +27,10 @@ final readonly class GradebookPeople
      */
     public function page(GradebookOutline $outline, CourseAccessData $access, PeopleFilterData $filter, GroupChoice $choice, int $perPage): array
     {
-        $page = $this->users->page($choice->among($this->roster->activeIds($access->courseId)), $filter->search ?? '', $filter->page, $perPage);
+        $isIdentified = $access->can(Ability::ViewMemberIdentity);
+        $page = $this->users->page($choice->among($this->roster->activeIds($access->courseId)), $filter->search ?? '', $filter->page, $perPage, namesOnly: ! $isIdentified);
 
-        return ['rows' => $this->rows->of($outline, $page->people, $access->can(Ability::ViewMemberIdentity)), 'total' => $page->total];
+        return ['rows' => $this->rows->of($outline, $page->people, $isIdentified), 'total' => $page->total];
     }
 
     /**

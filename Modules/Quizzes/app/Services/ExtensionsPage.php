@@ -63,7 +63,9 @@ final readonly class ExtensionsPage
      */
     public function search(CourseAccessData $course, string $text): array
     {
-        return $this->people($course, $this->users->page($this->members->activeIds($course->courseId, CourseRole::Student), $text, 1, self::PEOPLE_AT_ONCE)->people);
+        $ids = $this->members->activeIds($course->courseId, CourseRole::Student);
+
+        return $this->people($course, $this->users->page($ids, $text, 1, self::PEOPLE_AT_ONCE, namesOnly: ! $course->can(Ability::ViewMemberIdentity))->people);
     }
 
     /**

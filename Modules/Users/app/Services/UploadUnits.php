@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Modules\Users\Services;
 
+use Modules\Core\Contracts\SearchText;
+
 /**
  * Finds the unit that a cell of an uploaded file means.
  */
@@ -19,7 +21,7 @@ final readonly class UploadUnits
      */
     private array $byName;
 
-    public function __construct(OrgTree $tree, private NormaliseText $normalise)
+    public function __construct(OrgTree $tree, private NormaliseText $normalise, private SearchText $searchText)
     {
         [$byCode, $byName] = [[], []];
 
@@ -28,7 +30,7 @@ final readonly class UploadUnits
                 $byCode[$normalise->identifier($unit['code'])][$unit['id']] = true;
 
                 foreach ($unit['name'] as $name) {
-                    $byName[$normalise->forSearch($name)][$unit['id']] = true;
+                    $byName[$searchText->fold($name)][$unit['id']] = true;
                 }
             }
         }
@@ -42,6 +44,6 @@ final readonly class UploadUnits
      */
     public function find(string $text): array
     {
-        return array_keys($this->byCode[$this->normalise->identifier($text)] ?? $this->byName[$this->normalise->forSearch($text)] ?? []);
+        return array_keys($this->byCode[$this->normalise->identifier($text)] ?? $this->byName[$this->searchText->fold($text)] ?? []);
     }
 }

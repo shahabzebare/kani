@@ -11,6 +11,7 @@ use Illuminate\Session\SessionManager;
 use Illuminate\Support\ServiceProvider;
 use Modules\Core\Contracts\KeepsInterfacePreferences;
 use Modules\Core\Contracts\ProvidesNavigation;
+use Modules\Core\Contracts\ProvidesSearchResults;
 use Modules\Core\Contracts\SharesPageProps;
 use Modules\Users\Console\PruneCommand;
 use Modules\Users\Console\SetupCommand;
@@ -24,6 +25,7 @@ use Modules\Users\Contracts\UploadsAccounts;
 use Modules\Users\Contracts\UserContacts;
 use Modules\Users\Contracts\UserDirectory;
 use Modules\Users\Services\AccountPreferences;
+use Modules\Users\Services\AccountSearch;
 use Modules\Users\Services\CachedOrgUnitDirectory;
 use Modules\Users\Services\DescribeDevice;
 use Modules\Users\Services\EloquentUserContacts;
@@ -60,6 +62,7 @@ final class UsersServiceProvider extends ServiceProvider
         $this->app->tag(AccountPreferences::class, KeepsInterfacePreferences::class);
         $this->app->tag(ShareCurrentUser::class, SharesPageProps::class);
         $this->app->tag(UsersNavigation::class, ProvidesNavigation::class);
+        $this->app->tag(AccountSearch::class, ProvidesSearchResults::class);
 
         $this->registerSessions();
     }

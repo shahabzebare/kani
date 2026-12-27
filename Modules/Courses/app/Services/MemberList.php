@@ -46,7 +46,7 @@ final readonly class MemberList
             $byUser[$member->user_id] = $member;
         }
 
-        $page = $this->users->page($choice->among(array_keys($byUser)), $filter->search ?? '', $filter->page, self::PER_PAGE);
+        $page = $this->users->page($choice->among(array_keys($byUser)), $filter->search ?? '', $filter->page, self::PER_PAGE, namesOnly: ! $identified);
         $groups = $access->can(Ability::ViewHiddenCourses) && $choice->picker->groups !== []
             ? $this->groupNames($access->courseId, $choice, array_map(fn (UserSummaryData $person): int => $person->id, $page->people))
             : [];

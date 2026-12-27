@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\Users\Services;
 
+use Modules\Core\Contracts\SearchText;
 use Modules\Users\Contracts\StaffAccess;
 use Modules\Users\Data\AccountKeys;
 use Modules\Users\Data\AccountNote;
@@ -34,6 +35,7 @@ final readonly class DraftAccounts
         private OrgTree $tree,
         private SyncedPersonColumns $columns,
         private NormaliseText $normalise,
+        private SearchText $searchText,
     ) {}
 
     public function keys(UploadedPerson $person): AccountKeys
@@ -59,7 +61,7 @@ final readonly class DraftAccounts
     public function of(array $people, int $staffId, bool $locks): array
     {
         $known = $this->known($people, $locks);
-        $units = new UploadUnits($this->tree, $this->normalise);
+        $units = new UploadUnits($this->tree, $this->normalise, $this->searchText);
         $reach = $this->access->reach($staffId, Ability::ManageUsers);
 
         return array_map(fn (UploadedPerson $person): AccountDraft => $this->draft($person, $known, $units, $reach, $staffId), $people);
