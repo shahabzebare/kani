@@ -7,6 +7,7 @@ namespace Modules\Quizzes\ReadModels;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\DB;
+use Modules\Quizzes\Contracts\OwnClosingTimes;
 
 /**
  * The only place that decides which extension counts for a student.
@@ -16,7 +17,7 @@ use Illuminate\Support\Facades\DB;
  * move the closing time, unless the extension sets one, because a student who starts with the class would otherwise
  * be stopped by it. Who is in a group is read each time.
  */
-final readonly class ExtendedTimes
+final readonly class ExtendedTimes implements OwnClosingTimes
 {
     /** For a query with the quiz as "q" and one of the queries below joined as "x". */
     public const string OPENS_AT = 'coalesce(x.opens_at, q.opens_at)';
@@ -47,6 +48,13 @@ final readonly class ExtendedTimes
         return $this->extensions()
             ->whereIn('e.course_id', $courseIds)
             ->whereRaw('(e.student_id = ? or m.user_id = ?)', [$userId, $userId]);
+    }
+
+    public function inCourses(Builder $courses): Builder
+    {
+        return DB::table('quizzes as q')
+            ->joinSub($this->extensions()->whereIn('e.course_id', $courses), 'x', 'x.quiz_id', '=', 'q.id')
+            ->selectRaw('q.id, x.student_id as user_id, '.self::CLOSES_AT.' as closes_at');
     }
 
     /**

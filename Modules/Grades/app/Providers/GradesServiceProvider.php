@@ -14,11 +14,13 @@ use Modules\Courses\Events\RecycleBinChanged;
 use Modules\Grades\Console\VerifyHistoryCommand;
 use Modules\Grades\Contracts\ActivityColumns;
 use Modules\Grades\Contracts\ActivityMarks;
+use Modules\Grades\Contracts\ClassMarks;
 use Modules\Grades\Jobs\RunDueChanges;
 use Modules\Grades\Jobs\RunSealHistory;
 use Modules\Grades\Listeners\QueueTotals;
 use Modules\Grades\Services\EloquentActivityColumns;
 use Modules\Grades\Services\EloquentActivityMarks;
+use Modules\Grades\Services\EloquentClassMarks;
 use Modules\Grades\Services\GradeRecords;
 use Modules\Grades\Services\GradesNavigation;
 use Modules\Grades\Services\GradesTab;
@@ -32,6 +34,7 @@ final class GradesServiceProvider extends ServiceProvider
     public array $bindings = [
         ActivityColumns::class => EloquentActivityColumns::class,
         ActivityMarks::class => EloquentActivityMarks::class,
+        ClassMarks::class => EloquentClassMarks::class,
     ];
 
     public function register(): void

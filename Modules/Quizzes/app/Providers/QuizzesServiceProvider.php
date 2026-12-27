@@ -12,12 +12,14 @@ use Modules\Courses\Contracts\ProvidesDeadlines;
 use Modules\Courses\Contracts\ProvidesWaitingWork;
 use Modules\Courses\Events\GroupMembersChanged;
 use Modules\Questions\Contracts\UsesQuestions;
+use Modules\Quizzes\Contracts\OwnClosingTimes;
 use Modules\Quizzes\Jobs\RunDeleteOldPreviews;
 use Modules\Quizzes\Jobs\RunFlushAnswers;
 use Modules\Quizzes\Jobs\RunRecoverAttempts;
 use Modules\Quizzes\Jobs\RunReleaseMarks;
 use Modules\Quizzes\Jobs\RunSweepDeadlines;
 use Modules\Quizzes\Listeners\RescheduleGroupMembers;
+use Modules\Quizzes\ReadModels\ExtendedTimes;
 use Modules\Quizzes\ReadModels\QuizDeadlines;
 use Modules\Quizzes\ReadModels\QuizQuestionUses;
 use Modules\Quizzes\ReadModels\WaitingAnswers;
@@ -29,6 +31,7 @@ final class QuizzesServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
+        $this->app->bind(OwnClosingTimes::class, ExtendedTimes::class);
         $this->app->tag(QuizDeadlines::class, ProvidesDeadlines::class);
         $this->app->tag(WaitingAnswers::class, ProvidesWaitingWork::class);
         $this->app->tag(QuizActivity::class, ActivityType::class);

@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Facades\Event;
 use Modules\Courses\Actions\DeleteItem;
@@ -37,13 +38,13 @@ beforeEach(function (): void {
 });
 
 /**
- * @return list<string> the columns that students see
+ * @return list<string> the columns that students see, by title, because the outline keeps them in no order
  */
 function shownColumns(Course $course): array
 {
     $outline = resolve(OutlineReader::class)->read(resolve(Gradebooks::class)->open($course->id));
 
-    return array_values(array_intersect_key($outline->titles, $outline->shown));
+    return array_values(Arr::sort(array_intersect_key($outline->titles, $outline->shown)));
 }
 
 it('releases one column and tells its students', function (): void {

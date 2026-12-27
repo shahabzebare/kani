@@ -1,0 +1,71 @@
+@layer components {
+  .k-report-meaning {
+    margin: 0;
+    max-inline-size: 72ch;
+    color: var(--ink-muted);
+  }
+
+  .k-report-work {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .k-report-work > li + li {
+    margin-block-start: var(--space-1);
+  }
+
+  .k-bands {
+    display: grid;
+    grid-template-columns: fit-content(40%) minmax(0, 1fr) auto;
+    gap: var(--space-3) var(--space-4);
+    align-items: center;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .k-bands > li {
+    display: grid;
+    grid-column: 1 / -1;
+    grid-template-columns: subgrid;
+    align-items: center;
+  }
+
+  .k-bands__name {
+    display: flex;
+    flex-direction: column;
+    overflow-wrap: anywhere;
+  }
+
+  .k-bands__from {
+    color: var(--ink-muted);
+  }
+
+  /* The line on which all bars start. */
+  .k-bands__track {
+    display: flex;
+    align-items: center;
+    min-block-size: 32px;
+    border-inline-start: var(--stroke-hairline) solid var(--line-strong);
+  }
+
+  .k-bands__bar {
+    block-size: 20px;
+    background: var(--data-1);
+    border-start-end-radius: 4px;
+    border-end-end-radius: 4px;
+  }
+
+  .k-bands__count {
+    text-align: end;
+    font-variant-numeric: tabular-nums;
+  }
+
+  @media (forced-colors: active) {
+    .k-bands__bar {
+      background: CanvasText;
+      forced-color-adjust: none;
+    }
+  }
+}

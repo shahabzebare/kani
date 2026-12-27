@@ -8,9 +8,11 @@ use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\ServiceProvider;
 use Modules\Assignments\Activities\AssignmentActivity;
+use Modules\Assignments\Contracts\OwnDueDates;
 use Modules\Assignments\Jobs\RunSendDeadlineReminders;
 use Modules\Assignments\Listeners\UpdatePenaltiesOfGroup;
 use Modules\Assignments\ReadModels\AssignmentDeadlines;
+use Modules\Assignments\ReadModels\ExtendedDates;
 use Modules\Assignments\ReadModels\WaitingSubmissions;
 use Modules\Assignments\Services\AssignmentRecords;
 use Modules\Assignments\Services\AssignmentsNavigation;
@@ -30,6 +32,7 @@ final class AssignmentsServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
+        $this->app->bind(OwnDueDates::class, ExtendedDates::class);
         $this->app->tag(AssignmentDeadlines::class, ProvidesDeadlines::class);
         $this->app->tag(WaitingSubmissions::class, ProvidesWaitingWork::class);
         $this->app->tag(AssignmentActivity::class, ActivityType::class);
