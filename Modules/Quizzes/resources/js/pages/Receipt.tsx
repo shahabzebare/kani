@@ -18,17 +18,20 @@ interface ReceiptProps {
     readonly maxPoints: number | null;
     readonly review: ReviewPreset;
     readonly closesAt: string | null;
+    /** Set while right answers wait for students with an extension. */
+    readonly answersFrom: string | null;
     readonly answered: number;
     readonly total: number;
     readonly questions: readonly ReviewQuestion[];
 }
 
 /** The proof that an attempt has arrived, and later its result. */
-export default function Receipt({ title, quizId, isPreview, attempt, maxPoints, review, closesAt, answered, total, questions }: ReceiptProps): ReactNode {
+export default function Receipt({ title, quizId, isPreview, attempt, maxPoints, review, closesAt, answersFrom, answered, total, questions }: ReceiptProps): ReactNode {
     const t = useQuizT();
     const { deadline, number } = useFormat();
     const [openedAt] = useState(() => Date.now());
     const isLater = attempt.points === null && (review === 'exam' || review === 'marks_after_close') && closesAt !== null && Date.parse(closesAt) > openedAt;
+    const waitsForOthers = !isLater && answersFrom !== null && Date.parse(answersFrom) > openedAt;
 
     return (
         <Stack>
@@ -52,6 +55,7 @@ export default function Receipt({ title, quizId, isPreview, attempt, maxPoints, 
                         />
                     </Card>
                     {isLater ? <Alert title={t('quizzes.receipt.later', { date: deadline(closesAt) })} /> : null}
+                    {waitsForOthers ? <Alert title={t('quizzes.receipt.answers_later', { date: deadline(answersFrom) })} /> : null}
                     <ButtonLink href={`/quizzes/${quizId}`} prefetch={false}>
                         {t('quizzes.receipt.back')}
                     </ButtonLink>

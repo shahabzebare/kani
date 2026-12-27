@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Modules\Questions\Import;
+namespace Modules\Core\Data;
 
 use RuntimeException;
 

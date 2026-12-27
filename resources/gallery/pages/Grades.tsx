@@ -13,7 +13,7 @@ import MyGrades from '../../../Modules/Grades/resources/js/pages/MyGrades';
 import Setup from '../../../Modules/Grades/resources/js/pages/Setup';
 import Student from '../../../Modules/Grades/resources/js/pages/Student';
 import { onRequest, usePage, type GalleryRequest } from '../inertia';
-import { sample, type TextKey } from '../text';
+import { groupPicker, sample, type TextKey } from '../text';
 
 type Say = (key: TextKey) => string;
 
@@ -228,7 +228,7 @@ export function marksPage(locale: Locale): MarksPageProps {
     const s: Say = (key) => sample(locale, key);
     onRequest((request) => answer(s, request));
 
-    return { course: header(s), gradebook: gradebook(s), rows: rows(s), pages: { page: 1, perPage: 50, total: 3 }, filter: { search: null }, canEdit: true };
+    return { course: header(s), gradebook: gradebook(s), rows: rows(s), pages: { page: 1, perPage: 50, total: 3 }, filter: { search: null, group: null }, groups: groupPicker(locale), canEdit: true };
 }
 
 export const averages = { items: { 11: '6.83', 12: '7.5', 13: '12.17' }, categories: { 1: '47.4', 2: '78.75', 3: '40.6' } };

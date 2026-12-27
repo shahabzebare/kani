@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Modules\Questions\Actions;
 
 use Illuminate\Support\Facades\DB;
+use Modules\Core\Enums\TextEncoding;
 use Modules\Questions\Enums\ImportStatus;
-use Modules\Questions\Enums\TextEncoding;
 use Modules\Questions\Jobs\RunReadImport;
 use Modules\Questions\Models\ImportBatch;
 

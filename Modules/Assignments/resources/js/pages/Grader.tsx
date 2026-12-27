@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import { useState } from 'react';
 
 import { useFormat } from '@/i18n';
-import { AppLink, Avatar, Card, Code, CourseFrame, EmptyState, FilterChips, Icon, IconLink, Row, Stack, type CourseHeader } from '@/ui';
+import { AppLink, Avatar, Badge, Card, Code, CourseFrame, EmptyState, FilterChips, Icon, IconLink, Row, Stack, type CourseHeader } from '@/ui';
 
 import { FilePreview } from '../components/FilePreview';
 import { GradeForm, type Penalty } from '../components/GradeForm';
@@ -111,6 +111,11 @@ export default function Grader(props: GraderProps): ReactNode {
                                 </span>
                             </span>
                             <GradingBadge status={status} isLate={penalty.lateBySeconds > 0} isLocked={isLocked} />
+                            {assignment.isExtended && assignment.dueAt !== null ? (
+                                <Badge tone="info" icon="clock">
+                                    {t('assignments.extensions.until', { time: deadline(assignment.dueAt) })}
+                                </Badge>
+                            ) : null}
                             {submission?.submittedAt === null || submission === null ? null : (
                                 <p className="k-grade__note">
                                     {t('assignments.work.submitted_at', { time: deadline(submission.submittedAt) })}

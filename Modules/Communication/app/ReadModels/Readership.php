@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\Communication\ReadModels;
 
+use Illuminate\Database\Query\Builder;
 use Modules\Communication\Enums\Audience;
 
 /**
@@ -25,6 +26,8 @@ final readonly class Readership
         public array $studentUnitIds,
         public array $staffUnitIds,
         private bool $isStaff,
+        /** Finds the ids of the groups the person is in. */
+        public Builder $ownGroups,
     ) {}
 
     /**

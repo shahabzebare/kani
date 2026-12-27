@@ -54,7 +54,7 @@
     "reports.missing.count": "Not handed in",
     "reports.missing.due": "Due",
     "reports.missing.expected": "Expected",
-    "reports.missing.meaning": "Assignments and quizzes whose date has passed and that the student hasn't handed in or finished. A saved draft and work that you returned count as not handed in. Hidden work isn't counted, and neither are students who are excused in the gradebook.",
+    "reports.missing.meaning": "Assignments and quizzes whose date has passed and that the student hasn't handed in or finished. A saved draft and work that you returned count as not handed in. Hidden work isn't counted, and neither are students who are excused in the gradebook. A student with more time is counted only after their own date.",
     "reports.missing.meaning_one": "Students who haven't handed in this activity or finished it yet, also when its date is still ahead. A saved draft and work that you returned count as not handed in. Students who are excused in the gradebook aren't counted.",
     "reports.missing.none": "Nothing is missing",
     "reports.missing.none_text": "Every student has handed in what was due.",

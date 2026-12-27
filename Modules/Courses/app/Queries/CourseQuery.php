@@ -6,6 +6,7 @@ namespace Modules\Courses\Queries;
 
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Query\JoinClause;
+use Modules\Core\Contracts\SearchText;
 use Modules\Courses\Enums\CourseListStatus;
 use Modules\Courses\Enums\CourseRole;
 use Modules\Courses\Enums\MemberStatus;
@@ -61,13 +62,11 @@ final class CourseQuery extends Builder
      */
     public function ofMember(int $userId): self
     {
-        $seeing = array_filter(CourseRole::cases(), fn (CourseRole $role): bool => $role->allows(Ability::ViewHiddenCourses));
-
         return $this
             ->notDeleted()
             ->withMembershipOf($userId)
             ->whereNotNull('member.id')
-            ->where(fn (self $query): self => $query->where('courses.is_visible', true)->orWhereIn('member.role', $seeing))
+            ->where(fn (self $query): self => $query->where('courses.is_visible', true)->orWhereIn('member.role', $this->rolesSeeingHidden()))
             ->orderByRaw('courses.archived_at is not null, member.last_accessed_at desc nulls last, courses.id desc');
     }
 
@@ -87,19 +86,64 @@ final class CourseQuery extends Builder
     }
 
     /**
-     * Searches the code and both titles. Empty text finds everything.
+     * The courses that CourseVisits lets this person open, for a list that must not show more. Call withMembershipOf()
+     * before.
+     *
+     * @param  Reach  $viewing  where they have Ability::ViewCourses
+     * @param  Reach  $seeingHidden  where they have Ability::ViewHiddenCourses
+     * @param  list<int>  $hiddenUnits  a course in a hidden unit is hidden too
+     */
+    public function openTo(Reach $viewing, Reach $seeingHidden, array $hiddenUnits): self
+    {
+        $this->notDeleted();
+
+        if (! $viewing->everywhere) {
+            $this->where(fn (self $query): self => $query
+                ->whereNotNull('member.id')
+                ->orWhereIn('courses.org_unit_id', $viewing->orgUnitIds));
+        }
+
+        if (! $seeingHidden->everywhere) {
+            $this->where(fn (self $query): self => $query
+                ->where(fn (self $shown): self => $shown->where('courses.is_visible', true)->whereNotIn('courses.org_unit_id', $hiddenUnits))
+                ->orWhereIn('member.role', $this->rolesSeeingHidden())
+                ->orWhereIn('courses.org_unit_id', $seeingHidden->orgUnitIds));
+        }
+
+        return $this;
+    }
+
+    /**
+     * Matches every word anywhere in the code or the titles, using the trigram index. Empty text finds everything.
      */
     public function matching(string $text): self
     {
-        if ($text === '') {
-            return $this;
+        foreach (resolve(SearchText::class)->words($text) as $word) {
+            $this->where('courses.search_text', 'like', '%'.addcslashes($word, '%_\\').'%');
         }
 
-        $pattern = '%'.addcslashes($text, '%_\\').'%';
+        return $this;
+    }
 
-        return $this->where(fn (self $query): self => $query
-            ->where('courses.code', 'ilike', $pattern)
-            ->orWhere('courses.title', 'ilike', $pattern)
-            ->orWhere('courses.alt_title', 'ilike', $pattern));
+    /**
+     * The best matches first, for a short list while something is typed. The search text starts with the code, so
+     * a code comes before a title. Archived courses are last, and the person's own ones first among equals.
+     */
+    public function bestFirst(string $text): self
+    {
+        $first = addcslashes(resolve(SearchText::class)->words($text)[0] ?? '', '%_\\');
+
+        return $this
+            ->orderByRaw('courses.archived_at is not null')
+            ->orderByRaw('case when courses.search_text like ? then 0 when courses.search_text like ? then 1 else 2 end', ["{$first}%", "% {$first}%"])
+            ->orderByRaw('member.id is null, courses.id desc');
+    }
+
+    /**
+     * @return list<CourseRole>
+     */
+    private function rolesSeeingHidden(): array
+    {
+        return array_values(array_filter(CourseRole::cases(), fn (CourseRole $role): bool => $role->allows(Ability::ViewHiddenCourses)));
     }
 }

@@ -23,6 +23,8 @@ final class AnnouncementData extends Data
         public readonly ?string $place,
         public readonly ?UserSummaryData $author,
         public readonly Audience $audience,
+        /** For Audience::Group. Null when the group was deleted. */
+        public readonly ?string $group,
         public readonly AnnouncementStatus $status,
         public readonly bool $isUrgent,
         public readonly bool $isPinned,

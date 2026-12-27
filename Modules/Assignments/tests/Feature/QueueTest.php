@@ -63,7 +63,7 @@ it('shows a page of students in name order', function (): void {
     AssignmentParticipantState::factory()->createOne(['assignment_id' => $this->assignment->id, 'student_id' => $people['late']->id]);
     $this->get("{$this->path}/submissions");
 
-    $this->expectsDatabaseQueryCount(13);
+    $this->expectsDatabaseQueryCount(15);
     $response = $this->get("{$this->path}/submissions")->assertOk()->assertInertia(fn ($page) => $page
         ->component('Assignments::Queue')
         ->where('counts', ['all' => 8, 'needsGrading' => 4, 'late' => 1, 'graded' => 2, 'notReleased' => 3, 'notSubmitted' => 2])

@@ -24,12 +24,13 @@ final readonly class GradingQueue
     /**
      * Questions that have, or had, answers for a person to mark.
      *
+     * @param  list<int>|null  $within  limits them to the people of a group
      * @return list<GradingSlotData>
      */
-    public function slots(Quiz $quiz): array
+    public function slots(Quiz $quiz, ?array $within): array
     {
         /** @var array<int, object{waiting: int, total: int}> $counts */
-        $counts = $this->byHand()
+        $counts = $this->byHand($within)
             ->whereIn('slot_id', QuizSlot::query()->where('quiz_id', $quiz->id)->select('id'))
             ->toBase()->groupBy('slot_id')
             ->get(['slot_id', DB::raw('count(*) FILTER (WHERE needs_grading) AS waiting'), DB::raw('count(*) AS total')])
@@ -49,11 +50,12 @@ final readonly class GradingQueue
     /**
      * In an order that says nothing about who wrote them or when, and is the same for everyone who marks.
      *
+     * @param  list<int>|null  $within
      * @return array{rows: list<AttemptQuestion>, total: int}
      */
-    public function answers(int $quizId, int $slotId, bool $isAll, int $page, int $perPage): array
+    public function answers(int $quizId, int $slotId, bool $isAll, int $page, int $perPage, ?array $within): array
     {
-        $query = $this->byHand()
+        $query = $this->byHand($within)
             ->where('slot_id', $slotId)
             ->whereHas('attempt', fn (AttemptQuery $attempt): AttemptQuery => $attempt->ofQuiz($quizId))
             ->unless($isAll, fn (AttemptQuestionQuery $query): AttemptQuestionQuery => $query->where('needs_grading', true));
@@ -71,13 +73,16 @@ final readonly class GradingQueue
 
     /**
      * Answers that no computer could mark, of students and not of previews.
+     *
+     * @param  list<int>|null  $within
      */
-    private function byHand(): AttemptQuestionQuery
+    private function byHand(?array $within): AttemptQuestionQuery
     {
         return AttemptQuestion::query()
             ->where(fn (AttemptQuestionQuery $query): AttemptQuestionQuery => $query
                 ->where('needs_grading', true)
                 ->orWhere(fn (AttemptQuestionQuery $marked): AttemptQuestionQuery => $marked->whereNull('auto_mark')->whereNotNull('manual_mark')))
-            ->whereHas('attempt', fn (AttemptQuery $attempt): AttemptQuery => $attempt->where('is_preview', false)->whereIn('state', [AttemptState::NeedsGrading, AttemptState::Graded]));
+            ->whereHas('attempt', fn (AttemptQuery $attempt): AttemptQuery => $attempt->where('is_preview', false)->whereIn('state', [AttemptState::NeedsGrading, AttemptState::Graded])
+                ->when($within !== null, fn (AttemptQuery $attempt): AttemptQuery => $attempt->whereIntegerInRaw('user_id', $within ?? [])));
     }
 }

@@ -40,7 +40,7 @@ final readonly class GraderPage
         $grade = $submission?->grade;
         $work = $submission instanceof AssignmentSubmission ? $this->describe->submission($open->assignment, $submission) : null;
         $person = $this->users->findMany([$studentId])[$studentId];
-        $around = $this->list->around($open->assignment, $hasPoints, $filter, $studentId);
+        $around = $this->list->around($open, $hasPoints, $filter, $studentId);
         $url = fn (string $route, ?int $student): ?string => $student === null ? null : route($route, [$open->item->id, $student, ...$filter->toQuery()], false);
 
         return [

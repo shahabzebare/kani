@@ -6,6 +6,7 @@ use Illuminate\Support\Facades\DB;
 use Modules\Assignments\Enums\ReminderType;
 use Modules\Assignments\Events\DeadlineReminderDue;
 use Modules\Assignments\Events\DueDateMovedEarlier;
+use Modules\Assignments\Events\ExtensionGranted;
 use Modules\Assignments\Events\GradesReleased;
 use Modules\Assignments\Events\WorkReturned;
 use Modules\Assignments\Events\WorkSubmitted;
@@ -18,6 +19,7 @@ use Modules\Notifications\Models\NotificationSettings;
 use Modules\Notifications\Models\PushSubscription;
 use Modules\Quizzes\Events\AttemptSubmitted;
 use Modules\Quizzes\Events\QuizRescheduled;
+use Modules\Quizzes\Events\StudentTimesChanged;
 use Modules\Users\Events\AccountAnonymised;
 use Modules\Users\Events\PasswordChanged;
 use Tests\Support\Campus;
@@ -95,6 +97,15 @@ describe('an assignment', function (): void {
             ->and($this->outbox->whatsApps()[0])->toContain('It is now due 25/12/2026 12:00.');
     });
 
+    it('tells who got more time, and until when', function (): void {
+        event(new ExtensionGranted($this->course->id, $this->work->id, $this->teacher->id, now()->addDays(5)->toImmutable(), [$this->student->id]));
+
+        expect(told())->toBe([['assignment.extension_granted', $this->student->id]])
+            ->and($this->outbox->emails())->toBe(['More time: ER to tables'])
+            ->and($this->outbox->pushes()[0]['body'])->toBe('Databases. It is now due 29/12/2026 12:00 for you.')
+            ->and($this->outbox->whatsApps())->toBe([]);
+    });
+
     it('sends a receipt, and tells the teachers when they want to know', function (int $late, bool $notifyGraders, array $graderTypes): void {
         event(new WorkSubmitted($this->course->id, $this->work->id, $this->student->id, 5, now()->toImmutable(), $late, 'AB12CD', $notifyGraders));
 
@@ -150,6 +161,19 @@ describe('a quiz', function (): void {
 
         expect(told())->toHaveCount(1);
     })->with([['+20 days', '+1 day'], [null, null]]);
+
+    it('tells a student their own times, also far ahead, and not those of the class', function (): void {
+        $class = [$this->course->id, $this->quiz->id, $this->teacher->id];
+        event(new QuizRescheduled(...$class, opensAt: now()->addDay()->toImmutable(), closesAt: null, openedAt: null, extendedUserIds: [$this->student->id]));
+        expect(told())->toBe([]);
+
+        event(new StudentTimesChanged(...$class, opensAt: null, closesAt: now()->subDay()->toImmutable(), userIds: [$this->student->id]));
+        expect(told())->toBe([]);
+
+        event(new StudentTimesChanged(...$class, opensAt: null, closesAt: now()->addDays(20)->toImmutable(), userIds: [$this->student->id]));
+        expect(told())->toBe([['quiz.time_changed', $this->student->id]])
+            ->and($this->outbox->whatsApps()[0])->toContain('Closes: 13/01/2027 12:00.');
+    });
 
     it('stays quiet when it is far away or over', function (?string $opens, ?string $closes): void {
         ($this->move)($opens, $closes, $opens);

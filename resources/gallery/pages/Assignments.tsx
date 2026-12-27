@@ -4,6 +4,7 @@ import { useLocale, type Locale } from '@/i18n';
 import type { CourseHeader, UploadedFile } from '@/ui';
 
 import type { Assignment, AssignmentValues, Grade, LateRules as Rules, QueueRow, Submission } from '../../../Modules/Assignments/resources/js/components/types';
+import Extensions from '../../../Modules/Assignments/resources/js/pages/Extensions';
 import Form from '../../../Modules/Assignments/resources/js/pages/Form';
 import Grader from '../../../Modules/Assignments/resources/js/pages/Grader';
 import Index from '../../../Modules/Assignments/resources/js/pages/Index';
@@ -11,7 +12,7 @@ import LateRules from '../../../Modules/Assignments/resources/js/pages/LateRules
 import LateRulesIndex from '../../../Modules/Assignments/resources/js/pages/LateRulesIndex';
 import Queue from '../../../Modules/Assignments/resources/js/pages/Queue';
 import Show from '../../../Modules/Assignments/resources/js/pages/Show';
-import { sample } from '../text';
+import { groupPicker, sample } from '../text';
 
 type QueueProps = ComponentProps<typeof Queue>;
 type GraderProps = ComponentProps<typeof Grader>;
@@ -55,6 +56,7 @@ export function sampleAssignment(locale: Locale): Assignment {
         opensAt: null,
         dueAt: '2026-12-27T23:59:00+03:00',
         cutoffAt: '2027-01-03T23:59:00+03:00',
+        isExtended: false,
         acceptsFiles: true,
         acceptsText: true,
         maxFiles: 3,
@@ -172,7 +174,7 @@ const work: readonly (Pick<QueueRow, 'studentId' | 'status'> & Partial<QueueRow>
     { studentId: 1, key: 'avin', status: 'graded', points: 18, finalPoints: 18, gradeVersion: 1, isReleased: true, submittedAt: '2026-12-26T18:40:00+03:00', fileCount: 1 },
     { studentId: 2, key: 'zana', status: 'graded', points: 16, finalPoints: 15, gradeVersion: 2, submittedAt: '2026-12-28T09:10:00+03:00', lateBySeconds: 33_060, fileCount: 2 },
     { studentId: 3, key: 'lana', status: 'needs_grading', submittedAt: '2026-12-29T01:59:00+03:00', lateBySeconds: 93_600, fileCount: 1 },
-    { studentId: 4, key: 'dilshad', status: 'needs_grading', isResubmitted: true, submittedAt: '2026-12-27T20:15:00+03:00', fileCount: 1 },
+    { studentId: 4, key: 'dilshad', status: 'needs_grading', isResubmitted: true, extendedUntil: '2026-12-30T23:59:00+03:00', submittedAt: '2026-12-28T20:15:00+03:00', fileCount: 1 },
     { studentId: 5, key: 'hana', status: 'not_submitted', isLocked: true },
 ];
 
@@ -182,7 +184,8 @@ export function queueProps(locale: Locale): QueueProps {
         assignment: sampleAssignment(locale),
         counts,
         pages: { page: 1, perPage: 50, total: 5 },
-        filter: { filter: 'all', sort: 'name', search: null },
+        filter: { filter: 'all', sort: 'name', search: null, group: null },
+        groups: groupPicker(locale),
         canGrade: true,
         canRelease: true,
         editUrl: '/assignment-form',
@@ -195,6 +198,7 @@ export function queueProps(locale: Locale): QueueProps {
                 studentNumber: `2026100${row.studentId}`,
                 submittedAt: null,
                 lateBySeconds: 0,
+                extendedUntil: null,
                 isResubmitted: false,
                 fileCount: 0,
                 points: null,
@@ -207,6 +211,30 @@ export function queueProps(locale: Locale): QueueProps {
             };
         }),
     };
+}
+
+export function extensionsProps(locale: Locale): ComponentProps<typeof Extensions> {
+    const by = { savedBy: sample(locale, 'rezan'), savedAt: '2026-12-22T10:15:00+03:00' };
+
+    return {
+        course: header(locale),
+        assignment: sampleAssignment(locale),
+        dueAtLocal: '2026-12-27T23:59',
+        groups: [
+            { id: 1, name: sample(locale, 'group') },
+            { id: 2, name: sample(locale, 'lab2') },
+        ],
+        chosen: [],
+        pages: { page: 1, perPage: 50, total: 2 },
+        extensions: [
+            { id: 2, studentId: null, groupId: 2, name: sample(locale, 'lab2'), initials: null, studentNumber: null, dueAt: '2026-12-29T23:59:00+03:00', dueAtLocal: '2026-12-29T23:59', reason: sample(locale, 'powerCut'), ...by },
+            { id: 1, studentId: 4, groupId: null, name: sample(locale, 'dilshad'), initials: sample(locale, 'dilshad').slice(0, 1), studentNumber: '20261004', dueAt: '2026-12-30T23:59:00+03:00', dueAtLocal: '2026-12-30T23:59', reason: sample(locale, 'medicalReport'), ...by },
+        ],
+    };
+}
+
+export function AssignmentExtensions(): ReactNode {
+    return <Extensions {...extensionsProps(useLocale().locale)} />;
 }
 
 export function GradingQueue(): ReactNode {

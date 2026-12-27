@@ -10,6 +10,7 @@ use Modules\Assignments\Enums\SubmissionStatus;
 use Modules\Assignments\Events\WorkReturned;
 use Modules\Assignments\Models\Assignment;
 use Modules\Assignments\Models\AssignmentSubmission;
+use Modules\Assignments\Services\StudentDates;
 use Modules\Assignments\Services\SubmissionWindow;
 
 /**
@@ -17,7 +18,10 @@ use Modules\Assignments\Services\SubmissionWindow;
  */
 final readonly class ReturnWork
 {
-    public function __construct(private SubmissionWindow $window) {}
+    public function __construct(
+        private SubmissionWindow $window,
+        private StudentDates $dates,
+    ) {}
 
     /**
      * @param  list<int>  $studentIds
@@ -27,8 +31,9 @@ final readonly class ReturnWork
      */
     public function handle(Assignment $assignment, array $studentIds): int
     {
-        // After the cut-off nobody could submit again, and the work would look as if it was never handed in.
-        throw_if($this->window->hasClosed($assignment), ValidationException::withMessages(['studentIds' => __('assignments.return.closed')]));
+        // After their cut-off a student couldn't submit again, and the work would look as if it was never handed in.
+        $studentIds = array_keys(array_filter($this->dates->ofMany($assignment, $studentIds), fn (Assignment $own): bool => ! $this->window->hasClosed($own)));
+        throw_if($studentIds === [], ValidationException::withMessages(['studentIds' => __('assignments.return.closed')]));
         throw_unless($assignment->require_submit, ValidationException::withMessages(['studentIds' => __('assignments.return.not_needed')]));
 
         return DB::transaction(function () use ($assignment, $studentIds): int {

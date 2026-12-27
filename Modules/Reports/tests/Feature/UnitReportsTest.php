@@ -109,6 +109,22 @@ it('compares the missing work of courses, the worst first', function (): void {
     $this->get("/courses/{$good->id}/reports/missing")->assertOk();
 });
 
+it('expects work only from students whose own date has passed', function (): void {
+    $course = ($this->course)('PHY 1', $this->physics);
+    [$first, $second] = [Campus::member($course, CourseRole::Student), Campus::member($course, CourseRole::Student)];
+    Campus::member($course, CourseRole::Student);
+    $work = Coursework::assignment($course, ['due_at' => now()->subDay()]);
+    Coursework::extension($work, $first, now()->addDay());
+    Coursework::extension($work, $second, now()->addDay());
+    DB::table('grade_entries')->insert(['grade_item_id' => DB::table('grade_items')->where('content_item_id', $work->id)->value('id'), 'user_id' => $second->id, 'is_excluded' => true, 'excluded_reason' => 'Was ill']);
+
+    $this->actingAs($this->dean)->get('/admin/reports/missing')->assertInertia(fn (AssertableInertia $page): AssertableInertia => $page
+        ->where('rows.0.students', 3)
+        ->where('rows.0.expected', 1)
+        ->where('rows.0.missing', 1)
+        ->where('rows.0.behind', 1));
+});
+
 it('takes the present term unless another one is chosen', function (): void {
     $old = AcademicTerm::factory()->createOne(['starts_on' => '2026-02-01', 'ends_on' => '2026-06-30']);
 

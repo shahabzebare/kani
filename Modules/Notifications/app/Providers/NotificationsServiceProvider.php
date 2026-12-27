@@ -12,6 +12,7 @@ use Illuminate\Support\Facades\Event;
 use Illuminate\Support\ServiceProvider;
 use Modules\Assignments\Events\DeadlineReminderDue;
 use Modules\Assignments\Events\DueDateMovedEarlier;
+use Modules\Assignments\Events\ExtensionGranted;
 use Modules\Assignments\Events\GradesReleased;
 use Modules\Assignments\Events\WorkReturned;
 use Modules\Assignments\Events\WorkSubmitted;
@@ -41,6 +42,7 @@ use Modules\Notifications\Services\QueuedNotifier;
 use Modules\Notifications\Services\SendingAttention;
 use Modules\Quizzes\Events\AttemptSubmitted;
 use Modules\Quizzes\Events\QuizRescheduled;
+use Modules\Quizzes\Events\StudentTimesChanged;
 use Modules\Users\Events\AccountAnonymised;
 use Modules\Users\Events\PasswordChanged;
 use Psr\Http\Client\ClientInterface;
@@ -80,8 +82,10 @@ final class NotificationsServiceProvider extends ServiceProvider
         Event::listen(WorkSubmitted::class, [AssignmentNotices::class, 'submitted']);
         Event::listen(DeadlineReminderDue::class, [AssignmentNotices::class, 'reminder']);
         Event::listen(DueDateMovedEarlier::class, [AssignmentNotices::class, 'earlier']);
+        Event::listen(ExtensionGranted::class, [AssignmentNotices::class, 'extended']);
         Event::listen(AttemptSubmitted::class, [QuizNotices::class, 'submitted']);
         Event::listen(QuizRescheduled::class, [QuizNotices::class, 'rescheduled']);
+        Event::listen(StudentTimesChanged::class, [QuizNotices::class, 'ownTimes']);
 
         $this->callAfterResolving(Schedule::class, function (Schedule $schedule): void {
             $schedule->job(new RunReleaseDeliveries)->everyMinute()->onOneServer();

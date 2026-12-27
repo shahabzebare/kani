@@ -13,6 +13,8 @@ final class MemberFilterData extends Data
     public function __construct(
         public readonly ?string $search = null,
         public readonly ?CourseRole $role = null,
+        /** GroupChoice::NO_GROUP for people without a group. */
+        public readonly ?int $group = null,
         #[Min(1)]
         public readonly int $page = 1,
     ) {}

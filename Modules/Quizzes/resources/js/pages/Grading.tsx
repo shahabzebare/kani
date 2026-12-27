@@ -1,7 +1,7 @@
 import { router } from '@inertiajs/react';
 import type { ReactNode } from 'react';
 
-import { ButtonLink, Code, CourseFrame, EmptyState, FilterChips, Pagination, Row, Select } from '@/ui';
+import { ButtonLink, Code, CourseFrame, EmptyState, FilterChips, GroupSelect, Pagination, Row, Select, type GroupPicker } from '@/ui';
 
 import { MarkForm } from '../components/MarkForm';
 import { ReviewedQuestion } from '../components/ReviewedQuestion';
@@ -17,13 +17,14 @@ type GradingProps = QuizPageProps & {
     /** GradingAnswerData */
     readonly answers: readonly { readonly attemptId: number; readonly name: string | null; readonly code: string; readonly answer: ReviewQuestion }[];
     readonly pages: Pages;
+    readonly groups: GroupPicker;
 };
 
 /** One question after the other for the whole class, which is quicker and fairer than one student after the other. */
-export default function Grading({ course, item, slots, slotId, isAll, answers, pages }: GradingProps): ReactNode {
+export default function Grading({ course, item, slots, slotId, isAll, answers, pages, groups }: GradingProps): ReactNode {
     const t = useQuizT();
     const address = `/quizzes/${item.id}/grading`;
-    const urlFor = (slot: number, all: boolean, page = 1): string => listUrl(address, { slot, all: all ? 1 : null, page });
+    const urlFor = (slot: number, all: boolean, page = 1): string => listUrl(address, { slot, all: all ? 1 : null, group: groups.selected, page });
 
     return (
         <CourseFrame
@@ -35,6 +36,12 @@ export default function Grading({ course, item, slots, slotId, isAll, answers, p
                 </ButtonLink>
             }
         >
+            <GroupSelect
+                picker={groups}
+                onChange={(group) => {
+                    router.visit(listUrl(address, { slot: slotId, all: isAll ? 1 : null, group }));
+                }}
+            />
             {slots.length === 0 ? (
                 <EmptyState title={t('quizzes.grading.nothing')}>{t('quizzes.grading.nothing_text')}</EmptyState>
             ) : (

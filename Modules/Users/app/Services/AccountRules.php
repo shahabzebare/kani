@@ -16,13 +16,13 @@ use Modules\Users\Models\User;
 
 /**
  * What the signed-in person may do to an account.
- *
- * Nobody manages people above them: site admins and registrars are managed by site admins, people with a role on a unit
- * by those two, and everybody else also by the manager of their unit.
  */
 final readonly class AccountRules
 {
-    public function __construct(private CurrentUser $me) {}
+    public function __construct(
+        private CurrentUser $me,
+        private AccountRank $rank,
+    ) {}
 
     public function authorizeView(User $target): void
     {
@@ -45,7 +45,7 @@ final readonly class AccountRules
     public function allows(User $target, AccountAction $action): bool
     {
         return $this->fits($target, $action)
-            && $this->isBelowMe($target)
+            && $this->rank->isBelow($target, $this->me->id())
             && (! $this->shutsOut($action) || ! $this->isProtected($target))
             && $this->me->can($this->ability($action), $target->home_org_unit_id);
     }
@@ -78,18 +78,6 @@ final readonly class AccountRules
             AccountAction::Suspend, AccountAction::Restore, AccountAction::Archive, AccountAction::TakeOver => Ability::ArchiveUsers,
             AccountAction::Anonymise, AccountAction::Delete => Ability::EraseUsers,
         };
-    }
-
-    private function isBelowMe(User $target): bool
-    {
-        if ($this->me->can(Ability::ManageSiteRoles)) {
-            return true;
-        }
-
-        // Somebody with access to the whole university may manage people with a role on one unit.
-        return $target->staffRoles->every(
-            fn (StaffRoleAssignment $held): bool => ! $held->role->isSiteWide() && $this->me->can(Ability::ManageUsers),
-        );
     }
 
     private function shutsOut(AccountAction $action): bool

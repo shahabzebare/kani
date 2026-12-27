@@ -6,6 +6,8 @@ namespace Tests\Support;
 
 use Modules\Courses\Enums\CourseRole;
 use Modules\Courses\Models\Course;
+use Modules\Courses\Models\CourseGroup;
+use Modules\Courses\Models\CourseGroupMember;
 use Modules\Courses\Models\CourseMember;
 use Modules\Courses\Models\CourseSection;
 use Modules\Users\Models\OrgUnit;
@@ -51,5 +53,19 @@ final class Campus
         CourseMember::factory()->createOne(['course_id' => $course->id, 'user_id' => $user->id, 'role' => $role, ...$membership]);
 
         return $user;
+    }
+
+    /**
+     * People who aren't in the course yet are left out.
+     */
+    public static function group(Course $course, string $name, User ...$people): CourseGroup
+    {
+        $group = CourseGroup::factory()->createOne(['course_id' => $course->id, 'name' => $name]);
+
+        foreach (CourseMember::query()->inCourse($course->id)->whereIn('user_id', array_column($people, 'id'))->get() as $member) {
+            CourseGroupMember::factory()->createOne(['group_id' => $group->id, 'course_member_id' => $member->id, 'course_id' => $course->id]);
+        }
+
+        return $group;
     }
 }

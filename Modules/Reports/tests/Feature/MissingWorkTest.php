@@ -7,6 +7,7 @@ use Inertia\Testing\AssertableInertia;
 use Modules\Assignments\Enums\SubmissionStatus;
 use Modules\Courses\Enums\CourseRole;
 use Modules\Courses\Enums\MemberStatus;
+use Modules\Courses\Models\CourseGroup;
 use Modules\Courses\Models\CourseMember;
 use Modules\Users\Contracts\UserDirectory;
 use Modules\Users\Models\User;
@@ -72,6 +73,34 @@ it('leaves out what students cannot see or need not do', function (): void {
     DB::table('grade_entries')->insert(['grade_item_id' => $column, 'user_id' => $this->avin->id, 'is_excluded' => true, 'excluded_reason' => 'Was ill']);
 
     expect(missing())->toBe([]);
+});
+
+it('waits until the own date of a student has passed', function (): void {
+    $zana = Campus::member($this->course, CourseRole::Student);
+    $essay = Coursework::assignment($this->course, ['due_at' => now()->subDays(3)], item: ['title' => 'Essay']);
+    $quiz = Agenda::quiz($this->course, ['closes_at' => now()->subHour()], ['title' => 'Quiz']);
+    $extension = Coursework::extension($essay, $this->avin, now()->addDay());
+    DB::table('quiz_extensions')->insert(['quiz_id' => $quiz, 'course_id' => $this->course->id, 'student_id' => $this->avin->id, 'extra_minutes' => 90, 'reason' => 'Was ill']);
+
+    expect(missing())->toBe([$zana->id => ['Essay' => 'nothing', 'Quiz' => 'nothing']])
+        ->and(missing("?item={$essay->id}"))->toHaveKeys([$this->avin->id, $zana->id]);
+
+    $extension->update(['due_at' => now()->subDay()]);
+    expect(missing())->toEqual([$zana->id => ['Essay' => 'nothing', 'Quiz' => 'nothing'], $this->avin->id => ['Essay' => 'nothing']]);
+});
+
+it('lists a quiz that closed for a group before the class', function (): void {
+    Campus::member($this->course, CourseRole::Student);
+    $group = CourseGroup::factory()->createOne(['course_id' => $this->course->id]);
+    $member = CourseMember::query()->where('course_id', $this->course->id)->where('user_id', $this->avin->id)->firstOrFail();
+    DB::table('course_group_members')->insert(['group_id' => $group->id, 'course_member_id' => $member->id, 'course_id' => $this->course->id]);
+
+    foreach (['Later' => now()->addDay(), 'Open' => null] as $title => $closesAt) {
+        $quiz = Agenda::quiz($this->course, ['closes_at' => $closesAt], ['title' => $title]);
+        DB::table('quiz_extensions')->insert(['quiz_id' => $quiz, 'course_id' => $this->course->id, 'group_id' => $group->id, 'closes_at' => now()->subHour(), 'reason' => 'Other hall']);
+    }
+
+    expect(missing())->toEqual([$this->avin->id => ['Later' => 'nothing', 'Open' => 'nothing']]);
 });
 
 it('lists only active students, those who miss the most first', function (): void {

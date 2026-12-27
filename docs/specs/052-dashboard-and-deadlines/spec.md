@@ -27,7 +27,7 @@ As a student, I want one list of everything I still have to do, soonest first, s
 Acceptance scenarios:
 1. Given it is `2027-03-01 10:00` Asia/Baghdad and Hevi is an active student in CS201, MATH102 and ENG105, with: Essay 1 (ENG105) due `2027-03-02 23:59`, not submitted; Lab 3 (CS201) due `2027-03-05 12:00`, submitted; Quiz 2 (MATH102) open `2027-03-03 09:00`, close `2027-03-03 10:00`, no attempt; When she opens the dashboard, Then "Due soon" shows Essay 1 ("Due tomorrow, 23:59", action "Add submission") and Quiz 2 ("Opens Wed 03/03 09:00", action "Attempt quiz", shown greyed as not yet actionable), and Lab 3 is not shown because it is submitted.
 2. Given Hevi has an extension on Essay 1 to `2027-03-04 23:59`, When she opens the dashboard, Then Essay 1 shows her extended date with the label "Extended".
-3. Given Homework 2 (CS201) was due `2027-02-27 23:59` with cut-off `2027-03-03 23:59` and Hevi has not submitted, When she opens the dashboard on `2027-03-01`, Then Homework 2 is listed first under "Overdue" in brick accent text "Overdue by 1 day 10 hours" with action "Add submission".
+3. Given Homework 2 (CS201) was due `2027-02-27 23:59` with cut-off `2027-03-03 23:59` and Hevi has not submitted, When she opens the dashboard on `2027-03-01`, Then Homework 2 is listed first under "Overdue" in the warning colour "Overdue by 1 day 10 hours" with action "Add submission".
 4. Given Homework 1 was due `2027-02-20 23:59` with cut-off `2027-02-22 23:59` and was never submitted, When she opens the dashboard on `2027-03-01`, Then Homework 1 is not listed, because it can no longer be submitted.
 5. Given Quiz 2 closed at `2027-03-03 10:00` and Hevi never attempted it, When she opens the dashboard at `2027-03-03 10:01`, Then Quiz 2 is no longer listed.
 
@@ -363,7 +363,7 @@ erDiagram
 
 - Classic style: left sidebar navigation (Dashboard, My courses, Deadlines, Notifications); dashboard main column "My courses", right column "Due soon" and "Announcements". Modern style: top bar; dashboard as cards; command palette entries "Go to deadlines", "Search my courses", "Copy calendar link".
 - Phones (primary target): single column, "Due soon" first, sticky filter chips (Overdue, 7 days, 30 days, All) that scroll horizontally; course cards as a compact list with progress bars.
-- Overdue uses the brick accent text and an icon (not colour alone); never yellow or green for status. Progress bars use the indigo ink colour.
+- Overdue uses the warning colour with an icon and the word (not colour alone); never brick, yellow or green for status. Progress bars use the indigo ink colour.
 - RTL: layout mirrors with logical properties; progress bars fill from the inline-start; timeline chevrons mirror. Course codes, times and counts in `<bdi>`; digits always Western ("Due in 3 hours" localised in all 5 locales).
 - Empty states: "Nothing due in the next 30 days" with a link to the deadlines page; "You are not enrolled in any courses yet" with guidance to self-enrol (003) where enabled.
 - iCal page: copy button, QR code (to add on a phone from a desktop), step-by-step instructions for Google Calendar (Android), Apple Calendar (iPhone) and Outlook, in the user's locale; a warning "Anyone with this link can see your deadlines; reset it if you shared it by mistake".

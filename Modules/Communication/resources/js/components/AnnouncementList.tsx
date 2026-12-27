@@ -77,7 +77,7 @@ function NewsRow({ row }: { readonly row: Announcement }): ReactNode {
 export function AnnouncementBadges({ announcement }: { readonly announcement: Announcement }): ReactNode {
     const t = useCommunicationT();
     const { deadline } = useFormat();
-    const { status, isUrgent, isPinned, audience, publishedAt } = announcement;
+    const { status, isUrgent, isPinned, audience, group, publishedAt } = announcement;
 
     return (
         <>
@@ -93,6 +93,7 @@ export function AnnouncementBadges({ announcement }: { readonly announcement: An
                 </Badge>
             ) : null}
             {isPinned ? <Badge icon="flag">{t('announcements.pinned')}</Badge> : null}
+            {audience === 'group' ? <Badge icon="users">{group === null ? t('announcements.group_deleted') : <bdi>{group}</bdi>}</Badge> : null}
             {audience === 'staff' ? <Badge icon="lock">{t('announcements.audience.staff')}</Badge> : null}
         </>
     );

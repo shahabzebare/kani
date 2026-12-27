@@ -5,22 +5,22 @@ declare(strict_types=1);
 namespace Modules\Questions\Actions;
 
 use Modules\Core\Contracts\RichText;
+use Modules\Core\Contracts\TextEncodings;
+use Modules\Core\Data\TemporaryFile;
+use Modules\Core\Enums\TextEncoding;
 use Modules\Files\Contracts\FileLibrary;
 use Modules\Questions\Enums\ImportFailure;
 use Modules\Questions\Enums\ImportFormat;
 use Modules\Questions\Enums\ImportItemStatus;
 use Modules\Questions\Enums\ImportNote;
 use Modules\Questions\Enums\ImportStatus;
-use Modules\Questions\Enums\TextEncoding;
 use Modules\Questions\Import\CategoryPlan;
 use Modules\Questions\Import\CheckQuestion;
-use Modules\Questions\Import\Encodings;
 use Modules\Questions\Import\GiftFile;
 use Modules\Questions\Import\MoodleHtml;
 use Modules\Questions\Import\MoodleXmlFile;
 use Modules\Questions\Import\SourceCategory;
 use Modules\Questions\Import\StagedImages;
-use Modules\Questions\Import\TemporaryFile;
 use Modules\Questions\Import\UnreadableFile;
 use Modules\Questions\Models\ImportBatch;
 use Modules\Questions\Models\ImportItem;
@@ -41,7 +41,7 @@ final readonly class ReadImport
 
     public function __construct(
         private FileLibrary $files,
-        private Encodings $encodings,
+        private TextEncodings $encodings,
         private MoodleXmlFile $moodleXml,
         private GiftFile $gift,
         private MoodleHtml $html,

@@ -91,16 +91,17 @@ final readonly class SaveAssignment
 
     private function announceLessTime(Assignment $assignment, ?CarbonImmutable $wasDueAt, int $userId): void
     {
-        $dueAt = $assignment->due_at;
+        $isEarlier = fn (?CarbonImmutable $dueAt): bool => $dueAt?->isFuture() === true && (! $wasDueAt instanceof CarbonImmutable || $dueAt < $wasDueAt);
 
-        if ($dueAt === null || $dueAt->isPast() || ($wasDueAt instanceof CarbonImmutable && $dueAt >= $wasDueAt)) {
+        if (! $isEarlier($assignment->due_at)) {
             return;
         }
 
-        $students = $this->work->studentsWithoutWork($assignment);
-
-        if ($students !== []) {
-            event(new DueDateMovedEarlier($assignment->course_id, $assignment->id, $userId, $dueAt, $students));
+        foreach ($this->work->studentsWithoutWork($assignment) as ['dueAt' => $dueAt, 'studentIds' => $studentIds]) {
+            // Who has an extension may still have as much time as before.
+            if ($isEarlier($dueAt)) {
+                event(new DueDateMovedEarlier($assignment->course_id, $assignment->id, $userId, $dueAt, $studentIds));
+            }
         }
     }
 

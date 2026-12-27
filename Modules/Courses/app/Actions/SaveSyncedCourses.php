@@ -15,6 +15,7 @@ use Modules\Courses\Models\AcademicTerm;
 use Modules\Courses\Models\Course;
 use Modules\Courses\Models\CourseSection;
 use Modules\Courses\Services\CampusDates;
+use Modules\Courses\Services\CourseSearchText;
 use Modules\Courses\Services\CourseStructure;
 use Modules\Users\Contracts\SyncsOrgUnits;
 
@@ -27,6 +28,7 @@ final readonly class SaveSyncedCourses
         private SyncsOrgUnits $units,
         private CampusDates $dates,
         private CourseStructure $structure,
+        private CourseSearchText $searchText,
     ) {}
 
     /**
@@ -102,15 +104,15 @@ final readonly class SaveSyncedCourses
      */
     private function create(SyncedCourse $course, array $attributes, AcademicTerm $term): Course
     {
-        $new = Course::query()->create([
-            ...$attributes,
-            'code' => $course->code,
+        $new = new Course([...$attributes, 'code' => $course->code]);
+        $new->fill([
+            'search_text' => $this->searchText->from($new->code, $new->title, $new->alt_title),
             'sis_code' => $course->code,
             'sis_synced_at' => now(),
             'starts_at' => $this->dates->startOf($term->starts_on->toDateString()),
             'ends_at' => $this->dates->endOf($term->ends_on->toDateString()),
             'is_visible' => false,
-        ]);
+        ])->save();
 
         CourseSection::query()->insert(array_map(
             fn (int $position): array => ['course_id' => $new->id, 'position' => $position],
@@ -135,7 +137,10 @@ final readonly class SaveSyncedCourses
 
         $before = array_map(fn (string $column): mixed => $known->getRawOriginal($column), array_combine(array_keys($after), array_keys($after)));
 
-        $this->structure->change($known->id, fn (): bool => $known->fill(['sis_synced_at' => now()])->save());
+        $this->structure->change($known->id, fn (): bool => $known->fill([
+            'sis_synced_at' => now(),
+            'search_text' => $this->searchText->from($known->code, $known->title, $known->alt_title),
+        ])->save());
 
         return new SyncChange($action, $known->id, $course->code, $before, $after);
     }

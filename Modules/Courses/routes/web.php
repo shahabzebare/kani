@@ -6,6 +6,7 @@ use Illuminate\Support\Facades\Route;
 use Modules\Courses\Http\Controllers\AllCoursesController;
 use Modules\Courses\Http\Controllers\CourseController;
 use Modules\Courses\Http\Controllers\FileItemController;
+use Modules\Courses\Http\Controllers\GroupController;
 use Modules\Courses\Http\Controllers\ItemController;
 use Modules\Courses\Http\Controllers\LinkItemController;
 use Modules\Courses\Http\Controllers\MemberController;
@@ -34,6 +35,16 @@ Route::middleware('auth')->group(function (): void {
         Route::get('members', [MemberController::class, 'index'])->name('members.index');
         Route::get('members/candidates', [MemberController::class, 'candidates'])->name('members.candidates');
         Route::post('members', [MemberController::class, 'store'])->name('members.store');
+        Route::get('groups', [GroupController::class, 'index'])->name('groups.index');
+        Route::post('groups', [GroupController::class, 'store'])->name('groups.store');
+    });
+
+    Route::prefix('groups/{group}')->name('courses.groups.')->whereNumber(['group', 'member'])->group(function (): void {
+        Route::put('/', [GroupController::class, 'update'])->name('update');
+        Route::delete('/', [GroupController::class, 'destroy'])->name('destroy');
+        Route::post('members', [GroupController::class, 'add'])->name('add');
+        Route::put('members/{member}', [GroupController::class, 'move'])->name('move');
+        Route::delete('members/{member}', [GroupController::class, 'remove'])->name('remove');
     });
 
     Route::prefix('members/{member}')->name('members.')->whereNumber('member')->group(function (): void {
