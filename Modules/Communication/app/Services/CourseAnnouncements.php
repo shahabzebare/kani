@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace Modules\Communication\Services;
 
 use Modules\Communication\Data\AnnouncementData;
-use Modules\Communication\Enums\Audience;
 use Modules\Communication\Models\Announcement;
 use Modules\Communication\Queries\AnnouncementQuery;
+use Modules\Communication\ReadModels\OwnGroups;
 use Modules\Courses\Contracts\ProvidesCourseNotices;
 use Modules\Courses\Data\CourseAccessData;
 use Modules\Courses\Data\CourseNoticeData;
@@ -25,6 +25,7 @@ final readonly class CourseAnnouncements implements ProvidesCourseNotices
 
     public function __construct(
         private DescribeAnnouncements $describe,
+        private OwnGroups $ownGroups,
         private WrittenText $text,
     ) {}
 
@@ -33,7 +34,7 @@ final readonly class CourseAnnouncements implements ProvidesCourseNotices
      */
     public function page(CourseAccessData $course, int $userId, int $page): array
     {
-        $query = $this->published($course);
+        $query = $this->published($course, $userId);
 
         return [
             'total' => $query->count(),
@@ -62,7 +63,7 @@ final readonly class CourseAnnouncements implements ProvidesCourseNotices
     public function notices(CourseAccessData $course, int $userId): array
     {
         $rows = Announcement::query()
-            ->fromSub($this->published($course)->withReadBy($userId), 'announcements')
+            ->fromSub($this->published($course, $userId)->withReadBy($userId), 'announcements')
             // Someone who joins late isn't met by everything that was said before.
             ->where(fn (AnnouncementQuery $query): AnnouncementQuery => $query
                 ->where('pinned_until', '>', now())
@@ -83,9 +84,9 @@ final readonly class CourseAnnouncements implements ProvidesCourseNotices
         ), $rows->all()));
     }
 
-    private function published(CourseAccessData $course): AnnouncementQuery
+    private function published(CourseAccessData $course, int $userId): AnnouncementQuery
     {
         return Announcement::query()->published()->inCourse($course->courseId)
-            ->when($course->role === CourseRole::Student, fn (AnnouncementQuery $query): AnnouncementQuery => $query->forAudience(Audience::Everyone, Audience::Students));
+            ->when($course->role === CourseRole::Student, fn (AnnouncementQuery $query): AnnouncementQuery => $query->forStudent($this->ownGroups->of($userId)));
     }
 }

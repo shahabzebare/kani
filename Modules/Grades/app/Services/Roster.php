@@ -19,11 +19,14 @@ final readonly class Roster
     /**
      * Those who take part now.
      *
+     * @param  list<int>|null  $within  limits them to the people of a group
      * @return list<int>
      */
-    public function activeIds(int $courseId): array
+    public function activeIds(int $courseId, ?array $within = null): array
     {
-        return $this->members->activeIds($courseId, CourseRole::Student);
+        $students = $this->members->activeIds($courseId, CourseRole::Student);
+
+        return $within === null ? $students : array_values(array_intersect($students, $within));
     }
 
     /**

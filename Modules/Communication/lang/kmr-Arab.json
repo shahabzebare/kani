@@ -1,5 +1,6 @@
 {
     "announcements.audience.everyone": "هەمی کەس",
+    "announcements.audience.group": "گرووپەک",
     "announcements.audience.staff": "تنێ ستاف",
     "announcements.audience.students": "تنێ خوێندکار",
     "announcements.delete_text": "کەس نەشێت ڤەکەت. ئەو نامەیێن بەری نوکە هاتینە هنارتن ل دەف خەلکی دمینن.",
@@ -10,6 +11,7 @@
     "announcements.empty_text": "ڕاگەهاندنێن نوی دێ ل ڤێرە دیار بن.",
     "announcements.form.audience": "خوێنەر",
     "announcements.form.edit": "دەستکاریا ڕاگەهاندنێ",
+    "announcements.form.group_gone": "گرووپەکێ ڤی کۆرسی هەلبژێرە.",
     "announcements.form.in_the_past": "دەمەکێ داهاتی هەلبژێرە.",
     "announcements.form.is_published": "ئەڤە بەری نوکە هاتیە بەلاڤکرن",
     "announcements.form.is_published_text": "خوێنەر گوهۆڕینێن تە و پەیڤا «هاتە دەستکاریکرن» دبینن. نامەیا نوی بۆ ناچیت.",
@@ -32,6 +34,7 @@
     "announcements.form.urgent_teachers": "تنێ مامۆستا دشێن ڕاگەهاندنێ وەک بلەز نیشان بکەن.",
     "announcements.form.when": "کەنگی",
     "announcements.form.zone": "دەم ل گۆرەی دەمێ زانکۆیێ نە، :zone.",
+    "announcements.group_deleted": "گرووپێ ژێبری",
     "announcements.is_draft": "ئەڤە ڕەشنڤیسە",
     "announcements.is_planned": "ئەڤە هێشتا نەهاتیە بەلاڤکرن",
     "announcements.new": "ڕاگەهاندنا نوی",

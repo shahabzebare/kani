@@ -89,6 +89,8 @@ final readonly class AttemptController
             'maxPoints' => $column === null ? null : (float) $column->maxPoints,
             'review' => $found->quiz->review_preset,
             'closesAt' => $found->quiz->closes_at,
+            // Set while the student has to wait for others before seeing right and wrong answers.
+            'answersFrom' => $options->attempt || $found->is_preview ? null : $policy->answersFrom($found->quiz),
             'answered' => AttemptQuestion::query()->ofAttempt($attempt)->where('answered', true)->count(),
             'questions' => $options->attempt ? $review->of(AttemptQuestion::query()->ofAttempt($attempt)->inOrder(), $options) : [],
             'total' => AttemptQuestion::query()->ofAttempt($attempt)->count(),
