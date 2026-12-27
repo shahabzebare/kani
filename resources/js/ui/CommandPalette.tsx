@@ -13,7 +13,9 @@ export interface PaletteItem {
     readonly key: string;
     readonly label: string;
     readonly icon: IconName;
-    /** Course code or shortcut. */
+    /** Tells two results with the same name apart, such as the term. */
+    readonly detail?: string;
+    /** Course code, student number or shortcut. */
     readonly hint?: string;
     readonly href: string;
 }
@@ -35,8 +37,15 @@ interface CommandPaletteProps {
 
 const perGroup = 5;
 
-function useServerResults(query: string, search: CommandPaletteProps['search']): readonly PaletteGroup[] {
-    const [found, setFound] = useState<{ readonly query: string; readonly groups: readonly PaletteGroup[] } | null>(null);
+interface ServerAnswer {
+    readonly groups: readonly PaletteGroup[];
+    readonly state: 'idle' | 'searching' | 'failed';
+}
+
+const nothing: ServerAnswer = { groups: [], state: 'idle' };
+
+function useServerResults(query: string, search: CommandPaletteProps['search']): ServerAnswer {
+    const [found, setFound] = useState<{ readonly query: string; readonly answer: ServerAnswer } | null>(null);
 
     useEffect(() => {
         if (search === undefined || query.length < 2) {
@@ -44,15 +53,19 @@ function useServerResults(query: string, search: CommandPaletteProps['search']):
         }
 
         const controller = new AbortController();
+        const settle = (answer: ServerAnswer): void => {
+            if (!controller.signal.aborted) {
+                setFound({ query, answer });
+            }
+        };
         const timer = setTimeout(() => {
             search(query, controller.signal).then(
                 (groups) => {
-                    if (!controller.signal.aborted) {
-                        setFound({ query, groups });
-                    }
+                    settle({ groups, state: 'idle' });
                 },
                 () => {
                     // Known pages still work while the search service is unreachable.
+                    settle({ groups: [], state: 'failed' });
                 },
             );
         }, 200);
@@ -63,8 +76,15 @@ function useServerResults(query: string, search: CommandPaletteProps['search']):
         };
     }, [query, search]);
 
-    return found !== null && query.length >= 2 ? found.groups : [];
+    if (search === undefined || query.length < 2) {
+        return nothing;
+    }
+
+    // The last results stay while the next ones are on their way, so that the list doesn't jump.
+    return found?.query === query ? found.answer : { groups: found?.answer.groups ?? [], state: 'searching' };
 }
+
+const emptyText = { idle: 'ui.no_results', searching: 'ui.searching', failed: 'ui.search_failed' } as const;
 
 /** Rendered only while open. Loaded on first use, so it costs nothing until then. */
 export function CommandPalette({ onClose, onOpenItem, groups, search }: CommandPaletteProps): ReactNode {
@@ -72,16 +92,18 @@ export function CommandPalette({ onClose, onOpenItem, groups, search }: CommandP
     const id = useId();
     const ref = useModal(true, onClose, 'backdrop');
     const [query, setQuery] = useState('');
-    const [active, setActive] = useState(0);
+    // By key, so that results that arrive late don't change what the person has moved to.
+    const [active, setActive] = useState<string | null>(null);
     const trimmed = useDeferredValue(query.trim());
     const remote = useServerResults(trimmed, search);
 
     const local = groups.map((group) => ({ ...group, items: group.items.filter((item) => matchesSearch(item.label, trimmed)) }));
-    const shown = [...remote, ...local].map((group) => ({ ...group, items: group.items.slice(0, perGroup) })).filter((group) => group.items.length > 0);
+    const shown = [...remote.groups, ...local].map((group) => ({ ...group, items: group.items.slice(0, perGroup) })).filter((group) => group.items.length > 0);
     // Promises courses and people only where the server is asked for them.
     const hint = t(search === undefined ? 'ui.pages_group' : 'ui.search_hint');
     const flat = shown.flatMap((group) => group.items);
-    const selected = flat[Math.min(active, flat.length - 1)];
+    const position = Math.max(0, flat.findIndex((item) => item.key === active));
+    const selected = flat[position];
     const optionId = (item: PaletteItem): string => `${id}-${item.key}`;
 
     const onKeyDown = (event: KeyboardEvent): void => {
@@ -93,12 +115,12 @@ export function CommandPalette({ onClose, onOpenItem, groups, search }: CommandP
         }
 
         const isListKey = event.key === 'ArrowDown' || event.key === 'ArrowUp';
-        const next = isListKey ? nextIndex(event.key, active, flat.length) : null;
+        const next = isListKey ? nextIndex(event.key, position, flat.length) : null;
         const target = next === null ? undefined : flat[next];
 
-        if (next !== null && target !== undefined) {
+        if (target !== undefined) {
             event.preventDefault();
-            setActive(next);
+            setActive(target.key);
             document.getElementById(optionId(target))?.scrollIntoView({ block: 'nearest' });
         }
     };
@@ -124,7 +146,7 @@ export function CommandPalette({ onClose, onOpenItem, groups, search }: CommandP
                     value={query}
                     onChange={(event) => {
                         setQuery(event.target.value);
-                        setActive(0);
+                        setActive(null);
                     }}
                     onKeyDown={onKeyDown}
                 />
@@ -153,7 +175,14 @@ export function CommandPalette({ onClose, onOpenItem, groups, search }: CommandP
                                 onKeyDown={onKeyDown}
                             >
                                 <Icon name={item.icon} size="sm" />
-                                {item.label}
+                                <span className="k-palette__text">
+                                    <bdi>{item.label}</bdi>
+                                    {item.detail === undefined ? null : (
+                                        <span className="k-palette__detail">
+                                            <bdi>{item.detail}</bdi>
+                                        </span>
+                                    )}
+                                </span>
                                 {item.hint === undefined ? null : <small dir="ltr">{item.hint}</small>}
                             </div>
                         ))}
@@ -162,7 +191,7 @@ export function CommandPalette({ onClose, onOpenItem, groups, search }: CommandP
             </div>
             {flat.length === 0 ? (
                 <p className="k-palette__empty" role="status">
-                    {t('ui.no_results')}
+                    {t(emptyText[remote.state])}
                 </p>
             ) : null}
         </dialog>

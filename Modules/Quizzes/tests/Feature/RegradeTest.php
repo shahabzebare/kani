@@ -537,3 +537,23 @@ it('costs the same queries for a class of any size', function (): void {
     [$apply, $show] = $count();
     expect($apply)->toBeLessThanOrEqual($one[0])->and($show)->toBe($one[1]);
 });
+
+it('regrades while a student with an extension still answers', function (): void {
+    $this->freezeSecond();
+    [$ill, $other] = [Campus::member($this->course, CourseRole::Student), Campus::member($this->course, CourseRole::Student)];
+    $quiz = Exam::quiz($this->course, ['review' => 'exam', 'closesAt' => Exam::clock(now()->addMinutes(40)), 'timeLimit' => 30], [$this->question]);
+    $late = Student::begin($this, $ill, $quiz);
+    Student::begin($this, $other, $quiz)->submit([1 => ['choice' => 'wrong000']])->assertOk();
+    $late->save([1 => ['choice' => 'wrong000']])->assertOk();
+    $this->actingAs($this->teacher)->put("/quizzes/{$quiz->id}/extensions", ['studentIds' => [$ill->id], 'extraMinutes' => 60, 'reason' => 'Was ill'])->assertSessionHasNoErrors();
+    $this->travel(45)->minutes();
+
+    $address = $this->actingAs($this->teacher)->post("/quizzes/{$quiz->id}/regrades", ['changes' => [['questionId' => $this->question->id, 'correction' => 'full_marks']], 'reason' => 'Unclear.'])->assertSessionHasNoErrors()->headers->get('Location');
+    $this->post("{$address}/confirm", ['checks' => 1])->assertSessionHasNoErrors();
+
+    $points = fn ($student): mixed => $this->actingAs($student)->get("/quizzes/{$quiz->id}")->inertiaProps('attempts.points');
+    expect((float) $points($other))->toBe(20.0)->and($points($ill))->toBeNull();
+
+    $late->submit([1 => ['choice' => 'wrong000']])->assertOk();
+    expect((float) $points($ill))->toBe(20.0);
+});

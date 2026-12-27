@@ -27,6 +27,8 @@ final class AgendaRowData extends Data
         public readonly ?int $submitted,
         public readonly ?int $students,
         public readonly bool $isVisible,
+        /** The reader has more time than the class. */
+        public readonly bool $isExtended,
     ) {}
 
     public static function of(DeadlineData $deadline, OwnCourseData $course): self
@@ -43,6 +45,7 @@ final class AgendaRowData extends Data
             submitted: $deadline->submitted,
             students: $deadline->students,
             isVisible: $deadline->isVisible,
+            isExtended: $deadline->isExtended,
         );
     }
 }

@@ -27,6 +27,7 @@ import {
     SignInPage,
 } from './pages/Accounts';
 import {
+    AssignmentExtensions,
     AssignmentList,
     EditAssignment,
     GradeStudent,
@@ -47,9 +48,11 @@ import {
     Course,
     CourseBin,
     CourseEditing,
+    CourseGroups,
     CourseMembers,
     EditCourseSettings,
     EveryCourse,
+    GroupMembers,
     NewCourse,
     OpenFile,
     OwnCourses,
@@ -61,8 +64,10 @@ import {
 import { AdminHome, Dashboard, EveryDeadline, TeacherHome } from './pages/Dashboard';
 import { Inbox, NotificationLog, NotificationRules, NotificationSettings } from './pages/Notifications';
 import { BankQuestion, EditQuestion, ImportCheck, ImportDone, ImportLetters, ImportQuestions, NewQuestion, QuestionBank } from './pages/Questions';
-import { CorrectMarks, CorrectMarksPreview, ExamPage, MarkingQueue, NewQuiz, QuizForStaff, QuizLayout, QuizReceipt, QuizResults, QuizReview, QuizStart } from './pages/Quizzes';
+import { CorrectMarks, CorrectMarksPreview, ExamPage, MarkingQueue, NewQuiz, QuizExtensions, QuizForStaff, QuizLayout, QuizReceipt, QuizResults, QuizReview, QuizStart } from './pages/Quizzes';
 import { GradebookSetup, GradeColumn, GradeHistory, Grades, OwnCourseGrades, OwnGrades, StudentGrades } from './pages/Grades';
+import { InactiveInCourse, InactiveInUnit, MarksOfCourse, MarksOfUnit, MissingInCourse, MissingInUnit, ReportHasToWait } from './pages/Reports';
+import { UploadCheck, UploadChooseColumns, UploadChooseLetters, UploadDone, UploadPeople } from './pages/UserUpload';
 import { SyncConnection, SyncOverview, SyncProblems, SyncRun, SyncStart } from './pages/StudentSystem';
 import { sharedProps } from './samples';
 import { answerRequests } from './server';
@@ -81,6 +86,7 @@ const pages: Readonly<Record<string, ComponentType>> = {
     'quiz-start': QuizStart,
     'quiz-receipt': QuizReceipt,
     'quiz-staff': QuizForStaff,
+    'quiz-extensions': QuizExtensions,
     'quiz-form': NewQuiz,
     'quiz-questions': QuizLayout,
     'quiz-results': QuizResults,
@@ -110,6 +116,8 @@ const pages: Readonly<Record<string, ComponentType>> = {
     'new-course': NewCourse,
     'course-settings': EditCourseSettings,
     members: CourseMembers,
+    groups: CourseGroups,
+    group: GroupMembers,
     'recycle-bin': CourseBin,
     terms: TermList,
     page: ReadPage,
@@ -126,6 +134,7 @@ const pages: Readonly<Record<string, ComponentType>> = {
     'assignment-teacher': TeacherAssignment,
     'assignment-form': EditAssignment,
     submissions: GradingQueue,
+    extensions: AssignmentExtensions,
     grader: GradeStudent,
     'late-rules': LateRulesOfUniversity,
     'late-rules-assignment': LateRulesOfAssignment,
@@ -138,6 +147,11 @@ const pages: Readonly<Record<string, ComponentType>> = {
     'discussion-form': NewDiscussion,
     topics: DiscussionTopic,
     'new-topic': NewTopic,
+    'user-uploads': UploadPeople,
+    'user-upload': UploadCheck,
+    'user-upload-letters': UploadChooseLetters,
+    'user-upload-columns': UploadChooseColumns,
+    'user-upload-done': UploadDone,
     notifications: Inbox,
     'notification-settings': NotificationSettings,
     'notification-rules': NotificationRules,
@@ -161,6 +175,13 @@ const pages: Readonly<Record<string, ComponentType>> = {
     sync: SyncRun,
     'sync-problems': SyncProblems,
     'sync-connection': SyncConnection,
+    'course-missing': MissingInCourse,
+    'course-spread': MarksOfCourse,
+    'course-inactive': InactiveInCourse,
+    'unit-missing': MissingInUnit,
+    'unit-spread': MarksOfUnit,
+    'unit-inactive': InactiveInUnit,
+    'report-busy': ReportHasToWait,
     'not-found': () => <ErrorPage status={404} />,
     'no-access': () => <ErrorPage status={403} />,
 };
@@ -168,9 +189,17 @@ const pages: Readonly<Record<string, ComponentType>> = {
 const focusPages: ReadonlySet<string> = new Set(['quiz', 'quiz-receipt', 'sign-in', 'activate', 'change-password']);
 /** Pages whose links are made in the browser keep their real addresses. */
 const addresses: readonly (readonly [pattern: RegExp, name: string])[] = [
+    [/^\/assignments\/\d+\/extensions/, 'extensions'],
+    [/^\/quizzes\/\d+\/extensions/, 'quiz-extensions'],
     [/^\/discussions\/\d+\/topics\/create/, 'new-topic'],
     [/^\/courses\/\d+\/announcements/, 'course-announcements'],
     [/^\/courses\/\d+\/discussions/, 'course-discussions'],
+    [/^\/courses\/\d+\/reports\/missing/, 'course-missing'],
+    [/^\/courses\/\d+\/reports\/grades/, 'course-spread'],
+    [/^\/courses\/\d+\/reports\/inactive/, 'course-inactive'],
+    [/^\/admin\/reports\/missing/, 'unit-missing'],
+    [/^\/admin\/reports\/grades/, 'unit-spread'],
+    [/^\/admin\/reports\/inactive/, 'unit-inactive'],
     [/^\/courses\/\d+\/grades\/columns/, 'grade-column'],
     [/^\/courses\/\d+\/grades\/students/, 'student-grades'],
     [/^\/courses\/\d+\/grades\/setup/, 'gradebook-setup'],

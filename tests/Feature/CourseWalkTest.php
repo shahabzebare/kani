@@ -143,7 +143,7 @@ it('gives everyone the course tabs of their role, always in the same order', fun
     $this->actingAs(Campus::member($this->course, $role))->get("/courses/{$this->course->id}")->assertOk()->assertInertia(fn (AssertableInertia $page): AssertableInertia => $page
         ->where('course.tabs', fn (Collection $found): bool => $found->pluck('key')->all() === $tabs && $found->pluck('order')->duplicates()->isEmpty()));
 })->with([
-    [CourseRole::Teacher, ['course', 'announcements', 'discussions', 'members', 'grades', 'assignments', 'questions', 'settings']],
+    [CourseRole::Teacher, ['course', 'announcements', 'discussions', 'members', 'grades', 'assignments', 'questions', 'reports', 'settings']],
     [CourseRole::Student, ['course', 'announcements', 'discussions', 'members', 'grades']],
 ]);
 
@@ -153,7 +153,8 @@ it('keeps the pages of teachers from students and strangers', function (): void 
     $staffPages = [
         "/assignments/{$assignment}/submissions", "/assignments/{$assignment}/edit", "/courses/{$this->course->id}/assignments",
         "/quizzes/{$quiz}/edit", "/quizzes/{$quiz}/results", "/quizzes/{$quiz}/grading", "/quizzes/{$quiz}/regrade", "/courses/{$this->course->id}/questions",
-        "/courses/{$this->course->id}/grades/setup", "/courses/{$this->course->id}/grades/history", "/courses/{$this->course->id}/grades/export",
+        "/courses/{$this->course->id}/groups", "/courses/{$this->course->id}/grades/setup", "/courses/{$this->course->id}/grades/history", "/courses/{$this->course->id}/grades/export",
+        "/courses/{$this->course->id}/reports", "/courses/{$this->course->id}/reports/missing", "/courses/{$this->course->id}/reports/grades", "/courses/{$this->course->id}/reports/inactive",
     ];
 
     foreach ($staffPages as $path) {
@@ -278,4 +279,36 @@ it('corrects a quiz after the marks are out, from the question to the gradebook'
 
     $rows = (string) json_encode($this->actingAs($this->student)->get('/notifications')->assertOk()->inertiaProps('rows'));
     expect($rows)->toContain('Midterm')->not->toContain('The key was wrong');
+});
+
+it('gives a group more time, and every page agrees on it', function (): void {
+    $assignment = ($this->addAssignment)();
+    DB::table('assignments')->where('id', $assignment)->update(['due_at' => now()->subHour(), 'cutoff_at' => now()->subMinute()]);
+    $quiz = Exam::quiz($this->course, ['closesAt' => Exam::clock(now()->addHours(2)), 'timeLimit' => 30], [Exam::question($this->course->id, QuestionKind::Essay)]);
+    $group = Campus::group($this->course, 'Lab A', $this->student);
+    $attempt = Student::begin($this, $this->student, $quiz);
+    $attempt->save([1 => ['text' => 'It speeds up']])->assertOk();
+    $before = $attempt->open()['deadline'];
+
+    $due = Exam::clock(now()->addDay());
+    $this->actingAs($this->teacher)->put("/assignments/{$assignment}/extensions", ['groupId' => $group->id, 'dueAt' => $due, 'reason' => 'Power cut'])->assertSessionHasNoErrors();
+    $this->put("/quizzes/{$quiz->id}/extensions", ['groupId' => $group->id, 'extraMinutes' => 15, 'reason' => 'Power cut'])->assertSessionHasNoErrors();
+
+    $page = $attempt->open();
+    expect($page['deadline'])->toBe($before + 15 * 60_000)
+        ->and($page['answers'][1]['value'])->toBe(['text' => 'It speeds up']);
+
+    $rows = collect($this->actingAs($this->student)->get('/deadlines')->assertOk()->inertiaProps('rows'));
+    expect($rows->pluck('isExtended')->all())->toBe([true, true])
+        ->and($rows->firstWhere('key', "assignment-{$assignment}")['status'])->toBe('open');
+
+    $this->put("/assignments/{$assignment}/submission", ['version' => 0, 'text' => '<p>book, loan</p>', 'submit' => true, 'acceptStatement' => true])->assertSessionHasNoErrors();
+    $row = $this->actingAs($this->teacher)->get("/assignments/{$assignment}/submissions")->inertiaProps('rows.0');
+    expect($row['lateBySeconds'])->toBe(0)->and($row['extendedUntil'])->not->toBeNull();
+
+    // Without the group, the class date counts again, and the work is still there.
+    $this->delete("/groups/{$group->id}")->assertSessionHasNoErrors();
+    expect($attempt->open()['deadline'])->toBe($before);
+    $row = $this->actingAs($this->teacher)->get("/assignments/{$assignment}/submissions")->inertiaProps('rows.0');
+    expect($row['lateBySeconds'])->toBeGreaterThan(0)->and($row['status'])->toBe('needs_grading');
 });

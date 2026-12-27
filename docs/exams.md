@@ -25,6 +25,13 @@ Saves are numbered. Each one names the newest save the page knows to be stored. 
 
 The clock is the server's. A student's page shows it, and never decides.
 
+## More time for a student or a group
+
+A teacher can give another opening or closing time, or extra minutes, also while the quiz is running. `RescheduleAttempts` then writes the new deadline of each running attempt to PostgreSQL and, after the commit, to Redis. It touches nothing but the deadline: answers, their order and the page that may save them stay, and the page learns the new time with its next save. `StartAttempt` and the change of an extension wait for each other on the row of the quiz, so nobody starts with the old time. Joining, leaving or deleting a group does the same through the `exam` queue.
+
+- An attempt that is handed in stays handed in. More time doesn't open it again.
+- Marks are shown when the quiz closes for the class. With the "exam" setting, right and wrong answers wait until the last extended closing time, for everybody, because somebody could still be answering the same questions.
+
 ## Set up a server for exams
 
 - Give the `exam` connection its own Redis: `appendonly yes`, `appendfsync always`, `maxmemory-policy noeviction`. `compose.yaml` does. `everysec` is faster and loses up to two seconds when the power goes, except what open pages send again.

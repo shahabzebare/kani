@@ -11,6 +11,7 @@ use Modules\Courses\Enums\CourseRole;
 use Modules\Courses\Models\Course;
 use Modules\Courses\Models\CourseSection;
 use Modules\Courses\Services\CampusDates;
+use Modules\Courses\Services\CourseSearchText;
 
 final readonly class CreateCourse
 {
@@ -18,6 +19,7 @@ final readonly class CreateCourse
         private CampusDates $dates,
         private RichText $richText,
         private AddMembers $addMembers,
+        private CourseSearchText $searchText,
     ) {}
 
     public function handle(NewCourseData $form, int $userId): int
@@ -30,6 +32,7 @@ final readonly class CreateCourse
                 'code' => $settings->code,
                 'title' => $settings->title,
                 'alt_title' => $settings->altTitle,
+                'search_text' => $this->searchText->from($settings->code, $settings->title, $settings->altTitle),
                 'summary' => $this->richText->clean($settings->summary),
                 'starts_at' => $this->dates->startOf($settings->startsOn),
                 'ends_at' => $settings->endsOn === null ? null : $this->dates->endOf($settings->endsOn),

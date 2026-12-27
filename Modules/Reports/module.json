@@ -1,0 +1,19 @@
+{
+    "name": "Reports",
+    "alias": "reports",
+    "description": "Fixed reports: work not submitted, grades and inactive students.",
+    "priority": 140,
+    "dependencies": [
+        "Core",
+        "Users",
+        "Courses",
+        "Grades",
+        "Assignments",
+        "Quizzes",
+        "Communication"
+    ],
+    "providers": [
+        "Modules\\Reports\\Providers\\ReportsServiceProvider"
+    ],
+    "files": []
+}

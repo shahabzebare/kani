@@ -36,6 +36,11 @@ final readonly class CachedOrgUnitDirectory implements OrgUnitDirectory
         return $this->tree->withDescendants([$id]);
     }
 
+    public function hidden(): array
+    {
+        return array_keys(array_filter($this->tree->units(), fn (array $unit): bool => ! $unit['visible']));
+    }
+
     /**
      * @param  Unit  $unit
      */

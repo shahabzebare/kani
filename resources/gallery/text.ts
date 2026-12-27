@@ -1,4 +1,5 @@
 import { useLocale, type Locale } from '@/i18n';
+import type { GroupPicker } from '@/ui';
 
 const order: readonly Locale[] = ['kmr-Arab', 'ckb', 'kmr', 'ar', 'en'];
 
@@ -9,6 +10,7 @@ const text = {
     dashboard: ['سەرەکی', 'سەرەکی', 'Destpêk', 'الرئيسية', 'Dashboard'],
     courses: ['کۆرسێن من', 'کۆرسەکانم', 'Kursên min', 'مقرراتي', 'My courses'],
     quizzes: ['تاقیکرن', 'تاقیکردنەوە', 'Ezmûn', 'الاختبارات', 'Quizzes'],
+    reports: ['ڕاپۆرت', 'ڕاپۆرتەکان', 'Rapor', 'التقارير', 'Reports'],
     grades: ['نمرە', 'نمرەکان', 'Not', 'الدرجات', 'Grades'],
     notificationRules: ['ئاگەهداری', 'ئاگادارکردنەوەکان', 'Agahdarî', 'الإشعارات', 'Notifications'],
     components: ['پارچە', 'پێکهاتەکان', 'Pêkhate', 'المكوّنات', 'Components'],
@@ -68,6 +70,8 @@ const text = {
     college: ['کۆلێژا ئەندازیاریێ · 46 قوتابی', 'کۆلێژی ئەندازیاری · 46 خوێندکار', 'Koleja Endezyariyê · 46 xwendekar', 'كلية الهندسة · 46 طالبًا', 'College of Engineering · 46 students'],
     content: ['ناڤەڕۆک', 'ناوەڕۆک', 'Naverok', 'المحتوى', 'Content'],
     discussions: ['گفتوگۆ', 'گفتوگۆ', 'Nîqaş', 'النقاشات', 'Discussions'],
+    lab1: ['لابا 1', 'تاقیگەی 1', 'Lab 1', 'المختبر 1', 'Lab 1'],
+    lab2: ['لابا 2', 'تاقیگەی 2', 'Lab 2', 'المختبر 2', 'Lab 2'],
     participants: ['بەشدار', 'بەشداربووان', 'Beşdar', 'المشاركون', 'Participants'],
     postText: [
         'کەنگی باشترە کو خشتە نەهێنە نۆرمالکرن؟ ل پڕۆژەیێ من لەزاتی گرنگە.',
@@ -220,6 +224,7 @@ const text = {
     exams: ['ئەزموون', 'تاقیکردنەوەکان', 'Ezmûn', 'الامتحانات', 'Exams'],
     participation: ['بەشداری', 'بەشداریکردن', 'Beşdarî', 'المشاركة', 'Participation'],
     letterExcellent: ['ناوازە', 'نایاب', 'Pir baş', 'امتياز', 'Excellent'],
+
     letterVeryGood: ['گەلەک باش', 'زۆر باش', 'Gelek baş', 'جيد جداً', 'Very good'],
     letterGood: ['باش', 'باش', 'Baş', 'جيد', 'Good'],
     letterMedium: ['ناڤنجی', 'مامناوەند', 'Navîn', 'متوسط', 'Medium'],
@@ -254,6 +259,8 @@ const text = {
         'مخطط جيد جداً. كان مفتاح جدول الإعارة ناقصاً.',
         'A very good schema. The key of the loans table was missing.',
     ],
+    medicalReport: ['ڕاپۆرتا نۆژداری یا هەی', 'ڕاپۆرتی پزیشکی هەیە', 'Rapora bijîşkî heye', 'لديه تقرير طبي', 'Has a medical report'],
+    powerCut: ['کارەبا ل تاقیگەهێ هاتە بڕین', 'کارەبا لە تاقیگەکە بڕا', 'Elektrîka laboratuarê hat birîn', 'انقطعت الكهرباء في المختبر', 'The power went out in the lab'],
     announcements: ['ڕاگەهاندن', 'ڕاگەیاندنەکان', 'Daxuyanî', 'الإعلانات', 'Announcements'],
     closedTitle: [
         'زانکۆ دوشەمبیێ یا گرتیە ژ بەر بەفرێ',
@@ -293,4 +300,16 @@ export function useSample(): (key: TextKey) => string {
     const { locale } = useLocale();
 
     return (key) => sample(locale, key);
+}
+
+/** The groups of the sample course, with the reader in the first one. */
+export function groupPicker(locale: Locale): GroupPicker {
+    return {
+        groups: [
+            { id: 1, name: sample(locale, 'lab1'), isOwn: true },
+            { id: 2, name: sample(locale, 'lab2'), isOwn: false },
+        ],
+        selected: null,
+        offersNoGroup: true,
+    };
 }

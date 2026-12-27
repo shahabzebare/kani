@@ -8,6 +8,7 @@ use Modules\Communication\Enums\Audience;
 use Modules\Communication\Models\Announcement;
 use Modules\Communication\ReadModels\ReaderPlaces;
 use Modules\Courses\Contracts\CourseAccess;
+use Modules\Courses\Contracts\CourseGroups;
 use Modules\Courses\Data\CourseAccessData;
 use Modules\Courses\Enums\CourseRole;
 use Modules\Users\Contracts\StaffAccess;
@@ -20,6 +21,7 @@ final readonly class AnnouncementAccess
 {
     public function __construct(
         private CourseAccess $courses,
+        private CourseGroups $groups,
         private ReaderPlaces $places,
         private StaffAccess $staff,
     ) {}
@@ -57,7 +59,11 @@ final readonly class AnnouncementAccess
         }
 
         $canEdit = $this->canEditInCourse($course, $announcement->author_id, $userId);
-        $canRead = $announcement->isPublished() && ($announcement->audience !== Audience::Staff || $course->role !== CourseRole::Student);
+        $canRead = $announcement->isPublished() && ($course->role !== CourseRole::Student || match ($announcement->audience) {
+            Audience::Everyone, Audience::Students => true,
+            Audience::Staff => false,
+            Audience::Group => in_array($announcement->group_id, $this->groups->idsByUser($courseId, [$userId])[$userId] ?? [], true),
+        });
 
         return $canEdit || $canRead ? new OpenAnnouncement($announcement, $course, $canEdit) : null;
     }

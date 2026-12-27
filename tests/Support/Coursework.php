@@ -4,13 +4,16 @@ declare(strict_types=1);
 
 namespace Tests\Support;
 
+use Carbon\CarbonInterface;
 use Modules\Assignments\Models\Assignment;
+use Modules\Assignments\Models\AssignmentExtension;
 use Modules\Assignments\Models\AssignmentGrade;
 use Modules\Assignments\Models\AssignmentSubmission;
 use Modules\Assignments\Models\LatePenaltyPolicy;
 use Modules\Assignments\Models\LatePenaltyStep;
 use Modules\Courses\Models\ContentItem;
 use Modules\Courses\Models\Course;
+use Modules\Courses\Models\CourseGroup;
 use Modules\Files\Models\File;
 use Modules\Grades\Contracts\ActivityColumns;
 use Modules\Grades\Data\ActivityColumnData;
@@ -58,6 +61,20 @@ final class Coursework
             'points' => $points,
             'final_points' => $points,
             ...$attributes,
+        ])->refresh();
+    }
+
+    /**
+     * More time for a student or a group.
+     */
+    public static function extension(Assignment $assignment, User|CourseGroup $who, CarbonInterface $dueAt): AssignmentExtension
+    {
+        return AssignmentExtension::query()->create([
+            'assignment_id' => $assignment->id,
+            'course_id' => $assignment->course_id,
+            $who instanceof User ? 'student_id' : 'group_id' => $who->id,
+            'due_at' => $dueAt,
+            'reason' => 'Medical report',
         ])->refresh();
     }
 

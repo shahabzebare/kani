@@ -37,6 +37,7 @@ final readonly class OwnNotifications implements ProvidesNotificationTypes
             $this->type('assignment.due_soon', Category::Deadlines, $on, $on, $off),
             $this->type('assignment.overdue', Category::Deadlines, $on, $on, $off),
             $this->type('assignment.deadline_changed_earlier', Category::Deadlines, $required, $on, $on, Priority::Critical),
+            $this->type('assignment.extension_granted', Category::Deadlines, $on, $on, $off),
 
             $this->type('quiz.time_changed', Category::Exams, $required, $required, $on, Priority::Critical),
             $this->type('quiz.submission_confirmation', Category::Exams, $on, $off, tellsActor: true),

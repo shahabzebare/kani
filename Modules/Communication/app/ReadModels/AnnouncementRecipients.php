@@ -81,6 +81,9 @@ final readonly class AnnouncementRecipients
             ->when($unitIds !== null, fn (Builder $query): Builder => $query->whereIntegerInRaw('c.org_unit_id', $unitIds ?? []))
             ->when($announcement->audience === Audience::Students, fn (Builder $query): Builder => $query->where('m.role', $student))
             ->when($announcement->audience === Audience::Staff, fn (Builder $query): Builder => $query->where('m.role', '<>', $student))
+            // Nobody, when the group was deleted.
+            ->when($announcement->audience === Audience::Group, fn (Builder $query): Builder => $query
+                ->whereExists(DB::table('course_group_members as g')->whereColumn('g.course_member_id', 'm.id')->where('g.group_id', $announcement->group_id ?? 0)))
             // Students can't open a hidden course, so they hear nothing from it.
             ->where(fn (Builder $query): Builder => $query
                 ->where('m.role', '<>', $student)

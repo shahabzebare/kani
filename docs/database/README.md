@@ -11,6 +11,7 @@ The reference schema for Kani v1 on PostgreSQL 16 or newer. It is plain SQL, so 
 The module's own migrations are then the truth, and this folder is the design they started from. Known differences:
 
 - **Quizzes** adds `quiz_attempts.marks_sent`, `quizzes.marks_released_at` and four partial indexes, so that marking, sending marks to the gradebook and releasing them can all continue after a crash. It leaves out columns that no feature uses yet: `overdue_handling`, `decimal_places`, `question_decimal_places`, `names_revealed_at`, `structure_locked_at`, `password_verified_at` and the pinned question version on a slot.
+- **Courses** adds `courses.search_text` with the trigram index `courses_search`, in place of the index on the title, so that one search finds the code and both titles in every spelling.
 - **Communication** keeps one audience on the announcement (`audience`) in place of the table `announcement_audiences`, because groups and chosen people are not built. Discussions have no `hidden` state, private replies, reports, revisions of posts, subscriptions to a whole discussion, automatic locking or single-topic mode. `discussion_posts.removed_at` marks a post whose place stays visible, `deleted_at` one that left no trace. New posts count for 14 days (`communication.new_for_days`).
 - **Notifications** adds the state `sending` to `email_digests`, stores the activity as `content_item_id`, always requires `dedupe_key`, and has partial indexes for the daily summary, the WhatsApp limits and messages that got stuck.
 
@@ -169,7 +170,7 @@ Each file only adds tables, columns, indexes or wider checks. Applied to the fil
 | A01 | Course copy from an earlier term | Nothing else is affected |
 | A02 | Upload users from CSV or Excel | Nothing else is affected |
 | A03 | Groups and group mode | A12 goes too |
-| A04 | Extensions and personal exam times | A12 goes too |
+| A04 | Extensions and personal exam times | Approved on 25 December 2026 and built, together with extensions per group from A12, as `assignment_extensions` and `quiz_extensions`. The migrations count, not this file |
 | A05 | Prepared attempts, reopening, regrading | Attempts are built when a student starts |
 | A06 | Matching questions | Imports skip them |
 | A07 | Student dashboard settings and calendar feed | Deadlines can still be listed |

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Modules\Grades\Services;
 
 use Modules\Courses\Data\CourseAccessData;
+use Modules\Courses\Data\GroupChoice;
 use Modules\Grades\Data\GradebookRowData;
 use Modules\Grades\Data\PeopleFilterData;
 use Modules\Users\Contracts\UserDirectory;
@@ -24,11 +25,12 @@ final readonly class GradebookPeople
     /**
      * @return array{rows: list<GradebookRowData>, total: int}
      */
-    public function page(GradebookOutline $outline, CourseAccessData $access, PeopleFilterData $filter, int $perPage): array
+    public function page(GradebookOutline $outline, CourseAccessData $access, PeopleFilterData $filter, GroupChoice $choice, int $perPage): array
     {
-        $page = $this->users->page($this->roster->activeIds($access->courseId), $filter->search ?? '', $filter->page, $perPage);
+        $isIdentified = $access->can(Ability::ViewMemberIdentity);
+        $page = $this->users->page($choice->among($this->roster->activeIds($access->courseId)), $filter->search ?? '', $filter->page, $perPage, namesOnly: ! $isIdentified);
 
-        return ['rows' => $this->rows->of($outline, $page->people, $access->can(Ability::ViewMemberIdentity)), 'total' => $page->total];
+        return ['rows' => $this->rows->of($outline, $page->people, $isIdentified), 'total' => $page->total];
     }
 
     /**

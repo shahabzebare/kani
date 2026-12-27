@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Modules\Users\Queries;
 
 use Illuminate\Database\Eloquent\Builder;
+use Modules\Core\Contracts\SearchText;
 use Modules\Users\Data\Reach;
 use Modules\Users\Enums\AccountFilter;
 use Modules\Users\Enums\AccountSource;
@@ -14,7 +15,6 @@ use Modules\Users\Enums\TokenPurpose;
 use Modules\Users\Models\AccountToken;
 use Modules\Users\Models\StaffRoleAssignment;
 use Modules\Users\Models\User;
-use Modules\Users\Services\NormaliseText;
 
 /**
  * Every reusable condition on users lives here, not in scopes on the model.
@@ -122,13 +122,28 @@ final class UserQuery extends Builder
      */
     public function matching(string $text): self
     {
-        $words = array_filter(explode(' ', new NormaliseText()->forSearch($text)), fn (string $word): bool => $word !== '');
-
-        foreach ($words as $word) {
+        foreach (resolve(SearchText::class)->words($text) as $word) {
             $this->where('name_search', 'like', '%'.addcslashes($word, '\\%_').'%');
         }
 
         return $this;
+    }
+
+    /**
+     * The best matches first, for a short list while a name is typed: a number or username typed in full, then names
+     * that start with the first word, then names with a later part that does.
+     */
+    public function bestFirst(string $text): self
+    {
+        $first = addcslashes(resolve(SearchText::class)->words($text)[0] ?? '', '\\%_');
+        $exact = mb_trim($text);
+
+        return $this
+            ->orderByRaw(
+                'case when username = ? or student_number = ? or staff_number = ? then 0 when name_search like ? then 1 when name_search like ? then 2 else 3 end',
+                [$exact, $exact, $exact, "{$first}%", "% {$first}%"],
+            )
+            ->orderByName();
     }
 
     /**

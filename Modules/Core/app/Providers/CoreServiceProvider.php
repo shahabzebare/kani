@@ -4,13 +4,20 @@ declare(strict_types=1);
 
 namespace Modules\Core\Providers;
 
+use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\View\FileViewFinder;
 use Inertia\ExceptionResponse;
 use Inertia\Inertia;
 use Modules\Core\Contracts\ProvidesNavigation;
 use Modules\Core\Contracts\RichText;
+use Modules\Core\Contracts\SearchText;
+use Modules\Core\Contracts\TextEncodings;
 use Modules\Core\Contracts\VersionedCache;
+use Modules\Core\Services\Encodings;
+use Modules\Core\Services\FoldedSearchText;
 use Modules\Core\Services\HomeNavigation;
 use Modules\Core\Services\RepositoryVersionedCache;
 use Modules\Core\Services\SanitisedRichText;
@@ -24,6 +31,8 @@ final class CoreServiceProvider extends ServiceProvider
      */
     public array $bindings = [
         RichText::class => SanitisedRichText::class,
+        SearchText::class => FoldedSearchText::class,
+        TextEncodings::class => Encodings::class,
         VersionedCache::class => RepositoryVersionedCache::class,
     ];
 
@@ -36,6 +45,9 @@ final class CoreServiceProvider extends ServiceProvider
     {
         $this->findModulePages();
         $this->findModuleTexts();
+
+        // Enough for somebody who types without a break.
+        RateLimiter::for('search', fn (): Limit => Limit::perMinute(120)->by((string) Auth::id()));
 
         Inertia::handleExceptionsUsing(
             fn (ExceptionResponse $error): ?ExceptionResponse => $this->app->make(ShowErrorPage::class)($error),

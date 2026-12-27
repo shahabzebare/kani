@@ -126,7 +126,7 @@ describe('the home page', () => {
 
 describe('the deadlines page', () => {
     const page = { now: empty.now, rows: [], counts: { overdue: 0, week: 0, month: 0 }, pages: { page: 1, perPage: 25, total: 0 } };
-    const row = { key: 'quiz-1', courseCode: 'CS 301', title: 'Midterm', url: '/quizzes/1', at: '2026-12-19T10:00:00+03:00', moment: 'closes', lateUntil: null, status: 'missed', submitted: null, students: null, isVisible: true } as const;
+    const row = { key: 'quiz-1', courseCode: 'CS 301', title: 'Midterm', url: '/quizzes/1', at: '2026-12-19T10:00:00+03:00', moment: 'closes', lateUntil: null, isExtended: false, status: 'missed', submitted: null, students: null, isVisible: true } as const;
 
     it('groups the dates and counts them', async () => {
         await renderPage(<EveryDeadline />);
@@ -149,11 +149,13 @@ describe('the deadlines page', () => {
 
     it('shows what is over, with the way to older pages', async () => {
         const running = { ...row, key: 'quiz-2', status: 'in_progress', moment: 'opens' } as const;
-        await renderPage(<Deadlines {...page} view="past" rows={[row, running]} pages={{ page: 1, perPage: 25, total: 60 }} />);
+        const extended = { ...row, key: 'quiz-3', isExtended: true };
+        await renderPage(<Deadlines {...page} view="past" rows={[row, running, extended]} pages={{ page: 1, perPage: 25, total: 60 }} />);
 
         expect(screen.getByRole('region', { name: 'Past' }).textContent).toContain('MidtermMissing');
         expect(screen.getByRole('region', { name: 'Past' }).textContent).toContain('Closed 10:00');
         expect(screen.getByRole('region', { name: 'Past' }).textContent).toContain('In progress');
+        expect(screen.getByRole('region', { name: 'Past' }).textContent).toContain('Extended');
         expect(screen.getByRole('link', { name: '2' }).getAttribute('href')).toBe('#deadlines?view=past&page=2');
     });
 });
