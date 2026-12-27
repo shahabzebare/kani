@@ -46,6 +46,8 @@ final readonly class OneAtATime
         try {
             return DB::transaction(function () use ($read): mixed {
                 DB::statement('SET LOCAL max_parallel_workers_per_gather = 0');
+                // PostgreSQL would spend longer on compiling these queries than on running them.
+                DB::statement('SET LOCAL jit = off');
                 DB::statement("SET LOCAL statement_timeout = '".self::READ_SECONDS."s'");
 
                 return $read();
