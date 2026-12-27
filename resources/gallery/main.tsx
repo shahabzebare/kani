@@ -66,6 +66,7 @@ import { Inbox, NotificationLog, NotificationRules, NotificationSettings } from 
 import { BankQuestion, EditQuestion, ImportCheck, ImportDone, ImportLetters, ImportQuestions, NewQuestion, QuestionBank } from './pages/Questions';
 import { ExamPage, MarkingQueue, NewQuiz, QuizExtensions, QuizForStaff, QuizLayout, QuizReceipt, QuizResults, QuizReview, QuizStart } from './pages/Quizzes';
 import { GradebookSetup, GradeColumn, GradeHistory, Grades, OwnCourseGrades, OwnGrades, StudentGrades } from './pages/Grades';
+import { UploadCheck, UploadChooseColumns, UploadChooseLetters, UploadDone, UploadPeople } from './pages/UserUpload';
 import { SyncConnection, SyncOverview, SyncProblems, SyncRun, SyncStart } from './pages/StudentSystem';
 import { sharedProps } from './samples';
 import { answerRequests } from './server';
@@ -143,6 +144,11 @@ const pages: Readonly<Record<string, ComponentType>> = {
     'discussion-form': NewDiscussion,
     topics: DiscussionTopic,
     'new-topic': NewTopic,
+    'user-uploads': UploadPeople,
+    'user-upload': UploadCheck,
+    'user-upload-letters': UploadChooseLetters,
+    'user-upload-columns': UploadChooseColumns,
+    'user-upload-done': UploadDone,
     notifications: Inbox,
     'notification-settings': NotificationSettings,
     'notification-rules': NotificationRules,
