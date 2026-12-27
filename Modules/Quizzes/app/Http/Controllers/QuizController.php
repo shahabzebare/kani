@@ -21,6 +21,7 @@ use Modules\Quizzes\Services\OwnAttempts;
 use Modules\Quizzes\Services\QuizFacts;
 use Modules\Quizzes\Services\QuizVisits;
 use Modules\Quizzes\Services\StudentTimes;
+use Modules\Quizzes\Services\UsedQuestions;
 use Modules\Users\Contracts\CurrentUser;
 use Modules\Users\Enums\Ability;
 
@@ -34,7 +35,7 @@ final readonly class QuizController
         private CampusClock $clock,
     ) {}
 
-    public function show(int $quiz, QuizFacts $facts, OwnAttempts $attempts, AttemptBuilder $builder, StudentTimes $times): Response
+    public function show(int $quiz, QuizFacts $facts, OwnAttempts $attempts, AttemptBuilder $builder, StudentTimes $times, UsedQuestions $used): Response
     {
         $access = $this->visits->open($quiz);
         $found = Quiz::query()->with(['sections', 'slots'])->findOrFail($quiz);
@@ -52,6 +53,8 @@ final readonly class QuizController
                 'canEdit' => $access->course->can(Ability::EditCourseContent),
                 'canGrade' => $access->course->can(Ability::GradeQuizzes),
                 'canSeeResults' => $access->course->can(Ability::ViewQuizReports),
+                'canRegrade' => $access->course->can(Ability::RegradeQuizzes),
+                'isOutdated' => $access->course->can(Ability::RegradeQuizzes) && $used->hasOutdated($quiz),
             ] : null,
         ]);
     }

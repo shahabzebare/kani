@@ -7,6 +7,7 @@ namespace Modules\Quizzes\Data;
 use Modules\Questions\Data\AnswerKeyData;
 use Modules\Questions\Data\StudentQuestionData;
 use Modules\Questions\Enums\AnswerResult;
+use Modules\Quizzes\Enums\Correction;
 use Spatie\LaravelData\Data;
 
 /**
@@ -33,5 +34,7 @@ final class ReviewQuestionData extends Data
         /** For the person who marks. */
         public readonly ?int $revision,
         public readonly bool $isManual,
+        /** What a teacher corrected after the quiz. Never "original". */
+        public readonly ?Correction $correction = null,
     ) {}
 }

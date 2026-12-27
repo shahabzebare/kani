@@ -44,6 +44,14 @@ final readonly class Results
      */
     public function points(Quiz $quiz, float $total, string $maxPoints): float
     {
-        return $quiz->sum_marks < 0.000005 ? 0.0 : round(max(0, $total) * (float) $maxPoints / $quiz->sum_marks, 3);
+        return $this->scale($total, $quiz->sum_marks, $maxPoints);
+    }
+
+    /**
+     * @param  float  $sum  the marks of all questions that count
+     */
+    public function scale(float $total, float $sum, string $maxPoints): float
+    {
+        return $sum < 0.000005 ? 0.0 : round(max(0, $total) * (float) $maxPoints / $sum, 3);
     }
 }

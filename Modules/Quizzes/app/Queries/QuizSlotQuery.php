@@ -10,4 +10,13 @@ use Modules\Quizzes\Models\QuizSlot;
 /**
  * @extends Builder<QuizSlot>
  */
-final class QuizSlotQuery extends Builder {}
+final class QuizSlotQuery extends Builder
+{
+    /**
+     * @return list<int>
+     */
+    public function ids(): array
+    {
+        return array_values(array_map(fn (QuizSlot $slot): int => $slot->id, $this->get(['id'])->all()));
+    }
+}

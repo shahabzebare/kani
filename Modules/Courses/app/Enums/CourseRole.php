@@ -40,7 +40,7 @@ enum CourseRole: string
                 Ability::ViewMembers, Ability::ViewMemberIdentity, Ability::ManageMembers,
                 Ability::PostAnnouncements, Ability::ParticipateInDiscussions, Ability::ModerateDiscussions,
                 Ability::ViewSubmissions, Ability::GradeAssignments, Ability::ReleaseGrades,
-                Ability::PreviewQuizzes, Ability::ViewQuizReports, Ability::GradeQuizzes, Ability::ManageQuestionBank,
+                Ability::PreviewQuizzes, Ability::ViewQuizReports, Ability::GradeQuizzes, Ability::RegradeQuizzes, Ability::ManageQuestionBank,
                 Ability::ViewGradebook, Ability::EditGradebook, Ability::ExportGradebook,
             ],
             self::Assistant => [

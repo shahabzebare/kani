@@ -6,6 +6,7 @@ namespace Modules\Questions\Services;
 
 use Modules\Questions\Contracts\QuestionBank;
 use Modules\Questions\Data\BankCategoryData;
+use Modules\Questions\Data\QuestionHistoryData;
 use Modules\Questions\Data\UsableQuestionData;
 use Modules\Questions\Models\Category;
 use Modules\Questions\Models\Question;
@@ -64,6 +65,28 @@ final readonly class EloquentQuestionBank implements QuestionBank
 
         foreach (Question::query()->whereKey($questionIds)->whereNotNull('usable_version_id')->get(['id', 'usable_version_id']) as $question) {
             $found[$question->id] = (int) $question->usable_version_id;
+        }
+
+        return $found;
+    }
+
+    public function histories(array $versionIds): array
+    {
+        $found = [];
+        $questions = Question::query()
+            ->whereIn('id', Version::query()->whereKey($versionIds)->select('question_id'))
+            ->with(['latest:id,name', 'usable:id,name', 'versions:id,question_id,version'])
+            ->get();
+
+        foreach ($questions as $question) {
+            $found[$question->id] = new QuestionHistoryData(
+                id: $question->id,
+                kind: $question->type,
+                name: ($question->usable ?? $question->latest)->name,
+                versions: $question->versions->mapWithKeys(fn (Version $version): array => [$version->id => $version->version])->all(),
+                currentVersionId: $question->usable_version_id,
+                editUrl: route('questions.edit', $question->id, false),
+            );
         }
 
         return $found;

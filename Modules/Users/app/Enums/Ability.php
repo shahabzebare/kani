@@ -52,6 +52,8 @@ enum Ability: string
     case AttemptQuizzes = 'quiz.attempt';
     case ViewQuizReports = 'quiz.view_reports';
     case GradeQuizzes = 'quiz.grade_manual';
+    /** Correct the marks of everybody after a mistake in a question. */
+    case RegradeQuizzes = 'quiz.regrade';
     case ManageQuestionBank = 'question_bank.manage';
 
     case ViewGradebook = 'gradebook.view_all';

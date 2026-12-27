@@ -64,7 +64,7 @@ import {
 import { AdminHome, Dashboard, EveryDeadline, TeacherHome } from './pages/Dashboard';
 import { Inbox, NotificationLog, NotificationRules, NotificationSettings } from './pages/Notifications';
 import { BankQuestion, EditQuestion, ImportCheck, ImportDone, ImportLetters, ImportQuestions, NewQuestion, QuestionBank } from './pages/Questions';
-import { ExamPage, MarkingQueue, NewQuiz, QuizExtensions, QuizForStaff, QuizLayout, QuizReceipt, QuizResults, QuizReview, QuizStart } from './pages/Quizzes';
+import { CorrectMarks, CorrectMarksPreview, ExamPage, MarkingQueue, NewQuiz, QuizExtensions, QuizForStaff, QuizLayout, QuizReceipt, QuizResults, QuizReview, QuizStart } from './pages/Quizzes';
 import { GradebookSetup, GradeColumn, GradeHistory, Grades, OwnCourseGrades, OwnGrades, StudentGrades } from './pages/Grades';
 import { InactiveInCourse, InactiveInUnit, MarksOfCourse, MarksOfUnit, MissingInCourse, MissingInUnit, ReportHasToWait } from './pages/Reports';
 import { UploadCheck, UploadChooseColumns, UploadChooseLetters, UploadDone, UploadPeople } from './pages/UserUpload';
@@ -92,6 +92,8 @@ const pages: Readonly<Record<string, ComponentType>> = {
     'quiz-results': QuizResults,
     'quiz-review': QuizReview,
     'quiz-marking': MarkingQueue,
+    'quiz-regrade': CorrectMarks,
+    'quiz-regrade-preview': CorrectMarksPreview,
     questions: QuestionBank,
     question: BankQuestion,
     import: ImportQuestions,

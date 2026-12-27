@@ -92,7 +92,7 @@ final readonly class AttemptController
             // Set while the student has to wait for others before seeing right and wrong answers.
             'answersFrom' => $options->attempt || $found->is_preview ? null : $policy->answersFrom($found->quiz),
             'answered' => AttemptQuestion::query()->ofAttempt($attempt)->where('answered', true)->count(),
-            'questions' => $options->attempt ? $review->of(AttemptQuestion::query()->ofAttempt($attempt)->inOrder(), $options) : [],
+            'questions' => $options->attempt ? $review->of($found->quiz_id, AttemptQuestion::query()->ofAttempt($attempt)->inOrder(), $options) : [],
             'total' => AttemptQuestion::query()->ofAttempt($attempt)->count(),
         ]);
     }

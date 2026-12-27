@@ -21,7 +21,7 @@ final readonly class CourseVisits
         Ability::EditCourseSettings, Ability::EditCourseContent, Ability::ManageMembers,
         Ability::PostAnnouncements, Ability::ParticipateInDiscussions, Ability::ModerateDiscussions,
         Ability::GradeAssignments, Ability::ReleaseGrades, Ability::SubmitAssignments,
-        Ability::AttemptQuizzes, Ability::GradeQuizzes, Ability::ManageQuestionBank, Ability::EditGradebook,
+        Ability::AttemptQuizzes, Ability::GradeQuizzes, Ability::RegradeQuizzes, Ability::ManageQuestionBank, Ability::EditGradebook,
     ];
 
     public function __construct(

@@ -41,6 +41,7 @@ use Modules\Notifications\Services\OwnNotifications;
 use Modules\Notifications\Services\QueuedNotifier;
 use Modules\Notifications\Services\SendingAttention;
 use Modules\Quizzes\Events\AttemptSubmitted;
+use Modules\Quizzes\Events\QuizRegraded;
 use Modules\Quizzes\Events\QuizRescheduled;
 use Modules\Quizzes\Events\StudentTimesChanged;
 use Modules\Users\Events\AccountAnonymised;
@@ -85,6 +86,7 @@ final class NotificationsServiceProvider extends ServiceProvider
         Event::listen(ExtensionGranted::class, [AssignmentNotices::class, 'extended']);
         Event::listen(AttemptSubmitted::class, [QuizNotices::class, 'submitted']);
         Event::listen(QuizRescheduled::class, [QuizNotices::class, 'rescheduled']);
+        Event::listen(QuizRegraded::class, [QuizNotices::class, 'regraded']);
         Event::listen(StudentTimesChanged::class, [QuizNotices::class, 'ownTimes']);
 
         $this->callAfterResolving(Schedule::class, function (Schedule $schedule): void {

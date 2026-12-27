@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Modules\Quizzes\ReadModels;
 
+use Illuminate\Database\Query\Builder;
+use Illuminate\Database\Query\JoinClause;
 use Illuminate\Support\Facades\DB;
 use Modules\Questions\Contracts\UsesQuestions;
 use Modules\Questions\Data\QuestionUseData;
@@ -54,7 +56,10 @@ final readonly class QuizQuestionUses implements UsesQuestions
         return DB::table('quiz_attempts AS attempt')
             ->join('quiz_attempt_questions AS answer', 'answer.attempt_id', '=', 'attempt.id')
             ->where('attempt.user_id', $userId)
-            ->whereIn('answer.question_version_id', $versionIds)
+            // An answer can be marked with a newer version than the student had, and then shows its explanation.
+            ->leftJoin('quiz_corrections AS correction', fn (JoinClause $join): JoinClause => $join
+                ->on('correction.quiz_id', '=', 'attempt.quiz_id')->on('correction.question_version_id', '=', 'answer.question_version_id'))
+            ->where(fn (Builder $query): Builder => $query->whereIn('answer.question_version_id', $versionIds)->orWhereIn('correction.graded_version_id', $versionIds))
             ->exists();
     }
 }

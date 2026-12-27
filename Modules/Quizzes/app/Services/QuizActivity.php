@@ -84,12 +84,13 @@ final readonly class QuizActivity implements ActivityType
     {
         $from = Quiz::query()->with(['sections', 'slots'])->findOrFail($fromItemId);
         $copy = $from->replicate(['id', 'type', 'layout_version', 'marks_released_at']);
-        $copy->fill(['id' => $toItemId])->save();
+        // The copy starts fresh, with every question in the total.
+        $copy->fill(['id' => $toItemId, 'sum_marks' => $from->slots->sum('max_mark')])->save();
 
         foreach ($from->sections as $section) {
             $sectionId = QuizSection::query()->create([...$section->replicate()->getAttributes(), 'quiz_id' => $toItemId])->id;
             QuizSlot::query()->insert(array_values($from->slots->where('section_id', $section->id)->map(fn (QuizSlot $slot): array => [
-                ...$slot->replicate()->getAttributes(), 'quiz_id' => $toItemId, 'section_id' => $sectionId,
+                ...$slot->replicate(['is_counted'])->getAttributes(), 'quiz_id' => $toItemId, 'section_id' => $sectionId,
             ])->all()));
         }
 
